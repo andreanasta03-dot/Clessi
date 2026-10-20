@@ -1,5 +1,5 @@
 // Clessi: funziona offline. Cambiare VERSION a ogni nuova pubblicazione.
-const VERSION='clessi-1.0.0';
+const VERSION='clessi-1.1.0';
 const SHELL=['./','index.html','manifest.webmanifest','zxing.min.js','icon-192.png','icon-512.png','icon.svg','apple-touch-icon.png','favicon-32.png'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
