@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#9BD9B0"/>
+  <!-- foglia in alto, bianca: larga in alto, a punta verso il centro -->
+  <path d="M168 150 H344 C350 205 318 238 256 262 C194 238 162 205 168 150 Z" fill="#FFFFFF"/>
+  <!-- foglia in basso, lavanda: a punta verso il centro, larga in basso -->
+  <path d="M256 262 C318 286 350 319 344 374 H168 C162 319 194 286 256 262 Z" fill="#B9A6FF"/>
+  <!-- basi in verde bosco -->
+  <rect x="140" y="122" width="232" height="32" rx="16" fill="#0B3B26"/>
+  <rect x="140" y="370" width="232" height="32" rx="16" fill="#0B3B26"/>
+</svg>

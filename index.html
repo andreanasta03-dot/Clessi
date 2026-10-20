@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clessi</title>
+<meta name="description" content="Clessi: lettore di EAN, lotto e scadenza per farmacie, parafarmacie e negozi di integratori.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Clessi">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* Layout: app a una colonna con barra di navigazione in basso (Home, Scansiona, Prodotti).
+   Tema unico chiaro per scelta di marca: fondo bianco, verde bosco per testi e fondi scuri, verde chiaro per i pulsanti, lavanda per date e vendita. */
+:root{
+  --white:#FFFFFF; --bosco:#0B3B26; --verde:#9BD9B0; --menta:#DDF5E6; --lav:#B9A6FF; --lav-soft:#ECE6FF;
+  --verde-testo:#1F7A4C; --viola:#5B3FD0; --grigio:#4A6B5A; --line:#CFE5D7;
+  --st-ok:#1F7A4C; --st-warn:#9A5C00; --st-crit:#B0201A;
+  --scrim:rgba(11,59,38,.62);
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --f-body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--white);color:var(--bosco);font:16px/1.5 var(--f-body);font-variant-numeric:tabular-nums;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:16px calc(96px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;margin:0}
+.word{font:800 1.75rem/1 var(--f-display);letter-spacing:-.02em;color:var(--bosco)}
+.word b{font-weight:800;color:var(--viola)}
+.prod{font:500 1rem var(--f-body);color:var(--grigio)}
+.ver{font:500 .875rem var(--f-body);color:var(--grigio);background:var(--menta);border-radius:999px;padding:4px 12px}
+h2{font:800 1.4rem/1.2 var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h3{font:600 1.05rem/1.3 var(--f-display);margin:0;text-wrap:balance}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sechead small{font-size:1rem;color:var(--grigio)}
+
+.panel{background:var(--white);border:1.5px solid var(--line);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.hint{font-size:1rem;color:var(--grigio);margin:0}
+.msg{margin:0;padding:12px 16px;border-radius:18px;background:var(--menta);font-size:1rem}
+.msg[data-k="warn"]{color:var(--st-warn)}
+.msg[data-k="err"]{color:var(--st-crit)}
+.sugg{background:var(--lav-soft);border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.sugg p{margin:0;font-size:1rem}
+.sugg .val{font-weight:700}
+
+.primary{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:999px;padding:0 20px;
+  background:var(--verde);color:var(--bosco);font:700 1.08rem var(--f-body);cursor:pointer;text-align:center}
+.primary.inline{width:auto;min-height:48px;font-size:1rem}
+.primary svg{width:24px;height:24px;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font:700 1rem var(--f-body);padding:0 18px;border-radius:999px;border:0;background:var(--menta);color:var(--bosco);cursor:pointer;text-decoration:none}
+.ghost.danger{background:var(--white);color:var(--st-crit);box-shadow:inset 0 0 0 1.5px var(--st-crit)}
+button:focus-visible,label:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--viola);outline-offset:2px}
+
+/* Navigazione */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--white)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--white);border-top:1.5px solid var(--line);
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+nav.tabs button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:16px;font:500 .9375rem var(--f-body);color:var(--grigio);cursor:pointer;min-height:56px;justify-content:center}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current="page"]{color:var(--bosco);font-weight:700;background:var(--menta)}
+nav.tabs button:focus-visible{outline:3px solid var(--viola)}
+
+/* Home */
+.risk{background:var(--bosco);color:#FFFFFF;border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:12px;border:0;text-align:left;cursor:pointer;font:inherit;width:100%}
+.risk .t{font-size:1rem;color:#D8EFE1}
+.risk .n{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.risk .n b{font:800 clamp(2.2rem,11vw,3rem)/1 var(--f-display);letter-spacing:-.02em}
+.risk .n span{color:#D8EFE1}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;background:rgba(255,255,255,.14)}
+.bar i{display:block}
+.bands{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.9375rem}
+.bands span{display:flex;align-items:center;gap:6px}
+.bands span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.risk .go{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.22);padding-top:12px;font-weight:700}
+.risk .foot{font-size:.9375rem;color:#D8EFE1}
+.alert{display:flex;gap:12px;align-items:center;border-radius:20px;padding:12px 16px;background:#FBE9E7;color:var(--st-crit);border:0;font:500 1rem var(--f-body);text-align:left;cursor:pointer;width:100%}
+.alert svg{flex:none}
+.checks{border:1.5px solid var(--line);border-radius:24px;overflow:hidden}
+.checks label{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1.5px solid var(--line);cursor:pointer;min-height:56px}
+.checks label:first-child{border-top:0}
+.checks input{width:22px;height:22px;accent-color:var(--bosco);flex:none}
+.checks .what{flex:1;display:flex;flex-direction:column}
+.checks .what small{font-size:.9375rem;color:var(--grigio)}
+.checks input:checked + .what b{text-decoration:line-through;color:var(--grigio)}
+.example{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--lav-soft);border-radius:20px;padding:10px 14px}
+
+/* Scansione */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--menta);border-radius:999px;padding:4px}
+.modes button{all:unset;box-sizing:border-box;text-align:center;min-height:44px;border-radius:999px;font:500 .9375rem/1.2 var(--f-body);cursor:pointer;padding:4px 6px;display:flex;align-items:center;justify-content:center}
+.modes button[aria-pressed="true"]{background:var(--white);font-weight:700}
+.modes button:focus-visible{outline:3px solid var(--viola)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.toggle input{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none;cursor:pointer;margin:0}
+.toggle input::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--white);transition:left .15s}
+.toggle input:checked{background:var(--verde-testo)}
+.toggle input:checked::after{left:24px}
+.phase{display:flex;gap:6px;flex-wrap:wrap}
+.phase span{font:500 .9375rem var(--f-body);padding:4px 12px;border-radius:999px;background:var(--white);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--grigio)}
+.phase span[data-s="now"]{box-shadow:inset 0 0 0 2px var(--bosco);color:var(--bosco);font-weight:700}
+.phase span[data-s="done"]{background:var(--menta);box-shadow:none;color:var(--bosco)}
+
+.frame{position:absolute;border-radius:10px;box-shadow:0 0 0 9999px var(--scrim);touch-action:none}
+.c{position:absolute;width:30px;height:30px;pointer-events:none}
+.c::after{content:"";position:absolute;width:20px;height:20px;border:4px solid var(--lav)}
+.c.tl{left:-8px;top:-8px}.c.tl::after{left:4px;top:4px;border-right:0;border-bottom:0;border-top-left-radius:8px}
+.c.tr{right:-8px;top:-8px}.c.tr::after{right:4px;top:4px;border-left:0;border-bottom:0;border-top-right-radius:8px}
+.c.bl{left:-8px;bottom:-8px}.c.bl::after{left:4px;bottom:4px;border-right:0;border-top:0;border-bottom-left-radius:8px}
+.c.br{right:-8px;bottom:-8px}.c.br::after{right:4px;bottom:4px;border-left:0;border-top:0;border-bottom-right-radius:8px}
+.mock{position:relative;aspect-ratio:16/10;max-width:100%;border-radius:22px;background:var(--bosco);overflow:hidden}
+.mock .frame{box-shadow:none;display:flex;align-items:center;justify-content:center}
+.mock .lab{background:var(--white);border-radius:6px;padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:14px;height:68%;max-width:92%}
+.mock .lab span{font:600 clamp(.9rem,4vw,1.1rem)/1.35 var(--f-body);letter-spacing:.05em;color:var(--bosco);white-space:nowrap}
+.mock .bars{display:flex;gap:3px;height:100%;align-items:stretch}
+.mock .bars i{display:block;background:var(--bosco)}
+.mock .dm{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;height:100%;aspect-ratio:1}
+.mock .dm i{background:var(--bosco)}.mock .dm i.o{background:transparent}
+
+.stageWrap{display:flex;justify-content:center;background:var(--bosco);border-radius:22px;overflow:hidden;padding:14px}
+.stage{position:relative;display:inline-block;line-height:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage img{display:block;max-width:100%;max-height:60vh;width:auto;height:auto}
+.stage .frame{outline:1.5px solid var(--lav);cursor:move}
+.frame .h{position:absolute;width:44px;height:44px}
+.h.tl{left:-22px;top:-22px;cursor:nwse-resize}.h.tr{right:-22px;top:-22px;cursor:nesw-resize}
+.h.bl{left:-22px;bottom:-22px;cursor:nesw-resize}.h.br{right:-22px;bottom:-22px;cursor:nwse-resize}
+.live{position:relative;width:100%;aspect-ratio:3/4;max-height:64vh;background:var(--bosco);border-radius:22px;overflow:hidden}
+.live video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.live .scanline{position:absolute;left:6%;right:6%;top:50%;height:2px;background:var(--lav);animation:sl 1.6s ease-in-out infinite alternate}
+@keyframes sl{from{transform:translateY(-14px)}to{transform:translateY(14px)}}
+
+.thumb{display:block;max-width:100%;max-height:200px;border-radius:16px;background:var(--bosco);object-fit:contain}
+.big{font:800 clamp(1.5rem,7vw,2.1rem)/1.1 var(--f-display);letter-spacing:-.01em;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font:500 .9375rem var(--f-body);border:1.5px solid var(--line);border-radius:999px;padding:2px 12px;color:var(--grigio);background:var(--white)}
+.chip.ok{color:var(--st-ok);border-color:currentColor}
+.chip.warn{color:var(--st-warn);border-color:currentColor}
+.chip.bad{color:var(--st-crit);border-color:currentColor}
+.badge{display:inline-block;font:700 .9375rem var(--f-body);border-radius:999px;padding:3px 12px;white-space:nowrap}
+.badge.ok{background:var(--st-ok);color:#FFFFFF}
+.badge.warn{background:var(--st-warn);color:#FFFFFF}
+.badge.crit{background:var(--st-crit);color:#FFFFFF}
+.badge.sale,.badge.date{background:var(--lav);color:var(--bosco)}
+.badge.shop{background:var(--menta);color:var(--bosco)}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field>span{font-size:1rem;color:var(--grigio);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.field.dubbio>span::after{content:"Da verificare";font:700 .875rem var(--f-body);color:#FFFFFF;background:var(--st-warn);border-radius:999px;padding:1px 10px}
+.field.dubbio input,.field.dubbio select{box-shadow:0 0 0 2px var(--st-warn)}
+input[type=text],input[type=password],input[type=number],select{font:500 1.1rem var(--f-body);letter-spacing:.02em;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--menta);color:var(--bosco);width:100%;min-width:0;min-height:48px}
+input:disabled{opacity:.5}
+.dates{display:grid;grid-template-columns:5.5rem 1fr 6.5rem;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;gap:10px;align-items:center;font-size:1rem;cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--bosco)}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:48px;height:48px;border-radius:50%;border:0;background:var(--menta);color:var(--bosco);font:700 1.4rem var(--f-body);cursor:pointer;flex:none}
+.qty input{text-align:center;max-width:6rem}
+.sess{border:1.5px solid var(--line);border-radius:22px;overflow:hidden}
+.sess li{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1.5px solid var(--line)}
+.sess li:first-child{border-top:0}
+.sess .w{flex:1;min-width:0;display:flex;flex-direction:column}
+.sess .w small{color:var(--grigio);font-size:.9375rem}
+.sess .x{font:700 1.05rem var(--f-body)}
+ul.plain{list-style:none;margin:0;padding:0}
+
+/* Prodotti */
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.filters button{all:unset;box-sizing:border-box;white-space:nowrap;min-height:44px;padding:0 16px;border-radius:999px;background:var(--menta);font:500 1rem var(--f-body);cursor:pointer;display:flex;align-items:center}
+.filters button[aria-pressed="true"]{background:var(--verde);font-weight:700}
+.filters button:focus-visible{outline:3px solid var(--viola);outline-offset:-3px}
+ol.list{list-style:none;margin:0;padding:0;border:1.5px solid var(--line);border-radius:24px;overflow:hidden}
+ol.list li{border-top:1.5px solid var(--line)}
+ol.list li:first-child{border-top:0}
+ol.list button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;width:100%;padding:14px 16px;cursor:pointer}
+ol.list button:focus-visible{outline:3px solid var(--viola);outline-offset:-3px}
+ol.list .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+ol.list .nm{font:700 1.05rem/1.3 var(--f-body)}
+ol.list .sub{font-size:1rem;color:var(--grigio)}
+ol.list .bot{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.empty{color:var(--grigio);font-size:1rem;margin:0}
+
+/* Scheda prodotto */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{display:flex;flex-direction:column;gap:2px;background:var(--menta);border-radius:18px;padding:12px;min-width:0}
+.stats b{font:800 1.3rem/1.1 var(--f-display);overflow-wrap:anywhere}
+.stats span{font-size:.9375rem;color:var(--grigio)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:22px;border:1.5px solid var(--line);cursor:pointer;background:var(--white)}
+.opt:has(input:checked){border:2px solid var(--bosco);background:var(--menta)}
+.opt:has(input:disabled){cursor:not-allowed;opacity:.7}
+.opt input{width:22px;height:22px;accent-color:var(--bosco);flex:none;margin-top:2px}
+.opt .w{flex:1;display:flex;flex-direction:column;gap:2px}
+.opt .ti{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.opt .de{color:var(--grigio)}
+.tag{font:700 .875rem var(--f-body);background:var(--verde);color:var(--bosco);border-radius:999px;padding:1px 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--bosco);color:#FFFFFF;border-radius:18px;padding:12px 18px;width:max-content;max-width:min(520px,calc(100% - 32px));font-weight:500;box-shadow:0 8px 24px rgba(11,59,38,.25)}
+
+.spin{width:24px;height:24px;border:3px solid var(--menta);border-top-color:var(--bosco);border-radius:50%;animation:r .8s linear infinite;flex:none}
+.work{display:flex;gap:12px;align-items:center}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin,.live .scanline{animation:none}.toggle input::after{transition:none}}
+@media (max-width:420px){.dates{grid-template-columns:4.6rem 1fr 5.6rem}.word{font-size:1.55rem}.stats b{font-size:1.1rem}.grid2{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand"><span class="word" aria-label="clessi">cless<b>i</b></span><span class="prod">lettore</span></h1>
+    <button class="ghost" type="button" id="setBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Impostazioni</button>
+  </header>
+
+  <!-- ================= HOME ================= -->
+  <main id="tHome" class="sec">
+    <div class="example" id="exBanner" hidden>
+      <span>Sta vedendo <b>dati di esempio</b>.</span>
+      <button class="ghost" type="button" id="exClear">Elimina gli esempi</button>
+    </div>
+    <h2>Oggi</h2>
+    <button class="alert" type="button" id="hExpired" hidden></button>
+    <button class="risk" type="button" id="hRisk">
+      <span class="t">Valore a rischio nei prossimi 30 giorni</span>
+      <span class="n"><b id="hRiskVal">€ 0</b><span id="hRiskN">0 prodotti</span></span>
+      <span class="bar" id="hBar"></span>
+      <span class="bands" id="hBands"></span>
+      <span class="foot" id="hRiskFoot" hidden></span>
+      <span class="go"><span>Vedi prodotti e azioni consigliate</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+
+    <section class="sec" aria-labelledby="hSugT">
+      <div class="sechead"><h3 id="hSugT">Azioni consigliate</h3><small>per urgenza</small></div>
+      <div id="hSug" class="sec"></div>
+    </section>
+
+    <section class="sec" aria-labelledby="hChkT">
+      <div class="sechead"><h3 id="hChkT">Da controllare oggi</h3><small id="hChkN"></small></div>
+      <div class="checks" id="hChecks"></div>
+      <p class="empty" id="hChkEmpty" hidden>Nessun prodotto da controllare a banco oggi.</p>
+    </section>
+  </main>
+
+  <!-- ================= SCANSIONA ================= -->
+  <main id="tScan" class="sec" hidden>
+    <h2>Scansiona</h2>
+    <div class="modes" role="group" aria-label="Modalità di scansione" id="modes">
+      <button type="button" data-mode="carico" aria-pressed="true">Carico merce</button>
+      <button type="button" data-mode="controllo" aria-pressed="false">Controllo</button>
+      <button type="button" data-mode="ritiro" aria-pressed="false">Ritiro / reso</button>
+    </div>
+    <p class="hint" id="modeHint"></p>
+    <label class="toggle"><span><b>Raffica</b><br><span class="hint">Conferma automatica con vibrazione quando la lettura è sicura.</span></span><input type="checkbox" id="burst" checked></label>
+
+    <input id="cam" type="file" accept="image/*" capture="environment" hidden>
+
+    <section class="panel" id="vStart">
+      <div class="phase" id="phase"><span data-s="now">1 Codice</span><span>2 Lotto e scadenza</span><span>3 Conferma</span></div>
+      <h3 id="stTitle">Inquadra il codice</h3>
+      <p class="msg" id="stFlash" data-k="ok" hidden></p>
+      <div class="mock" id="stMock" aria-hidden="true"></div>
+      <p class="hint" id="stHint"></p>
+      <button class="primary" type="button" id="stLive" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+        <span>Apri il riquadro</span>
+      </button>
+      <label class="primary" for="cam" id="stPhoto" tabindex="0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span id="stPhotoTxt">Fotografa la confezione</span>
+      </label>
+      <div class="row" id="stAlt"></div>
+    </section>
+
+    <section class="panel" id="vLive" hidden>
+      <h3 id="lvTitle">Inquadra la confezione</h3>
+      <div class="live" id="liveBox">
+        <video id="video" playsinline muted></video>
+        <div class="frame" id="liveFrame"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><div class="scanline" id="scanline"></div></div>
+      </div>
+      <p class="hint" id="lvHint"></p>
+      <button class="primary" type="button" id="shutter" hidden>Leggi il riquadro</button>
+      <div class="row">
+        <button class="ghost" type="button" id="lvCancel">Annulla</button>
+        <button class="ghost" type="button" id="torch" hidden aria-pressed="false">Accendi la torcia</button>
+        <label class="ghost" for="cam" tabindex="0">Usa una foto</label>
+      </div>
+    </section>
+
+    <section class="panel" id="vCrop" hidden>
+      <h3 id="crTitle">Sposta il riquadro sul codice</h3>
+      <p class="hint">Trascini il riquadro e tiri gli angoli finché contiene solo quello che serve.</p>
+      <div class="stageWrap"><div class="stage" id="stage">
+        <img id="cropImg" alt="Foto della confezione da ritagliare">
+        <div class="frame" id="frame"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><span class="h tl" data-h="tl"></span><span class="h tr" data-h="tr"></span><span class="h bl" data-h="bl"></span><span class="h br" data-h="br"></span></div>
+      </div></div>
+      <button class="primary" type="button" id="crUse">Usa questo riquadro</button>
+      <div class="row"><label class="ghost" for="cam" tabindex="0">Rifai la foto</label><button class="ghost" type="button" data-cancel>Annulla</button></div>
+    </section>
+
+    <section class="panel" id="vWork" hidden>
+      <div class="work" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="wkMsg">Sto leggendo…</span></div>
+      <p class="hint" id="wkHint" hidden>La prima volta le viene chiesto di consentire alla pagina di usare Claude per leggere le foto.</p>
+    </section>
+
+    <section class="panel" id="vEan" hidden>
+      <h3 id="eaTitle">Codice a barre non letto</h3>
+      <p class="msg" id="eaMsg" data-k="warn"></p>
+      <form id="eaForm" class="field">
+        <span>Codice EAN (le cifre sotto le barre)</span>
+        <input id="eaIn" type="text" inputmode="numeric" autocomplete="off" placeholder="8001234567897" aria-label="Codice EAN">
+      </form>
+      <div class="row">
+        <button class="primary inline" type="submit" form="eaForm">Conferma codice</button>
+        <button class="ghost" type="button" data-cancel>Inquadra di nuovo</button>
+      </div>
+    </section>
+
+    <section class="panel" id="vConf" hidden>
+      <div class="phase"><span data-s="done">1 Codice</span><span data-s="done">2 Lotto e scadenza</span><span data-s="now">3 Conferma</span></div>
+      <h3>Controlli i dati</h3>
+      <img class="thumb" id="cfThumb" alt="Riquadro da cui sono stati letti lotto e scadenza" hidden>
+      <p class="msg" id="cfMsg"></p>
+      <p class="big" id="cfBig">—</p>
+      <div class="chips" id="cfChips"></div>
+      <p class="msg" id="cfLots" hidden></p>
+      <form id="cfForm" class="sec">
+        <label class="field" id="fEan"><span>EAN</span><input id="cfEan" type="text" inputmode="numeric" autocomplete="off"></label>
+        <label class="field" id="fName"><span>Nome del prodotto (facoltativo)</span><input id="cfName" type="text" autocomplete="off" placeholder="Es. Vitamina D3 60 compresse"></label>
+        <label class="field" id="fLot"><span>Lotto</span><input id="cfLot" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Es. L24B117"></label>
+        <label class="check"><input type="checkbox" id="cfNoLot"> Il prodotto non ha lotto</label>
+        <div class="field" id="fScad"><span>Scadenza</span>
+          <div class="dates">
+            <label class="field"><span>Giorno</span><input id="dG" type="text" inputmode="numeric" maxlength="2" placeholder="—" autocomplete="off"></label>
+            <label class="field"><span>Mese</span><select id="dM"><option value="">—</option></select></label>
+            <label class="field"><span>Anno</span><input id="dY" type="text" inputmode="numeric" maxlength="4" placeholder="2027" autocomplete="off"></label>
+          </div>
+        </div>
+        <p class="hint">Lasci vuoto il giorno se sulla confezione ci sono solo mese e anno.</p>
+        <div class="field"><span id="qtyLbl">Quantità</span>
+          <div class="qty"><button type="button" id="qMinus" aria-label="Diminuisci">−</button><input id="cfQty" type="number" min="1" value="1" inputmode="numeric" aria-labelledby="qtyLbl"><button type="button" id="qPlus" aria-label="Aumenta">+</button></div>
+        </div>
+      </form>
+      <div class="row">
+        <button class="primary inline" type="submit" form="cfForm" id="cfOk">Aggiungi alla sessione</button>
+        <button class="ghost" type="button" id="cfAgain">Inquadra di nuovo</button>
+        <button class="ghost" type="button" data-deep hidden>Rileggi con più precisione</button>
+        <button class="ghost" type="button" data-cancel>Scarta</button>
+      </div>
+    </section>
+
+    <section class="sec" id="sessBox" hidden aria-labelledby="sessT">
+      <div class="sechead"><h3 id="sessT">In questa sessione</h3><small id="sessN"></small></div>
+      <ul class="plain sess" id="sessList"></ul>
+      <label class="field" id="retWhy" hidden><span>Motivo dell'uscita</span>
+        <select id="retSel">
+          <option value="reso">Reso al fornitore</option>
+          <option value="scaduto">Scaduto, da smaltire</option>
+          <option value="donazione">Donazione</option>
+          <option value="richiamo">Richiamo del lotto</option>
+          <option value="danneggiato">Confezione danneggiata</option>
+          <option value="altro">Altro</option>
+        </select>
+      </label>
+      <button class="primary" type="button" id="sessEnd">Termina</button>
+    </section>
+  </main>
+
+  <!-- ================= PRODOTTI ================= -->
+  <main id="tList" class="sec" hidden>
+    <div class="sechead"><h2>Prodotti</h2><small id="lsSum"></small></div>
+    <div class="filters" role="group" aria-label="Filtra per scadenza" id="filters">
+      <button type="button" data-f="all" aria-pressed="true">Tutti</button>
+      <button type="button" data-f="7" aria-pressed="false">Entro 7 gg</button>
+      <button type="button" data-f="30" aria-pressed="false">Entro 30 gg</button>
+      <button type="button" data-f="182" aria-pressed="false">Entro 6 mesi</button>
+      <button type="button" data-f="exp" aria-pressed="false">Scaduti</button>
+      <button type="button" data-f="sale" aria-pressed="false">In vendita</button>
+    </div>
+    <ol class="list" id="list"></ol>
+    <p class="empty" id="listEmpty" hidden></p>
+    <div class="row">
+      <button class="primary inline" type="button" id="csvBtn">Esporta CSV per il gestionale</button>
+      <button class="ghost danger" type="button" id="wipe">Svuota magazzino</button>
+    </div>
+    <p class="hint" id="csvMsg" hidden></p>
+  </main>
+
+  <!-- ================= SCHEDA PRODOTTO ================= -->
+  <main id="tProd" class="sec" hidden>
+    <div><button class="ghost" type="button" id="pBack">Torna ai prodotti</button></div>
+    <div class="chips" id="pBadges"></div>
+    <h2 id="pName"></h2>
+    <p class="hint" id="pMeta"></p>
+    <div class="stats" id="pStats"></div>
+    <div class="grid2">
+      <label class="field"><span>Prezzo di vendita (€)</span><input id="pPrice" type="text" inputmode="decimal" placeholder="Es. 18,90" autocomplete="off"></label>
+      <label class="field"><span>Categoria</span><select id="pCat"></select></label>
+    </div>
+    <label class="field"><span>Nome del prodotto</span><input id="pNameIn" type="text" autocomplete="off" placeholder="Es. Latte di crescita 800 g"></label>
+    <p class="msg" id="pWhy"></p>
+    <section class="sec" aria-labelledby="pOptT">
+      <h3 id="pOptT">Cosa le consigliamo</h3>
+      <div class="opts" id="pOpts"></div>
+      <label class="field" id="pDiscBox"><span>Sconto deciso dal negozio (%)</span><input id="pDisc" type="number" min="5" max="90" step="5" inputmode="numeric"></label>
+      <p class="hint" id="pCalc"></p>
+      <p class="hint" id="pNote"></p>
+      <button class="primary" type="button" id="pAct">Applica</button>
+    </section>
+  </main>
+  <!-- ================= IMPOSTAZIONI ================= -->
+  <main id="tSet" class="sec" hidden>
+    <h2>Impostazioni</h2>
+    <section class="panel" aria-labelledby="instT">
+      <h3 id="instT">Installa l'app</h3>
+      <p class="hint" id="instTxt"></p>
+      <button class="primary inline" type="button" id="instBtn" hidden>Installa Clessi</button>
+    </section>
+    <section class="panel" aria-labelledby="keyT">
+      <h3 id="keyT">Lettura automatica di lotto e scadenza</h3>
+      <p class="hint">Lotto e scadenza vengono letti da Claude a partire dal riquadro inquadrato. Per attivarla inserisca una chiave API Anthropic, che si crea su console.anthropic.com. Il riquadro fotografato viene inviato ad Anthropic per la lettura.</p>
+      <label class="field"><span>Chiave API</span><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+      <div class="row"><button class="primary inline" type="button" id="keySave">Salva e prova</button><button class="ghost" type="button" id="keyDel">Rimuovi</button></div>
+      <p class="msg" id="keyMsg" hidden></p>
+      <p class="hint">La chiave resta solo su questo dispositivo. È una soluzione per le prove: nella versione per i negozi la lettura passerà dal server di Clessi e sul telefono non ci sarà nessuna chiave.</p>
+    </section>
+    <section class="panel" aria-labelledby="datT">
+      <h3 id="datT">Dati</h3>
+      <p class="hint">Prodotti e scansioni restano salvati solo su questo dispositivo. Per portarli nel gestionale usi Prodotti › Esporta CSV.</p>
+      <p class="hint">Clessi · app 1.0 · lettore v3</p>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs" aria-label="Navigazione principale"><div class="in">
+  <button type="button" data-tab="tHome" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button type="button" data-tab="tScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M14 8v8M17 8v8"/></svg>Scansiona</button>
+  <button type="button" data-tab="tList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Prodotti</button>
+</div></nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="zxing.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const SOGLIA=0.85;                 // confidenza minima per confermare senza chiedere (da tarare col Test di lettura)
+const SOGLIA_SCAD_GG=182;          // "In scadenza" entro 6 mesi (provvisoria, da decidere con la Direzione)
+const MKT_MIN=30, MKT_MAX=182;     // finestra marketplace 1–6 mesi (modello dati, regola R3)
+const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const CATS=[['','Da classificare'],['INTEGRATORI','Integratori'],['COSMESI','Cosmesi e dermocosmesi'],['DISPOSITIVI','Dispositivi medici di libera vendita'],
+  ['INFANZIA','Infanzia'],['IGIENE','Igiene e cura persona'],['ALIMENTI','Alimenti speciali'],['ERBORISTERIA','Erboristeria'],['VETERINARIA','Veterinaria non farmaco'],['MEDICINALE','Medicinale (non vendibile online)']];
+const catName=k=>(CATS.find(c=>c[0]===(k||''))||CATS[0])[1];
+const MODES={
+  carico:{hint:'I prodotti scansionati entrano in magazzino.',end:'Termina carico',qty:'Pezzi che entrano'},
+  controllo:{hint:'Aggiorna quantità e scadenze di ciò che è già in magazzino: la quantità confermata sostituisce quella registrata.',end:'Termina controllo',qty:'Pezzi contati'},
+  ritiro:{hint:'I prodotti escono dal magazzino. Alla fine sceglie il motivo.',end:'Conferma l\'uscita',qty:'Pezzi che escono'}
+};
+const MOTIVI={reso:'reso al fornitore',scaduto:'scaduto, da smaltire',donazione:'donazione',richiamo:'richiamo del lotto',danneggiato:'confezione danneggiata',altro:'altro'};
+
+// ---------- Archivio locale (solo su questo dispositivo) ----------
+const KEY='clessi-lettore-v3';
+function today0(){ const t=new Date(); t.setHours(0,0,0,0); return t; }
+function iso(d){ return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
+function eanCheck(body){ let s=0; body.split('').reverse().forEach((n,i)=>{ s+=(+n)*(i%2===0?3:1); }); return (10-s%10)%10; }
+function load(){ try{ const r=localStorage.getItem(KEY); if(r){ const d=JSON.parse(r); if(d&&Array.isArray(d.inv)) return d; } }catch(e){} return null; }
+function persist(){ try{ localStorage.setItem(KEY,JSON.stringify(DB)); }catch(e){} }
+function seed(){
+  const t=today0(), at=n=>{ const d=new Date(t); d.setDate(d.getDate()+n); return {y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()}; };
+  const mo=n=>{ const d=new Date(t.getFullYear(),t.getMonth()+n,1); return {y:d.getFullYear(),m:d.getMonth()+1,d:null}; };
+  const P=[
+    ['800123400011','Barrette proteiche (conf. 12)','INTEGRATORI',1490,'BP2311',at(5),8],
+    ['800123400022','Fermenti lattici 10 flaconcini','INTEGRATORI',1190,'FL2405',at(12),6],
+    ['800123400033','Crema solare SPF 50 200 ml','COSMESI',1650,'CS2402',at(26),9],
+    ['800123400044','Latte di crescita 800 g','INFANZIA',1890,'LC24K091',mo(3),7],
+    ['800123400055','Ferro + vitamina C 30 compresse','INTEGRATORI',960,'FE2407',mo(5),5],
+    ['800123400066','Shampoo antiforfora 200 ml','IGIENE',1200,'SH2409',mo(11),4],
+    ['800123400077','Magnesio e potassio 20 bustine','INTEGRATORI',1090,'MG2310',at(-3),2]
+  ];
+  const db={inv:[],cat:{},mov:[],checks:{}}, now=new Date().toISOString(), ori={ean:'esempio',lotto:'esempio',scad:'esempio'};
+  P.forEach(([b,nome,cat,prezzo,lotto,scad,qty],i)=>{ const ean=b+eanCheck(b); db.cat[ean]={nome,categoria:cat,prezzo,example:true};
+    db.inv.push({id:'ex'+i,ean,lotto,noLot:false,scad,qty,stato:'attivo',sconto:null,origine:ori,agg:now,example:true}); });
+  db.inv.push({id:'ex9',ean:db.inv[3].ean,lotto:'LC25B014',noLot:false,scad:mo(9),qty:3,stato:'attivo',sconto:null,origine:ori,agg:now,example:true});
+  return db;
+}
+let DB=load(); if(!DB){ DB=seed(); persist(); }
+DB.cat=DB.cat||{}; DB.mov=DB.mov||[]; DB.checks=DB.checks||{};
+
+// ---------- Date e stati ----------
+const dim=(y,m)=>new Date(y,m,0).getDate();
+function fmtScad(s){ return p2(s.d||dim(s.y,s.m))+'/'+p2(s.m)+'/'+s.y; }
+function prudent(s){ return new Date(s.y,s.m-1,s.d||1); }      // con solo mese e anno si conta dal 1° del mese
+function days(s){ return Math.round((prudent(s)-today0())/864e5); }
+function stato(s){
+  const g=days(s), mo=Math.floor(g/30.44);
+  if(g<0) return {k:'crit',txt:'Scaduto',g};
+  const q=g<=90 ? g+' gg' : mo+(mo===1?' mese':' mesi');
+  if(g<=SOGLIA_SCAD_GG) return {k:'warn',txt:'In scadenza · '+q,g};
+  return {k:'ok',txt:'OK · '+q,g};
+}
+function badge(s){ const u=stato(s); return '<span class="badge '+u.k+'">'+u.txt+'</span>'; }
+function lotBadges(l){
+  let h=badge(l.scad);
+  if(l.stato==='in_vendita') h+='<span class="badge sale">In vendita · −'+l.sconto+'%</span>';
+  if(l.stato==='scontato') h+='<span class="badge shop">Scontato in negozio · −'+l.sconto+'%</span>';
+  return h;
+}
+const euro=c=>'€ '+(c/100).toLocaleString('it-IT',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+const nameOf=ean=>(DB.cat[ean]&&DB.cat[ean].nome)||'Prodotto senza nome';
+const priceOf=ean=>DB.cat[ean]&&DB.cat[ean].prezzo!=null?DB.cat[ean].prezzo:null;
+const catOf=ean=>(DB.cat[ean]&&DB.cat[ean].categoria)||'';
+
+// ---------- Navigazione ----------
+const TABS=['tHome','tScan','tList','tProd','tSet'];
+let curTab='tHome';
+function tab(t){
+  curTab=t; TABS.forEach(x=>$(x).hidden=x!==t);
+  document.querySelectorAll('nav.tabs button').forEach(b=>{ if(b.dataset.tab===(t==='tProd'?'tList':t)) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  if(t!=='tScan') stopLive();
+  if(t==='tHome') renderHome(); if(t==='tList') renderList();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{ tab(b.dataset.tab); if(b.dataset.tab==='tScan') showStart(); });
+let toastT=null;
+function toast(t){ const el=$('toast'); el.textContent=t; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{ el.hidden=true; },3500); }
+
+// ---------- HOME ----------
+function renderHome(){
+  const inv=DB.inv.filter(l=>l.qty>0);
+  $('exBanner').hidden=!inv.some(l=>l.example);
+  const exp=inv.filter(l=>days(l.scad)<0), h=$('hExpired');
+  h.hidden=!exp.length;
+  if(exp.length) h.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span><b>'+exp.length+(exp.length===1?' prodotto scaduto':' prodotti scaduti')+'</b> da togliere dal banco: '+exp.reduce((a,l)=>a+l.qty,0)+' pezzi.</span>';
+  const r30=inv.filter(l=>{ const g=days(l.scad); return g>=0&&g<=30; });
+  let val=0, noPrice=0; const b={7:0,15:0,30:0};
+  r30.forEach(l=>{ const g=days(l.scad), pr=priceOf(l.ean); if(pr==null) noPrice++; else val+=pr*l.qty; b[g<=7?7:g<=15?15:30]++; });
+  $('hRiskVal').textContent=euro(val);
+  $('hRiskN').textContent=r30.length+(r30.length===1?' prodotto':' prodotti');
+  const tot=r30.length||1, cols={7:'#F5A28C',15:'#E6C27A',30:'#B9A6FF'};
+  $('hBar').innerHTML=r30.length?[7,15,30].map(k=>'<i style="width:'+(b[k]/tot*100)+'%;background:'+cols[k]+'"></i>').join(''):'';
+  $('hBands').innerHTML=[7,15,30].map(k=>'<span style="--c:'+cols[k]+'">'+b[k]+' entro '+k+' gg</span>').join('');
+  const f=$('hRiskFoot'); f.hidden=!noPrice; f.textContent=noPrice?noPrice+(noPrice===1?' prodotto senza prezzo non è conteggiato nel valore.':' prodotti senza prezzo non sono conteggiati nel valore.'):'';
+  // Azioni consigliate: riquadri lavanda chiara con numero, proposta e pulsante
+  const vSum=a=>a.reduce((s,l)=>s+(priceOf(l.ean)||0)*l.qty,0);
+  const crit=inv.filter(l=>{ const g=days(l.scad); return g>=0&&g<MKT_MIN&&l.stato==='attivo'; });
+  const mk=inv.filter(l=>{ const g=days(l.scad); return g>=MKT_MIN&&g<=MKT_MAX&&l.stato==='attivo'&&catOf(l.ean)!=='MEDICINALE'; });
+  const sug=[];
+  if(exp.length) sug.push({t:exp.length+(exp.length===1?' prodotto è scaduto.':' prodotti sono scaduti.')+' Proposta: '+(exp.length===1?'toglierlo':'toglierli')+' dal banco e registrare l\'uscita con il motivo (reso, se il fornitore lo prevede, o smaltimento).',b:'Avvia il ritiro',fn:()=>{ setMode('ritiro'); tab('tScan'); showStart(); }});
+  if(crit.length) sug.push({t:crit.length+(crit.length===1?' prodotto scade':' prodotti scadono')+' entro un mese. Proposta: sconto in negozio, oppure donazione se non si vende in tempo.',v:vSum(crit),b:'Vedi prodotti',fn:()=>openList('30')});
+  if(mk.length) sug.push({t:mk.length+(mk.length===1?' prodotto scade':' prodotti scadono')+' tra 1 e 6 mesi. Proposta: metterli in vendita su Clessi con uno sconto deciso da lei.',v:vSum(mk),b:'Vedi prodotti',fn:()=>openList('182')});
+  const box=$('hSug'); box.innerHTML='';
+  if(!sug.length) box.innerHTML='<p class="empty">Nessuna azione da fare: nessun prodotto scade entro 6 mesi.</p>';
+  sug.forEach(s=>{ const d=document.createElement('div'); d.className='sugg';
+    d.innerHTML='<p>'+esc(s.t)+(s.v?' <span class="val">Valore a prezzo pieno: '+euro(s.v)+'.</span>':'')+'</p>';
+    const btn=document.createElement('button'); btn.type='button'; btn.className='primary inline'; btn.textContent=s.b; btn.onclick=s.fn; d.appendChild(btn); box.appendChild(d); });
+  // Da controllare oggi: per reparto, prodotti scaduti o entro 30 giorni
+  const day=iso(today0()), done=DB.checks[day]||{}, groups={};
+  inv.filter(l=>days(l.scad)<=30).forEach(l=>{ const c=catName(catOf(l.ean)); (groups[c]=groups[c]||[]).push(l); });
+  const keys=Object.keys(groups).sort();
+  $('hChkEmpty').hidden=keys.length>0; $('hChecks').hidden=!keys.length;
+  $('hChkN').textContent=keys.length?keys.filter(k=>done[k]).length+' di '+keys.length+' fatti':'';
+  $('hChecks').innerHTML=keys.map(k=>{ const ls=groups[k], ex=ls.filter(l=>days(l.scad)<0).length;
+    return '<label><input type="checkbox" data-k="'+esc(k)+'"'+(done[k]?' checked':'')+'><span class="what"><b>'+esc(k)+' · '+ls.length+(ls.length===1?' prodotto':' prodotti')+'</b><small>'+(ex?ex+' da togliere'+(ls.length-ex?', ':''):'')+(ls.length-ex?(ls.length-ex)+' da scontare o mettere in evidenza':'')+'</small></span></label>'; }).join('');
+  $('hChecks').querySelectorAll('input').forEach(c=>c.onchange=()=>{ DB.checks={[day]:Object.assign({},DB.checks[day],{[c.dataset.k]:c.checked})}; persist(); renderHome(); });
+}
+$('hRisk').onclick=()=>openList('30');
+$('hExpired').onclick=()=>openList('exp');
+$('exClear').onclick=()=>{ DB.inv=DB.inv.filter(l=>!l.example); Object.keys(DB.cat).forEach(e=>{ if(DB.cat[e].example) delete DB.cat[e]; });
+  persist(); renderHome(); toast('Esempi eliminati. Inizi da Scansiona › Carico merce.'); };
+
+// ---------- PRODOTTI ----------
+let filt='all';
+function openList(f){ filt=f; tab('tList'); }
+$('filters').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; filt=b.dataset.f; renderList(); };
+function renderList(){
+  document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===filt)));
+  const all=DB.inv.filter(l=>l.qty>0);
+  const ls=all.filter(l=>{ const g=days(l.scad);
+    if(filt==='all') return true; if(filt==='exp') return g<0; if(filt==='sale') return l.stato==='in_vendita';
+    return g>=0&&g<=+filt; }).sort((a,b)=>prudent(a.scad)-prudent(b.scad));
+  $('lsSum').textContent=all.length+(all.length===1?' lotto · ':' lotti · ')+all.reduce((a,l)=>a+l.qty,0)+' pezzi';
+  $('list').hidden=!ls.length; $('listEmpty').hidden=!!ls.length;
+  $('listEmpty').textContent=all.length?'Nessun prodotto in questo filtro.':'Il magazzino è vuoto. Inizi da Scansiona › Carico merce.';
+  $('list').innerHTML=ls.map(l=>{ const same=all.filter(x=>x.ean===l.ean).length;
+    return '<li><button type="button" data-id="'+esc(l.id)+'"><span class="top"><span class="nm">'+esc(nameOf(l.ean))+'</span><span class="badge date">Scade il '+fmtScad(l.scad)+'</span></span>'+
+    '<span class="sub">'+(l.noLot?'Senza lotto':'Lotto '+esc(l.lotto))+' · '+l.qty+' pz · EAN '+l.ean+(same>1?' · '+same+' lotti di questo prodotto':'')+(l.example?' · esempio':'')+'</span><span class="bot">'+lotBadges(l)+'</span></button></li>'; }).join('');
+}
+$('list').onclick=e=>{ const b=e.target.closest('button[data-id]'); if(b) openProd(b.dataset.id); };
+let wipeArmed=false;
+$('wipe').onclick=()=>{ const b=$('wipe');
+  if(!wipeArmed){ wipeArmed=true; b.textContent='Confermi: elimina tutto'; setTimeout(()=>{ wipeArmed=false; b.textContent='Svuota magazzino'; },4000); return; }
+  wipeArmed=false; b.textContent='Svuota magazzino'; DB={inv:[],cat:{},mov:[],checks:{}}; persist(); renderList(); toast('Magazzino svuotato.'); };
+
+// CSV: un lotto per riga, campi del modello dati v0, separatore punto e virgola
+function csv(){
+  const H=['ean','nome','categoria','lotto','lotto_assente','data_scadenza','precisione_scadenza','giorni_alla_scadenza','stato_scadenza','quantita','prezzo_vendita','stato_offerta','sconto_percentuale','origine_ean','origine_lotto','origine_scadenza','aggiornato_il'];
+  const q=v=>{ const s=String(v==null?'':v); return /[;"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+  const ST={ok:'OK',warn:'IN_SCADENZA',crit:'SCADUTO'};
+  const rows=DB.inv.filter(l=>l.qty>0).sort((a,b)=>prudent(a.scad)-prudent(b.scad)).map(l=>{ const c=DB.cat[l.ean]||{}, s=l.scad, st=stato(s);
+    return [l.ean,c.nome||'',c.categoria||'DA_CLASSIFICARE',l.noLot?'':l.lotto,l.noLot?'si':'no',s.y+'-'+p2(s.m)+'-'+p2(s.d||dim(s.y,s.m)),s.d?'GIORNO':'MESE',st.g,ST[st.k],l.qty,
+      c.prezzo!=null?(c.prezzo/100).toFixed(2).replace('.',','):'',l.stato==='in_vendita'?'IN_VENDITA':l.stato==='scontato'?'SCONTO_NEGOZIO':'',l.sconto||'',l.origine.ean,l.origine.lotto,l.origine.scad,l.agg].map(q).join(';'); });
+  return '﻿'+H.join(';')+'\r\n'+rows.join('\r\n')+(rows.length?'\r\n':'');
+}
+$('csvBtn').onclick=async()=>{
+  const data=csv(), name='clessi-magazzino-'+iso(today0())+'.csv', m=$('csvMsg'); m.hidden=false;
+  const ok='File pronto: '+name+'. Un lotto per riga, separatore punto e virgola, si apre con Excel.';
+  let dl=null; try{ if(window.claude&&claude.use) dl=await claude.use('downloads'); }catch(e){}
+  if(dl){ try{ await dl.save({filename:name,data}); m.textContent=ok; }catch(e){ m.textContent=e&&e.code==='declined'?'Download annullato.':'Il download non è disponibile qui.'; } return; }
+  try{ const file=new File([data],name,{type:'text/csv'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:name}); m.textContent=ok; }catch(e){ m.textContent=e&&e.name==='AbortError'?'Esportazione annullata.':'Condivisione non riuscita.'; } return; }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); a.remove(); m.textContent=ok; }
+  catch(e){ m.textContent='Il download non è disponibile qui.'; }
+};
+
+// ---------- SCHEDA PRODOTTO ----------
+const selCat=$('pCat'); CATS.forEach(([k,n])=>{ const o=document.createElement('option'); o.value=k; o.textContent=n; selCat.appendChild(o); });
+let P=null, pPick=null, pLast=null;
+function openProd(id){ P=DB.inv.find(l=>l.id===id); if(!P) return; pPick=null; tab('tProd'); renderProd(); }
+$('pBack').onclick=()=>tab('tList');
+function options(l){
+  const g=days(l.scad), cat=catOf(l.ean);
+  const block = cat==='MEDICINALE' ? 'Medicinale: la vendita online non è consentita.' : !cat ? 'Indichi prima la categoria: il marketplace accetta solo prodotti non medicinali.'
+    : g<MKT_MIN ? 'Il marketplace accetta prodotti da 1 a 6 mesi dalla scadenza: questo scade prima.' : g>MKT_MAX ? 'Il marketplace accetta prodotti da 1 a 6 mesi dalla scadenza: questo è ancora lontano.' : '';
+  if(g<0) return [
+    {id:'ritira',ti:'Ritira dal banco',de:'Esce dal magazzino come scaduto, da smaltire.',best:true,cta:'Segna come ritirato'},
+    {id:'reso',ti:'Reso al fornitore',de:'Solo se il fornitore accetta resi di prodotti scaduti: verifichi le condizioni.',cta:'Segna come reso'}];
+  const o=[{id:'mkt',ti:'Sconto in negozio e sul marketplace',de:block||'Lo vede chi entra in negozio e chi cerca in zona. Commissione solo sui pezzi venduti.',dis:!!block,best:!block,disc:true,cta:'Applica sconto e pubblica'},
+    {id:'neg',ti:'Sconto solo in negozio',de:'Lo vede solo chi entra in negozio.',best:g<MKT_MIN,disc:true,cta:'Applica sconto'},
+    {id:'evid',ti:'Metti in evidenza',de:'Nessuno sconto: più visibile al banco o alla cassa.',best:g>MKT_MAX,cta:'Segna come fatto'},
+    {id:'reso',ti:'Reso al fornitore',de:'Se è ancora entro le condizioni di reso del fornitore.',cta:'Segna come reso'}];
+  if(g<MKT_MIN) o.push({id:'dona',ti:'Donazione a un ente',de:'Legge 166/2016. Condizioni per categoria da validare con un legale.',cta:'Segna come donato'});
+  return o;
+}
+function renderProd(){
+  const l=P, c=DB.cat[l.ean]||{}, g=days(l.scad), pr=c.prezzo;
+  $('pBadges').innerHTML='<span class="badge date">Scade il '+fmtScad(l.scad)+'</span>'+lotBadges(l);
+  $('pName').textContent=nameOf(l.ean);
+  const others=DB.inv.filter(x=>x.ean===l.ean&&x.id!==l.id&&x.qty>0);
+  $('pMeta').textContent=(l.noLot?'Senza lotto':'Lotto '+l.lotto)+' · EAN '+l.ean+(l.scad.d?'':' · sulla confezione solo mese e anno')+(others.length?' · Altri lotti: '+others.map(x=>(x.lotto||'senza lotto')+', '+x.qty+' pz, scade il '+fmtScad(x.scad)).join('; '):'');
+  $('pStats').innerHTML='<div><b>'+l.qty+'</b><span>in giacenza</span></div><div><b>'+(g<0?'—':g)+'</b><span>'+(g<0?'scaduto':'giorni alla scadenza')+'</span></div><div><b>'+(pr!=null?euro(pr*l.qty):'—')+'</b><span>'+(pr!=null?'a prezzo pieno':'manca il prezzo')+'</span></div>';
+  $('pPrice').value=pr!=null?(pr/100).toFixed(2).replace('.',','):'';
+  $('pCat').value=c.categoria||''; $('pNameIn').value=c.nome||'';
+  $('pWhy').textContent='Perché: '+(g<0?'il prodotto è scaduto.':'scade tra '+g+' giorni e ne ha '+l.qty+' in giacenza.')+' Il consiglio usa solo i dati del lettore. Con il gestionale collegato userà anche vendite e stagionalità.';
+  const os=options(l); if(!pPick||!os.some(o=>o.id===pPick&&!o.dis)) pPick=(os.find(o=>o.best&&!o.dis)||os.find(o=>!o.dis)).id;
+  $('pOpts').innerHTML=os.map(o=>'<label class="opt"><input type="radio" name="opt" value="'+o.id+'"'+(o.id===pPick?' checked':'')+(o.dis?' disabled':'')+'><span class="w"><span class="ti">'+esc(o.ti)+(o.id===pPick&&o.best&&!o.dis?'<span class="tag">Consigliato</span>':'')+'</span><span class="de">'+esc(o.de)+'</span></span></label>').join('');
+  $('pOpts').querySelectorAll('input').forEach(i=>i.onchange=()=>{ pPick=i.value; renderProd(); });
+  if(pLast!==l.id){ $('pDisc').value=l.sconto||(g<=91?30:20); pLast=l.id; }
+  renderAct();
+}
+function renderAct(){
+  const o=options(P).find(x=>x.id===pPick), pr=priceOf(P.ean), d=+$('pDisc').value||0;
+  $('pDiscBox').hidden=!o.disc; $('pAct').textContent=o.cta;
+  const sp=pr!=null?Math.round(pr*(100-d)/100):null;
+  $('pCalc').textContent= o.disc ? (pr!=null ? 'Prezzo scontato '+euro(sp)+' invece di '+euro(pr)+'. Incasso se vende tutti i '+P.qty+' pezzi: '+euro(sp*P.qty)+'.' : 'Inserisca il prezzo per vedere l\'incasso.') : '';
+  $('pCalc').hidden=!$('pCalc').textContent;
+  $('pNote').textContent= o.id==='mkt' ? 'Nel prototipo la pubblicazione è simulata: il prodotto passa allo stato «In vendita», con lo stesso colore che il cliente vedrà sulla data.'
+    : o.id==='reso' ? 'Nelle prossime versioni l\'app preparerà richiesta di reso e DDT. L\'accettazione resta del fornitore.'
+    : o.id==='dona' ? 'Nelle prossime versioni l\'app preparerà DDT e registro mensile delle donazioni.' : '';
+  $('pNote').hidden=!$('pNote').textContent;
+}
+$('pDisc').oninput=renderAct;
+function catEntry(){ return DB.cat[P.ean]=DB.cat[P.ean]||{}; }
+$('pPrice').onchange=()=>{ const v=$('pPrice').value.replace(/[^\d,\.]/g,'').replace(',','.'); catEntry().prezzo = v&&!isNaN(+v) ? Math.round(+v*100) : null; persist(); renderProd(); };
+$('pCat').onchange=()=>{ const c=catEntry(); c.categoria=$('pCat').value||null;
+  if(c.categoria==='MEDICINALE') DB.inv.forEach(l=>{ if(l.ean===P.ean&&l.stato==='in_vendita'){ l.stato='attivo'; l.sconto=null; } });   // regola R2
+  persist(); renderProd(); };
+$('pNameIn').onchange=()=>{ catEntry().nome=$('pNameIn').value.trim()||null; persist(); renderProd(); };
+$('pAct').onclick=()=>{
+  const id=pPick, d=Math.max(5,Math.min(90,Math.round(+$('pDisc').value||0))), now=new Date().toISOString();
+  if(id==='mkt'){ P.stato='in_vendita'; P.sconto=d; toast('In vendita · −'+d+'%. Pubblicazione simulata nel prototipo.'); }
+  else if(id==='neg'){ P.stato='scontato'; P.sconto=d; toast('Sconto in negozio del '+d+'% registrato.'); }
+  else if(id==='evid'){ toast('Segnato: prodotto in evidenza.'); }
+  else { const why={ritira:'scaduto',reso:'reso',dona:'donazione'}[id];
+    DB.mov.push({at:now,tipo:'ritiro',motivo:why,ean:P.ean,lotto:P.lotto,qty:P.qty}); P.qty=0; toast('Uscita registrata: '+MOTIVI[why]+'.'); }
+  P.agg=now; persist(); if(P.qty>0) renderProd(); else tab('tList');
+};
+
+// ---------- SCANSIONA ----------
+// Fasi: 1 codice (EAN o 2D) · 2 lotto e scadenza in un solo riquadro (o solo il campo che manca) · 3 conferma, solo se serve
+let mode='carico', session=[], cur=null, phase=1, target='both';
+function newCur(){ return {ean:null,eanM:null,lotto:null,lotConf:null,lotM:null,noLot:false,scad:null,scadConf:null,scadM:null,url:null,lotText:null,scadText:null}; }
+function setMode(m){
+  if(session.length&&m!==mode){ toast('Termini prima la sessione in corso.'); return; }
+  mode=m; document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+  $('modeHint').textContent=MODES[m].hint; $('qtyLbl').textContent=MODES[m].qty; renderSession();
+}
+$('modes').onclick=e=>{ const b=e.target.closest('button'); if(b) setMode(b.dataset.mode); };
+const FR={1:{w:.78,h:.42},2:{w:.84,h:.34}};
+function phaseTitle(){ return phase===1?'Inquadra il codice':target==='scad'?'Inquadra la scadenza':target==='lot'?'Inquadra il lotto':'Inquadra lotto e scadenza'; }
+function phaseHint(){ return phase===1 ? 'Il codice a barre o il codice quadrato (DataMatrix): se c\'è il DataMatrix, lotto e scadenza arrivano già da lì.'
+  : target==='scad' ? 'Cerchi EXP, Scad., Usare entro o il simbolo della clessidra. Non la data di produzione né il vasetto aperto (6M, 12M).'
+  : target==='lot' ? 'Cerchi LOT, Lotto o L. seguito da lettere e numeri.'
+  : 'Cerchi LOT o Lotto e la data EXP o Scad., di solito stampati vicini: li inquadri insieme.'; }
+function showStart(flashMsg,kind){
+  if(!cur) cur=newCur();
+  [...$('phase').children].forEach((s,i)=>{ s.dataset.s = i+1===phase?'now':(i+1<phase?'done':''); });
+  $('stTitle').textContent=phaseTitle(); $('stHint').textContent=phaseHint();
+  const f=$('stFlash'); f.textContent=flashMsg||''; f.hidden=!flashMsg; f.dataset.k=kind||'ok';
+  drawMock(); $('stLive').hidden=!LIVE; $('stPhoto').hidden=LIVE;
+  const desk=matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches;
+  $('stPhotoTxt').textContent=desk?'Carica una foto della confezione':'Fotografa la confezione';
+  const alt=$('stAlt'); alt.innerHTML='';
+  const add=(t,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className='ghost'; b.textContent=t; b.onclick=fn; alt.appendChild(b); };
+  if(LIVE){ const l=document.createElement('label'); l.className='ghost'; l.htmlFor='cam'; l.tabIndex=0; l.textContent='Usa una foto'; bindLabel(l); alt.appendChild(l); }
+  if(phase===1) add('Inserisci il codice a mano',()=>openEan('Inserimento del codice','Scriva le cifre stampate sotto le barre.','','ok'));
+  else { add('Inserisci a mano',()=>openConf(null)); add('Ricomincia dal codice',()=>{ cur=newCur(); phase=1; target='both'; showStart(); }); }
+  view('vStart');
+}
+function drawMock(){
+  const f=FR[phase===1?1:2], m=$('stMock'); let inner;
+  if(phase===1){ const dm=[1,0,1,1,0,1,0,1,0,1,1,0,1,1,0,0,1,1,0,1,1,0,1,0,1,0,0,1,1,1,1,1,1,1,1,1].map(v=>'<i'+(v?'':' class="o"')+'></i>').join('');
+    inner='<div class="bars">'+[3,1,2,1,1,3,2,1,1,2,3,1,2,1,3,1,1,2].map(w=>'<i style="width:'+w+'px"></i>').join('')+'</div><div class="dm">'+dm+'</div>'; }
+  else inner= target==='scad' ? '<span>EXP 03/2027</span>' : target==='lot' ? '<span>LOT L24B117</span>' : '<span>LOT L24B117<br>EXP 03/2027</span>';
+  m.innerHTML='<div class="frame" style="left:'+(1-f.w)/2*100+'%;top:'+(1-f.h)/2*100+'%;width:'+f.w*100+'%;height:'+f.h*100+'%"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><div class="lab">'+inner+'</div></div>';
+}
+const SVIEWS=['vStart','vLive','vCrop','vWork','vEan','vConf'];
+function view(v){ SVIEWS.forEach(x=>$(x).hidden=x!==v); if(v!=='vLive') stopLive(); renderSession(); }
+document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{ if(b.closest('#vConf')||b.closest('#vEan')){ cur=newCur(); phase=1; target='both'; } showStart(); });
+
+// Mirino in diretta: solo dove il browser concede la fotocamera (non dentro claude.ai)
+let LIVE=liveAllowed(), stream=null, liveTimer=null, liveBusy=false, useLive=false;
+function liveAllowed(){
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return false;
+  const pp=document.permissionsPolicy||document.featurePolicy;
+  if(pp&&pp.allowsFeature){ try{ return pp.allowsFeature('camera'); }catch(e){} }
+  return true;
+}
+$('stLive').onclick=()=>{ useLive=true; startLive(); };
+async function startLive(){
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false}); }
+  catch(e){ LIVE=false; useLive=false; showStart('Il riquadro in diretta non è disponibile qui: scatti una foto e poi ritagli il riquadro.','warn'); return; }
+  const f=FR[phase===1?1:2], fr=$('liveFrame');
+  $('lvTitle').textContent=phaseTitle(); $('lvHint').textContent=phase===1?'Il codice viene letto da solo appena è a fuoco.':phaseHint();
+  fr.style.left=(1-f.w)/2*100+'%'; fr.style.top=(1-f.h)/2*100+'%'; fr.style.width=f.w*100+'%'; fr.style.height=f.h*100+'%';
+  $('scanline').hidden=phase!==1; $('shutter').hidden=phase===1;
+  view('vLive');
+  const v=$('video'); v.srcObject=stream; try{ await v.play(); }catch(e){}
+  const tr=stream&&stream.getVideoTracks()[0], caps=tr&&tr.getCapabilities?tr.getCapabilities():{};
+  $('torch').hidden=!caps.torch; $('torch').setAttribute('aria-pressed','false'); $('torch').textContent='Accendi la torcia';
+  if(phase===1) liveTimer=setInterval(scanTick,250);
+}
+function stopLive(){ if(liveTimer){ clearInterval(liveTimer); liveTimer=null; } if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } }
+$('lvCancel').onclick=()=>{ useLive=false; showStart(); };
+$('torch').onclick=async()=>{ const tr=stream&&stream.getVideoTracks()[0]; if(!tr) return; const on=$('torch').getAttribute('aria-pressed')!=='true';
+  try{ await tr.applyConstraints({advanced:[{torch:on}]}); $('torch').setAttribute('aria-pressed',String(on)); $('torch').textContent=on?'Spegni la torcia':'Accendi la torcia'; }catch(e){ $('torch').hidden=true; } };
+function grabLive(maxSide){
+  const v=$('video'), box=$('liveBox').getBoundingClientRect(), f=FR[phase===1?1:2], vw=v.videoWidth, vh=v.videoHeight; if(!vw) return null;
+  const k=Math.max(box.width/vw,box.height/vh), offX=(box.width-vw*k)/2, offY=(box.height-vh*k)/2;
+  const fx=box.width*(1-f.w)/2, fy=box.height*(1-f.h)/2, fw=box.width*f.w, fh=box.height*f.h;
+  // coordinate intere: un ritaglio a mezzo pixel sfoca le barre sottili e il codice non si legge
+  const sx=Math.max(0,Math.round((fx-offX)/k)), sy=Math.max(0,Math.round((fy-offY)/k)), sw=Math.min(vw-sx,Math.round(fw/k)), sh=Math.min(vh-sy,Math.round(fh/k));
+  const s=Math.min(1,maxSide/Math.max(sw,sh)), c=document.createElement('canvas'); c.width=Math.round(sw*s); c.height=Math.round(sh*s);
+  c.getContext('2d',{willReadFrequently:true}).drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height); return c;
+}
+async function scanTick(){
+  if(liveBusy) return; liveBusy=true;
+  try{ const c=grabLive(1000); if(!c) return; const r=await decodeOnce(c); if(r&&liveTimer){ stopLive(); onCode(r); } }
+  finally{ liveBusy=false; }
+}
+$('shutter').onclick=()=>{ const c=grabLive(1600); stopLive(); if(c) readText(c); };
+
+// Foto + ritaglio (dentro claude.ai e come alternativa)
+const cam=$('cam'), img=$('cropImg'), frame=$('frame'), stage=$('stage');
+let F={x:.1,y:.3,w:.8,h:.4}, drag=null, photoUrl=null;
+cam.addEventListener('change',async()=>{
+  const file=cam.files&&cam.files[0]; cam.value=''; if(!file) return; stopLive();
+  if(photoUrl) URL.revokeObjectURL(photoUrl); photoUrl=URL.createObjectURL(file); img.src=photoUrl;
+  try{ await img.decode(); }catch(e){ showStart('Non riesco ad aprire questa foto. Provi con un\'altra immagine.','err'); return; }
+  $('crTitle').textContent= phase===1 ? 'Sposta il riquadro sul codice' : target==='scad' ? 'Sposta il riquadro sulla scadenza' : target==='lot' ? 'Sposta il riquadro sul lotto' : 'Sposta il riquadro su lotto e scadenza';
+  const f=FR[phase===1?1:2]; F={x:(1-f.w)/2,y:(1-f.h)/2,w:f.w,h:f.h}; applyF(); view('vCrop');
+});
+function applyF(){ frame.style.left=F.x*100+'%'; frame.style.top=F.y*100+'%'; frame.style.width=F.w*100+'%'; frame.style.height=F.h*100+'%'; }
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+frame.addEventListener('pointerdown',e=>{ const r=stage.getBoundingClientRect(); drag={h:e.target.dataset.h||'move',sx:e.clientX,sy:e.clientY,f:{...F},W:r.width,H:r.height}; frame.setPointerCapture(e.pointerId); e.preventDefault(); });
+frame.addEventListener('pointermove',e=>{ if(!drag) return;
+  const dx=(e.clientX-drag.sx)/drag.W, dy=(e.clientY-drag.sy)/drag.H, mw=44/drag.W, mh=30/drag.H; let {x,y,w,h}=drag.f;
+  if(drag.h==='move'){ x=clamp(x+dx,0,1-w); y=clamp(y+dy,0,1-h); }
+  else{ if(drag.h.includes('l')){ const nx=clamp(x+dx,0,x+w-mw); w+=x-nx; x=nx; } if(drag.h.includes('r')) w=clamp(w+dx,mw,1-x);
+        if(drag.h.includes('t')){ const ny=clamp(y+dy,0,y+h-mh); h+=y-ny; y=ny; } if(drag.h.includes('b')) h=clamp(h+dy,mh,1-y); }
+  F={x,y,w,h}; applyF(); });
+['pointerup','pointercancel'].forEach(t=>frame.addEventListener(t,()=>{ drag=null; }));
+function cropCanvas(maxSide){ const nw=img.naturalWidth, nh=img.naturalHeight, sx=Math.round(F.x*nw), sy=Math.round(F.y*nh), sw=Math.max(1,Math.min(nw-sx,Math.round(F.w*nw))), sh=Math.max(1,Math.min(nh-sy,Math.round(F.h*nh))), k=Math.min(1,maxSide/Math.max(sw,sh)), c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(sw*k)); c.height=Math.max(1,Math.round(sh*k)); c.getContext('2d',{willReadFrequently:true}).drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height); return c; }
+$('crUse').onclick=async()=>{
+  if(phase===1){ work('Cerco il codice nel riquadro…',false);
+    const r=await decode(cropCanvas(1600))||await decode(img);
+    if(r) onCode(r); else openEan('Codice non letto','Nessun codice nel riquadro. Si avvicini, eviti i riflessi e tenga le barre in orizzontale, oppure scriva il codice.','','warn'); }
+  else readText(cropCanvas(1600));
+};
+
+// Decodifica: EAN/UPC, DataMatrix e QR GS1
+const Z=window.ZXing; let reader=null;
+if(Z){ const h=new Map(); h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.DATA_MATRIX,Z.BarcodeFormat.QR_CODE]);
+  h.set(Z.DecodeHintType.TRY_HARDER,true); reader=new Z.MultiFormatReader(); reader.setHints(h); }
+function zx(cv){ if(!reader) return null;
+  const {data}=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height), lum=new Uint8ClampedArray(cv.width*cv.height);
+  for(let i=0;i<lum.length;i++) lum[i]=(data[i*4]*299+data[i*4+1]*587+data[i*4+2]*114)/1000|0;
+  try{ return reader.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.RGBLuminanceSource(lum,cv.width,cv.height)))).getText(); }catch(e){ return null; }finally{ reader.reset(); } }
+function redraw(src,maxSide,rot){ const sw=src.naturalWidth||src.width, sh=src.naturalHeight||src.height, k=Math.min(1,maxSide/Math.max(sw,sh)), w=Math.round(sw*k), h=Math.round(sh*k), c=document.createElement('canvas');
+  c.width=rot?h:w; c.height=rot?w:h; const x=c.getContext('2d',{willReadFrequently:true}); if(rot){ x.translate(h,0); x.rotate(Math.PI/2); } x.drawImage(src,0,0,w,h); return c; }
+async function native(src){ if(!('BarcodeDetector' in window)) return null;
+  try{ const r=await new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','data_matrix','qr_code']}).detect(src); return r.length?r[0].rawValue:null; }catch(e){ return null; } }
+async function decodeOnce(cv){ return (await native(cv))||zx(cv); }
+async function decode(src){ const n=await native(src); if(n) return n;
+  for(const [s,r] of [[1600,false],[1000,false],[1600,true],[2400,false],[800,false]]){ const t=zx(redraw(src,s,r)); if(t) return t; await new Promise(res=>setTimeout(res,0)); }
+  return null; }
+function checkDigitOk(code){ if(!/^\d{8}$|^\d{12,13}$/.test(code)) return false; const d=code.split(''), last=+d.pop(); return eanCheck(d.join(''))===last; }
+// GS1: DataMatrix (AI 01 GTIN, 17 scadenza AAMMGG, 10 lotto) oppure Digital Link https://…/01/GTIN/10/LOTTO?17=AAMMGG
+function parseGS1(raw){
+  let s=String(raw).trim(); const out={};
+  const dl=s.match(/^https?:\/\/[^/]+\/(?:.*\/)?01\/(\d{14})(?:\/10\/([^/?#]+))?/i);
+  if(dl){ out.gtin=dl[1]; if(dl[2]) out.lot=decodeURIComponent(dl[2]); const q=s.match(/[?&]17=(\d{6})/); if(q) out.exp=q[1]; return out; }
+  s=s.replace(/^\][dQ]\d/,'').replace(/^\u001d/,'');
+  if(!/^(01|02)\d{14}/.test(s)&&!/^(10|17|21)/.test(s)) return null;
+  const FIX={'00':18,'01':14,'02':14,'11':6,'12':6,'13':6,'15':6,'16':6,'17':6,'20':2};
+  let i=0, guard=0;
+  while(i<s.length&&guard++<20){
+    if(s[i]==='\u001d'){ i++; continue; }
+    const ai=s.substr(i,2); i+=2;
+    if(FIX[ai]){ const v=s.substr(i,FIX[ai]); i+=FIX[ai]; if(ai==='01'||ai==='02') out.gtin=v; if(ai==='17') out.exp=v; }
+    else if(['10','21','22','90','91','92','93'].includes(ai)){ let j=s.indexOf('\u001d',i); if(j<0) j=s.length; const v=s.slice(i,j); i=j; if(ai==='10') out.lot=v; }
+    else break;
+  }
+  return out.gtin?out:null;
+}
+function onCode(raw){
+  if(navigator.vibrate) navigator.vibrate(60);
+  const g=parseGS1(raw);
+  if(g){
+    const e13=g.gtin.replace(/^0/,'');
+    cur=newCur(); cur.ean=checkDigitOk(e13)?e13:g.gtin; cur.eanM='2d';
+    if(g.lot){ cur.lotto=g.lot.toUpperCase(); cur.lotConf=1; cur.lotM='2d'; }
+    if(g.exp){ const y=2000+(+g.exp.slice(0,2)), m=+g.exp.slice(2,4), d=+g.exp.slice(4,6); if(m>=1&&m<=12){ cur.scad={y,m,d:d&&d<=dim(y,m)?d:null}; cur.scadConf=1; cur.scadM='2d'; } }
+    if(cur.lotto&&cur.scad){ if($('burst').checked) finalize(); else openConf(null); return; }
+    phase=2; target=cur.lotto?'scad':cur.scad?'lot':'both';
+    showStart('Letto dal codice 2D: EAN '+cur.ean+(cur.lotto?' · lotto '+cur.lotto:'')+(cur.scad?' · scade il '+fmtScad(cur.scad):'')+'.'); resumeLive(); return;
+  }
+  const code=String(raw).replace(/\D/g,'');
+  if(!checkDigitOk(code)){ openEan('Codice da controllare','Ho letto '+(code||'un codice non numerico')+', ma non è un EAN valido: corregga la cifra sbagliata o inquadri di nuovo.',code,'warn'); return; }
+  setEan(code,'fotocamera');
+}
+function setEan(code,m){
+  cur=cur||newCur(); cur.ean=code; cur.eanM=m; phase=2; target='both';
+  showStart('Letto: EAN '+code+(DB.cat[code]&&DB.cat[code].nome?' · '+DB.cat[code].nome:'')+'.'); resumeLive();
+}
+function resumeLive(){ if(LIVE&&useLive&&curTab==='tScan') startLive(); }
+function openEan(title,msg,val,kind){ $('eaTitle').textContent=title; const m=$('eaMsg'); m.textContent=msg; m.dataset.k=kind||'warn'; $('eaIn').value=val||''; view('vEan'); }
+$('eaForm').addEventListener('submit',e=>{ e.preventDefault(); const code=$('eaIn').value.replace(/\D/g,''), m=$('eaMsg');
+  if(![8,12,13].includes(code.length)){ m.dataset.k='err'; m.textContent='Un EAN ha 13 cifre (8 per le confezioni piccole, 12 per gli UPC). Ricontrolli le cifre sotto le barre.'; return; }
+  if(!checkDigitOk(code)){ m.dataset.k='err'; m.textContent='La cifra di controllo non torna: probabilmente una cifra è sbagliata.'; return; }
+  setEan(code,'manuale'); });
+
+// Lotto e scadenza: lettura con Claude dal ritaglio
+let sample=null, aiOn=null, lastBlob=null;
+const aiReady=(async()=>{ try{ if(!window.claude||!claude.use){ aiOn=false; return; } const s=await claude.use('sample'); if(!s){ aiOn=false; return; }
+  const lim=await s.limits().catch(()=>null); if(lim&&lim.images){ sample=s; aiOn=true; } else aiOn=false; }catch(e){ aiOn=false; } })();
+function prompt(){
+  const what= target==='scad' ? 'la data di scadenza' : target==='lot' ? 'il codice lotto' : 'il codice lotto e la data di scadenza';
+  return 'Sei il lettore di Clessi. L\'immagine è il ritaglio di una confezione venduta in farmacia, parafarmacia o negozio di integratori (integratore, cosmetico, dispositivo medico, prodotto per l\'infanzia), inquadrato dall\'operatore per leggere '+what+'.\n\n'+
+  'Trova:\n1. Il codice lotto: di solito preceduto da LOT, Lot., L, Lotto, Batch, BN o dal simbolo del lotto (riquadro con scritto LOT). Riporta solo il codice, senza il prefisso.\n'+
+  '2. La data di scadenza: preceduta da EXP, Scad., Scadenza, Usare entro, Da consumarsi preferibilmente entro, oppure dal simbolo della clessidra. Formati comuni: MM/AAAA, MM/AA, MM-AAAA, AAAA-MM, GG/MM/AAAA, GG.MM.AA, mese in lettere (es. MAR 2027).\n\n'+
+  'Non confondere con la scadenza: data di produzione (PROD, fabbricazione, simbolo della fabbrica), periodo dopo l\'apertura (vasetto aperto con 6M, 12M), codice EAN, prezzo. Testo in rilievo o a getto d\'inchiostro può avere caratteri simili (0/O, 1/I, 5/S, 8/B): se non sei sicuro abbassa la confidenza.\n'+
+  'Se un campo non c\'è o non si legge, usa null. Non inventare e non completare cifre mancanti.\n\n'+
+  'Rispondi solo con questo JSON:\n{"lotto":{"valore":string|null,"testo_visto":string|null,"confidenza":numero da 0 a 1},"scadenza":{"testo_visto":string|null,"anno":intero a 4 cifre|null,"mese":intero 1-12|null,"giorno":intero 1-31|null,"confidenza":numero da 0 a 1},"problema":string|null}\n'+
+  '"giorno" è null se la confezione riporta solo mese e anno. "problema" è una frase breve in italiano per l\'operatore se la foto è sfocata, riflessa o tagliata, altrimenti null.';
+}
+function work(msg,ai){ $('wkMsg').textContent=msg; $('wkHint').hidden=!ai; view('vWork'); }
+const toBlob=c=>new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.9));
+function parseScad(sc){ if(!sc||!sc.anno||!sc.mese) return null; let y=+sc.anno, m=+sc.mese, d=sc.giorno?+sc.giorno:null; if(y<100) y+=2000;
+  if(!(m>=1&&m<=12)||!(y>=2000&&y<=2100)) return null; if(d&&!(d>=1&&d<=dim(y,m))) d=null; return {y,m,d}; }
+async function readText(canvas,tier){
+  const blob=await toBlob(canvas); lastBlob=blob; cur.url=URL.createObjectURL(blob);
+  await aiReady;
+  const useApi=!!getKey();
+  if(!useApi&&!aiOn){ openConf('La lettura automatica non è attiva: la attiva in Impostazioni con una chiave API. Intanto scriva il dato guardando il riquadro.'); return; }
+  work(target==='scad'?'Sto leggendo la scadenza…':target==='lot'?'Sto leggendo il lotto…':'Sto leggendo lotto e scadenza…',!useApi);
+  let res=null;
+  try{ res = useApi ? await callApi(blob,tier) : await sample.json(prompt(),{images:[blob],modelTier:tier||'quick'}); }
+  catch(e){ const c=e&&e.code; if(c==='not_granted') aiOn=false;
+    openConf(c==='not_granted'?'Ha scelto di non usare Claude: scriva il dato guardando il riquadro.':c==='rate_limited'?'Troppe letture in poco tempo: scriva il dato a mano o riprovi tra un minuto.':c==='bad_key'?'La chiave API non è valida: la controlli in Impostazioni. Intanto scriva il dato a mano.':c==='offline'?'Senza rete la lettura automatica non funziona: scriva il dato a mano. Il resto dell\'app funziona anche offline.':'Non sono riuscito a leggere il riquadro: scriva il dato a mano o inquadri di nuovo.'); return; }
+  const lot=res&&res.lotto||{}, sc=res&&res.scadenza||{}, cand=parseScad(sc);
+  if(target!=='scad'&&lot.valore&&cur.lotM!=='2d'){ cur.lotto=String(lot.valore).toUpperCase(); cur.lotConf=typeof lot.confidenza==='number'?lot.confidenza:0; cur.lotM='foto'; cur.lotText=lot.testo_visto||null; }
+  if(target!=='lot'&&cand&&cur.scadM!=='2d'){ cur.scad=cand; cur.scadConf=typeof sc.confidenza==='number'?sc.confidenza:0; cur.scadM='foto'; cur.scadText=sc.testo_visto||null; }
+  const okLot=cur.noLot||(cur.lotto&&(cur.lotM==='2d'||cur.lotConf>=SOGLIA)), okScad=cur.scad&&(cur.scadM==='2d'||cur.scadConf>=SOGLIA);
+  if(okLot&&okScad&&$('burst').checked){ finalize(); return; }
+  if(okLot&&!cur.scad){ phase=2; target='scad'; showStart('Letto: lotto '+cur.lotto+'. Manca la scadenza: la inquadri da sola.','warn'); resumeLive(); return; }
+  openConf(res&&res.problema||null);
+}
+document.querySelectorAll('[data-deep]').forEach(b=>b.onclick=async()=>{ if(!lastBlob) return; const bm=await createImageBitmap(lastBlob), c=document.createElement('canvas'); c.width=bm.width; c.height=bm.height; c.getContext('2d').drawImage(bm,0,0); readText(c,'default'); });
+
+// Conferma: si apre quando un campo è incerto o manca, oppure a raffica spenta
+const selM=$('dM'); MESI.forEach((n,i)=>{ const o=document.createElement('option'); o.value=i+1; o.textContent=n; selM.appendChild(o); });
+function confChip(conf,m,what){ if(m==='2d') return '<span class="chip ok">'+what+' dal codice 2D</span>'; if(m!=='foto'||conf==null) return '';
+  return '<span class="chip '+(conf>=SOGLIA?'ok':conf>=.6?'warn':'bad')+'">'+what+': lettura '+(conf>=SOGLIA?'sicura':'incerta')+' · '+Math.round(conf*100)+'%</span>'; }
+let dubLot=false, dubScad=false;
+function openConf(note){
+  cur=cur||newCur(); phase=3;
+  const t=$('cfThumb'); t.hidden=!cur.url; if(cur.url) t.src=cur.url;
+  const known=cur.ean&&DB.cat[cur.ean]&&DB.cat[cur.ean].nome;
+  $('cfEan').value=cur.ean||''; $('cfName').value=known||''; $('fName').hidden=!!known;
+  $('cfLot').value=cur.lotto||''; $('cfNoLot').checked=!!cur.noLot; $('cfLot').disabled=!!cur.noLot;
+  $('dY').value=cur.scad?cur.scad.y:''; $('dM').value=cur.scad?cur.scad.m:''; $('dG').value=cur.scad&&cur.scad.d?cur.scad.d:'';
+  $('cfQty').value=1;
+  dubLot=!cur.noLot&&!!cur.lotto&&cur.lotM==='foto'&&cur.lotConf<SOGLIA; dubScad=!!cur.scad&&cur.scadM==='foto'&&cur.scadConf<SOGLIA;
+  $('fLot').classList.toggle('dubbio',dubLot); $('fScad').classList.toggle('dubbio',dubScad);
+  const miss=[!cur.lotto&&!cur.noLot?'il lotto':null,!cur.scad?'la scadenza':null].filter(Boolean), m=$('cfMsg');
+  if(note){ m.dataset.k='warn'; m.textContent=note; }
+  else if(miss.length&&cur.url){ m.dataset.k='warn'; m.textContent='Non ho trovato '+miss.join(' e ')+' nel riquadro: '+(miss.length>1?'li scriva':'lo scriva')+' o inquadri di nuovo.'; }
+  else if(miss.length){ m.dataset.k='ok'; m.textContent='Scriva '+miss.join(' e ')+' come compaiono sulla confezione.'; }
+  else if(dubLot||dubScad){ m.dataset.k='warn'; m.textContent='Lettura incerta sui campi segnati: li controlli prima di confermare.'; }
+  else { m.dataset.k='ok'; m.textContent='Controlli che i dati corrispondano alla confezione e confermi.'; }
+  $('cfChips').dataset.base=confChip(cur.lotConf,cur.lotM,'Lotto')+confChip(cur.scadConf,cur.scadM,'Scadenza')+(cur.lotText?'<span class="chip">Lotto letto: '+esc(cur.lotText)+'</span>':'')+(cur.scadText?'<span class="chip">Data letta: '+esc(cur.scadText)+'</span>':'');
+  const needScad=dubScad||!cur.scad, needLot=dubLot||(!cur.lotto&&!cur.noLot);
+  $('cfAgain').dataset.t= needScad&&!needLot ? 'scad' : needLot&&!needScad ? 'lot' : 'both';
+  $('cfAgain').textContent= {scad:'Inquadra la scadenza',lot:'Inquadra il lotto',both:'Inquadra di nuovo'}[$('cfAgain').dataset.t];
+  document.querySelectorAll('[data-deep]').forEach(b=>b.hidden=!(lastBlob&&(aiOn||!!getKey())&&cur.url&&(dubLot||dubScad)));
+  paintConf(); view('vConf');
+}
+$('cfAgain').onclick=()=>{ phase=2; target=$('cfAgain').dataset.t||'both'; showStart(); resumeLive(); };
+$('cfNoLot').onchange=()=>{ $('cfLot').disabled=$('cfNoLot').checked; $('fLot').classList.remove('dubbio'); paintConf(); };
+$('qMinus').onclick=()=>{ $('cfQty').value=Math.max(1,(+$('cfQty').value||1)-1); };
+$('qPlus').onclick=()=>{ $('cfQty').value=(+$('cfQty').value||0)+1; };
+function readFields(){ const y=+$('dY').value, m=+$('dM').value, r=$('dG').value.trim(), d=r?+r:null;
+  if(!(y>=2000&&y<=2100)||!(m>=1&&m<=12)) return null; if(d!=null&&!(d>=1&&d<=dim(y,m))) return {bad:1}; return {y,m,d}; }
+function paintConf(){
+  const s=readFields(), base=$('cfChips').dataset.base||'';
+  if(!s||s.bad){ $('cfBig').textContent='—'; $('cfChips').innerHTML=base; }
+  else { $('cfBig').textContent='Scade il '+fmtScad(s); $('cfChips').innerHTML=badge(s)+base+(s.d?'':'<span class="chip">Solo mese e anno: conteggio dal 01/'+p2(s.m)+'/'+s.y+'</span>'); }
+  const ean=$('cfEan').value.replace(/\D/g,''), lot=$('cfNoLot').checked?'':$('cfLot').value.trim().toUpperCase();
+  const lots=DB.inv.filter(l=>l.ean===ean&&l.qty>0&&(l.lotto||'')!==lot), box=$('cfLots');
+  box.hidden=!lots.length;
+  if(lots.length) box.textContent='Ha già '+lots.map(l=>l.qty+(l.qty===1?' pezzo':' pezzi')+' del lotto '+(l.lotto||'senza lotto')+' (scade il '+fmtScad(l.scad)+')').join(', ')+': restano separati.';
+}
+['dY','dM','dG','cfEan','cfLot'].forEach(id=>$(id).addEventListener('input',paintConf));
+const sk=s=>s?s.y+'-'+p2(s.m)+'-'+p2(s.d||0):'';
+$('cfForm').addEventListener('submit',e=>{
+  e.preventDefault(); const m=$('cfMsg'), ean=$('cfEan').value.replace(/\D/g,''), s=readFields(), noLot=$('cfNoLot').checked;
+  const lot=$('cfLot').value.trim().toUpperCase().replace(/^(LOTTO|LOT|L\.)\s*/,'');
+  if(!checkDigitOk(ean)){ m.dataset.k='err'; m.textContent='Il codice EAN non è valido: lo ricontrolli.'; return; }
+  if(!noLot&&!lot){ m.dataset.k='err'; m.textContent='Scriva il lotto oppure segni che il prodotto non ha lotto.'; return; }
+  if(!s){ m.dataset.k='err'; m.textContent='Indichi almeno mese e anno della scadenza.'; return; }
+  if(s.bad){ m.dataset.k='err'; m.textContent='Il giorno non esiste in quel mese.'; return; }
+  const name=$('cfName').value.trim(); if(name&&!$('fName').hidden){ DB.cat[ean]=Object.assign({},DB.cat[ean],{nome:name}); persist(); }
+  const meth=(orig,read,now)=>(orig==='2d'||orig==='foto')?(read===now?orig:'corretto'):'manuale';
+  cur.eanM= ean===cur.ean ? (cur.eanM||'manuale') : 'corretto'; cur.ean=ean;
+  cur.lotM= noLot ? 'assente' : meth(cur.lotM,cur.lotto,lot); cur.lotto=noLot?null:lot; cur.noLot=noLot;
+  cur.scadM= meth(cur.scadM,sk(cur.scad),sk(s)); cur.scad=s;
+  finalize(Math.max(1,Math.round(+$('cfQty').value||1)));
+});
+function finalize(n){
+  n=n||1; const c=cur, key=c.ean+'|'+(c.noLot?'':c.lotto)+'|'+sk(c.scad), it=session.find(x=>x.key===key);
+  if(it) it.qty+=n; else session.push({key,ean:c.ean,lotto:c.noLot?null:c.lotto,noLot:c.noLot,scad:c.scad,qty:n,origine:{ean:c.eanM||'manuale',lotto:c.noLot?'assente':(c.lotM||'manuale'),scad:c.scadM||'manuale'}});
+  if(navigator.vibrate) navigator.vibrate([40,40,40]);
+  const nm=DB.cat[c.ean]&&DB.cat[c.ean].nome;
+  const msg='Letto: '+(nm?nm:'EAN '+c.ean)+' · '+(c.noLot?'senza lotto':'lotto '+c.lotto)+' · scade il '+fmtScad(c.scad)+'.'+(n>1?' ×'+n:'');
+  cur=newCur(); phase=1; target='both';
+  showStart(msg); resumeLive();
+}
+
+// Sessione: si applica al magazzino con "Termina"
+function renderSession(){
+  const tot=session.reduce((a,x)=>a+x.qty,0);
+  $('sessBox').hidden=!session.length;
+  $('sessN').textContent=session.length+(session.length===1?' lotto · ':' lotti · ')+tot+(tot===1?' pezzo':' pezzi');
+  $('sessList').innerHTML=session.map((x,i)=>'<li><span class="w"><b>'+esc(nameOf(x.ean))+'</b><small>'+(x.noLot?'Senza lotto':'Lotto '+esc(x.lotto))+' · scade il '+fmtScad(x.scad)+'</small></span><span class="x">×'+x.qty+'</span><button class="ghost" type="button" data-rm="'+i+'">Togli</button></li>').join('');
+  $('retWhy').hidden=mode!=='ritiro';
+  $('sessEnd').textContent=MODES[mode].end+' · '+tot+(tot===1?' pezzo':' pezzi');
+}
+$('sessList').onclick=e=>{ const b=e.target.closest('[data-rm]'); if(!b) return; session.splice(+b.dataset.rm,1); renderSession(); };
+$('sessEnd').onclick=()=>{
+  const now=new Date().toISOString(), why=$('retSel').value; let missing=0;
+  session.forEach(x=>{
+    let l=DB.inv.find(i=>i.ean===x.ean&&(i.lotto||'')===(x.lotto||'')&&sk(i.scad)===sk(x.scad));
+    if(mode==='ritiro'){ if(!l||l.qty<=0) missing++; else { l.qty=Math.max(0,l.qty-x.qty); l.agg=now; } DB.mov.push({at:now,tipo:'ritiro',motivo:why,ean:x.ean,lotto:x.lotto,qty:x.qty}); return; }
+    if(!l){ l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ean:x.ean,lotto:x.lotto,noLot:x.noLot,scad:x.scad,qty:0,stato:'attivo',sconto:null,origine:x.origine,agg:now}; DB.inv.push(l); }
+    l.qty = mode==='carico' ? l.qty+x.qty : x.qty; l.origine=x.origine; l.agg=now;
+    DB.mov.push({at:now,tipo:mode,ean:x.ean,lotto:x.lotto,qty:x.qty});
+  });
+  const tot=session.reduce((a,x)=>a+x.qty,0), lots=session.length;
+  persist(); session=[]; renderSession();
+  const verb=mode==='carico'?'Carico registrato':mode==='controllo'?'Controllo registrato':'Uscita registrata ('+MOTIVI[why]+')';
+  toast(verb+': '+tot+(tot===1?' pezzo':' pezzi')+' in '+lots+(lots===1?' lotto.':' lotti.')+(missing?' '+missing+(missing===1?' lotto non era':' lotti non erano')+' in magazzino.':''));
+  tab('tHome');
+};
+
+// Etichette usate come pulsanti: tastiera e scelta tra diretta e foto
+function bindLabel(l){ l.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); cam.click(); } }); l.addEventListener('click',()=>{ useLive=false; }); }
+document.querySelectorAll('label[for="cam"]').forEach(bindLabel);
+
+
+// ---------- App: impostazioni, chiave API, installazione, offline ----------
+const KEYK='clessi-api-key';
+function getKey(){ try{ return localStorage.getItem(KEYK)||''; }catch(e){ return ''; } }
+function blobB64(b){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(b); }); }
+async function api(body){
+  let r; try{ r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)}); }
+  catch(e){ throw {code:'offline'}; }
+  if(r.status===401||r.status===403) throw {code:'bad_key'};
+  if(r.status===429) throw {code:'rate_limited'};
+  if(!r.ok) throw {code:'api',status:r.status};
+  return r.json();
+}
+async function callApi(blob,tier){
+  const data=await blobB64(blob);
+  const j=await api({model:tier==='default'?'claude-sonnet-5-5':'claude-haiku-5-5',max_tokens:500,
+    messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data}},{type:'text',text:prompt()}]}]});
+  const t=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+  const a=t.indexOf('{'), b=t.lastIndexOf('}'); if(a<0||b<a) throw {code:'api'};
+  try{ return JSON.parse(t.slice(a,b+1)); }catch(e){ throw {code:'api'}; }
+}
+function keyMsg(t,k){ const m=$('keyMsg'); m.hidden=!t; m.textContent=t||''; m.dataset.k=k||'ok'; }
+$('setBtn').onclick=()=>{ tab('tSet'); $('apiKey').value=getKey(); keyMsg(getKey()?'Lettura automatica attiva.':''); renderInstall(); };
+$('keySave').onclick=async()=>{
+  const k=$('apiKey').value.trim(); if(!k){ keyMsg('Inserisca la chiave.','err'); return; }
+  try{ localStorage.setItem(KEYK,k); }catch(e){ keyMsg('Non riesco a salvare la chiave su questo dispositivo.','err'); return; }
+  keyMsg('Sto provando la chiave…');
+  try{ await api({model:'claude-haiku-5-5',max_tokens:5,messages:[{role:'user',content:'Rispondi solo: ok'}]}); keyMsg('Chiave valida: la lettura automatica di lotto e scadenza è attiva.'); }
+  catch(e){ keyMsg(e.code==='bad_key'?'La chiave non è valida: la ricontrolli.':e.code==='offline'?'Nessuna rete: la chiave è salvata, la proverò alla prima lettura.':'La chiave è salvata, ma la prova non è riuscita (errore '+(e.status||'')+'). Riprovi più tardi.', e.code==='offline'?'warn':'err'); }
+};
+$('keyDel').onclick=()=>{ try{ localStorage.removeItem(KEYK); }catch(e){} $('apiKey').value=''; keyMsg('Chiave rimossa: lotto e scadenza si inseriscono a mano.'); };
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; renderInstall(); });
+window.addEventListener('appinstalled',()=>{ installEvt=null; renderInstall(); toast('Clessi è installata nella schermata Home.'); });
+function renderInstall(){
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  $('instBtn').hidden=!installEvt||standalone;
+  $('instTxt').textContent= standalone ? 'L\'app è installata: la apre dall\'icona Clessi nella schermata Home.'
+    : installEvt ? 'Aggiunge Clessi alla schermata Home: si apre a tutto schermo e funziona anche senza rete.'
+    : ios ? 'Su iPhone apra questa pagina con Safari, tocchi il pulsante Condividi e poi «Aggiungi alla schermata Home».'
+    : 'Dal menu del browser scelga «Installa app» o «Aggiungi alla schermata Home».';
+}
+$('instBtn').onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt=null; renderInstall(); };
+if('serviceWorker' in navigator&&location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+setMode('carico'); cur=newCur(); tab('tHome');
+})();
+</script>
+
+</body>
+</html>
