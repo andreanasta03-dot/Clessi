@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clessi Marketplace</title>
+<meta name="description" content="Clessi Marketplace: integratori, cosmesi e prodotti per l'infanzia vicini alla scadenza, scontati dalle farmacie della zona. Prenoti e ritiri al banco.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* Marketplace lato cliente. Stessi colori e caratteri dell'app Clessi. */
+:root{
+  --white:#FFFFFF; --bosco:#0B3B26; --verde:#9BD9B0; --menta:#DDF5E6; --lav:#B9A6FF; --lav-soft:#ECE6FF;
+  --verde-testo:#1F7A4C; --viola:#5B3FD0; --grigio:#4A6B5A; --line:#CFE5D7;
+  --st-ok:#1F7A4C; --st-warn:#9A5C00; --st-crit:#B0201A;
+  --scrim:rgba(11,59,38,.62);
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --f-body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--white);color:var(--bosco);font:16px/1.5 var(--f-body);font-variant-numeric:tabular-nums;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px;width:100%;min-width:0}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;margin:0;flex-wrap:wrap}
+.word{font:800 1.75rem/1 var(--f-display);letter-spacing:-.02em}
+.word b{color:var(--viola)}
+.prod{font:500 1rem var(--f-body);color:var(--grigio)}
+.ver{font:500 .875rem var(--f-body);color:var(--grigio);background:var(--menta);border-radius:999px;padding:4px 12px}
+h2{font:800 1.4rem/1.2 var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h3{font:600 1.05rem/1.3 var(--f-display);margin:0;text-wrap:balance}
+p{margin:0}
+.hint{color:var(--grigio);font-size:.9375rem}
+a{color:var(--viola)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--viola);outline-offset:2px}
+.btn{border:0;border-radius:999px;background:var(--verde);color:var(--bosco);font-weight:700;padding:12px 20px;min-height:48px}
+.btn.dark{background:var(--bosco);color:var(--white)}
+.btn.lav{background:var(--lav);color:var(--bosco)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;padding:4px 0;color:var(--viola);font-weight:700;text-decoration:underline;min-height:32px}
+
+.hero{background:var(--bosco);color:var(--white);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.hero h2{color:var(--white)}
+.hero p{color:var(--menta)}
+.where{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:500}
+.where .btn{min-height:40px;padding:8px 16px}
+
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;padding:12px 18px;background:var(--white)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--white);color:var(--grigio);font-weight:500;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--bosco);border-color:var(--bosco);color:var(--white)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--grigio);font-weight:500}
+.filters select{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--white);color:var(--bosco)}
+.bar{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;list-style:none;margin:0;padding:0}
+.card{border:1.5px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--white);text-align:left;width:100%;height:100%}
+.card:hover{border-color:var(--verde)}
+.card .row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.cat{font:700 .75rem var(--f-body);letter-spacing:.06em;color:var(--verde-testo);text-transform:uppercase}
+.name{font:600 1rem/1.3 var(--f-display)}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price b{font:800 1.35rem/1 var(--f-display)}
+.price s{color:var(--grigio)}
+.badge{display:inline-block;font:700 .875rem var(--f-body);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.badge.sale{background:var(--lav);color:var(--bosco)}
+.badge.date{background:var(--lav-soft);color:var(--bosco)}
+.badge.mine{background:var(--menta);color:var(--bosco)}
+.meta{font-size:.875rem;color:var(--grigio)}
+.empty{border:1.5px dashed var(--line);border-radius:20px;padding:20px;text-align:center;color:var(--grigio)}
+
+#map{height:min(60vh,460px);border-radius:20px;border:1.5px solid var(--line);z-index:0}
+.leaflet-container{font:inherit}
+.pin{background:var(--bosco);color:var(--white);border:3px solid var(--white);border-radius:999px;display:flex;align-items:center;justify-content:center;font:800 .875rem var(--f-display);box-shadow:0 2px 6px rgba(11,59,38,.35)}
+.pin.me{background:var(--viola)}
+.pin.you{background:var(--lav);color:var(--bosco)}
+.pharm{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
+.pharm button{width:100%;text-align:left;border:1.5px solid var(--line);border-radius:16px;background:var(--white);padding:12px 14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+
+.orders{display:flex;flex-direction:column;gap:12px;list-style:none;margin:0;padding:0}
+.order{border:1.5px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.code{font:800 1.4rem/1 var(--f-display);letter-spacing:.06em;color:var(--viola)}
+.st{font-weight:700}
+.st.ok{color:var(--st-ok)} .st.warn{color:var(--st-warn)} .st.bad{color:var(--st-crit)}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--white);border-top:1.5px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
+nav.tabs div{display:flex;gap:4px;max-width:720px;width:100%}
+nav.tabs button{flex:1;border:0;background:none;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:500;font-size:.8125rem;color:var(--grigio);min-height:56px}
+nav.tabs button[aria-selected="true"]{background:var(--menta);color:var(--bosco);font-weight:700}
+.dot{min-width:18px;height:18px;border-radius:999px;background:var(--viola);color:var(--white);font:700 .6875rem/18px var(--f-body);padding:0 5px;display:inline-block;text-align:center}
+
+dialog{border:0;padding:0;width:min(560px,100%);max-height:92vh;border-radius:24px 24px 0 0;margin:auto auto 0;background:var(--white);color:var(--bosco)}
+@media(min-width:600px){dialog{border-radius:24px;margin:auto}}
+dialog::backdrop{background:var(--scrim)}
+.sheet{padding:20px;display:flex;flex-direction:column;gap:14px}
+.sheet .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.x{border:0;background:var(--menta);border-radius:999px;width:40px;height:40px;flex:none;font-size:1.25rem;line-height:1}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.facts div{background:var(--menta);border-radius:14px;padding:10px 12px}
+.facts dt{font-size:.8125rem;color:var(--grigio)}
+.facts dd{margin:0;font-weight:700}
+.qty{display:flex;align-items:center;gap:12px}
+.qty button{width:44px;height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);font-size:1.25rem;font-weight:700}
+.qty output{font:800 1.3rem var(--f-display);min-width:2ch;text-align:center}
+.pay{display:flex;flex-direction:column;gap:8px;border:0;margin:0;padding:0}
+.pay legend{font-weight:700;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:16px;padding:12px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--bosco);background:var(--menta)}
+.opt input{margin-top:4px;accent-color:var(--bosco)}
+.opt span{display:flex;flex-direction:column}
+.opt small{color:var(--grigio);font-size:.875rem}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid var(--line);padding-top:12px}
+.total b{font:800 1.5rem var(--f-display)}
+.ok-box{background:var(--menta);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;text-align:center;align-items:center}
+
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--bosco);color:var(--white);padding:12px 18px;border-radius:16px;max-width:calc(100% - 32px);z-index:20;font-weight:500}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand"><span class="word">Cle<b>ss</b>i</span><span class="prod">Marketplace</span></h1>
+    <span class="ver">Prototipo</span>
+  </header>
+
+  <!-- OFFERTE -->
+  <main id="vOff" class="wrap" style="gap:16px">
+    <section class="hero" aria-labelledby="hT">
+      <h2 id="hT">Prodotti buoni, scontati perché scadono presto</h2>
+      <p>Integratori, cosmesi, igiene e infanzia da 1 a 6 mesi dalla scadenza, dalle farmacie vicino a te. Prenoti qui e ritiri al banco.</p>
+      <div class="where"><span id="whereTxt">Posizione: Milano centro</span><button class="btn" type="button" id="geoBtn">Usa la mia posizione</button></div>
+    </section>
+
+    <form class="search" role="search" onsubmit="return false">
+      <label class="sr" for="q">Cerca un prodotto</label>
+      <input id="q" type="search" placeholder="Cerca: magnesio, crema solare…" autocomplete="off">
+    </form>
+    <div class="chips" id="cats" role="group" aria-label="Categoria"></div>
+    <div class="filters">
+      <label>Distanza<select id="fDist"><option value="1">entro 1 km</option><option value="3">entro 3 km</option><option value="5" selected>entro 5 km</option><option value="15">entro 15 km</option><option value="999">qualsiasi</option></select></label>
+      <label>Sconto minimo<select id="fDisc"><option value="0">qualsiasi</option><option value="20">almeno 20%</option><option value="30">almeno 30%</option><option value="50">almeno 50%</option></select></label>
+      <label>Scadenza<select id="fExp"><option value="0">qualsiasi</option><option value="60">oltre 2 mesi</option><option value="90">oltre 3 mesi</option><option value="120">oltre 4 mesi</option></select></label>
+      <label>Ordina per<select id="fSort"><option value="dist">più vicino</option><option value="disc">sconto più alto</option><option value="price">prezzo più basso</option><option value="exp">scadenza più lontana</option></select></label>
+    </div>
+    <div class="bar"><p id="count" class="hint" aria-live="polite"></p><button class="link" type="button" id="pharmClear" hidden>Mostra tutte le farmacie</button></div>
+    <ul class="list" id="list"></ul>
+    <p class="empty" id="listEmpty" hidden>Nessuna offerta con questi filtri. Provi ad allargare la distanza o a togliere lo sconto minimo.</p>
+  </main>
+
+  <!-- MAPPA -->
+  <section id="vMap" class="wrap" style="gap:16px" hidden aria-labelledby="mT">
+    <h2 id="mT">Farmacie con offerte</h2>
+    <div id="map" role="region" aria-label="Mappa delle farmacie"></div>
+    <p class="hint" id="mapNote">Tocchi una farmacia per vedere solo le sue offerte.</p>
+    <ul class="pharm" id="pharmList"></ul>
+  </section>
+
+  <!-- PRENOTAZIONI -->
+  <section id="vOrd" class="wrap" style="gap:16px" hidden aria-labelledby="oT">
+    <h2 id="oT">Le sue prenotazioni</h2>
+    <p class="hint">Mostri il codice al banco. Le prenotazioni non pagate restano valide 48 ore.</p>
+    <ul class="orders" id="orders"></ul>
+    <p class="empty" id="ordEmpty">Ancora nessuna prenotazione.</p>
+  </section>
+
+  <p class="hint">Prototipo: farmacie e offerte di esempio, più quelle messe in vendita dall'app Clessi su questo dispositivo. Pagamento e prenotazioni sono simulati e restano su questo dispositivo. I medicinali non sono in vendita. <a href="./">Apri l'app per le farmacie</a></p>
+</div>
+
+<nav class="tabs" aria-label="Sezioni"><div role="tablist">
+  <button role="tab" type="button" data-v="vOff" aria-selected="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Offerte</button>
+  <button role="tab" type="button" data-v="vMap" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Mappa</button>
+  <button role="tab" type="button" data-v="vOrd" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2Z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span>Prenotazioni <span class="dot" id="ordDot" hidden></span></span></button>
+</div></nav>
+
+<dialog id="dlg" aria-labelledby="dName"><div class="sheet" id="sheet"></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const APP_KEY='clessi-lettore-v3';           // dati dell'app Clessi (stesso dominio)
+const ORD_KEY='clessi-mkt-ordini-v1';
+const MKT_MIN=30, MKT_MAX=182;              // stessa finestra dell'app: 1–6 mesi
+const CATS={INTEGRATORI:'Integratori',COSMESI:'Cosmesi',IGIENE:'Igiene',INFANZIA:'Infanzia',DISPOSITIVI:'Dispositivi',ALIMENTI:'Alimenti'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const euro=c=>(c/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const today0=()=>{ const d=new Date(); d.setHours(0,0,0,0); return d; };
+const addDays=n=>{ const d=today0(); d.setDate(d.getDate()+n); return {y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()}; };
+const prudent=s=>new Date(s.y,s.m-1,s.d||1);
+const days=s=>Math.round((prudent(s)-today0())/864e5);
+const scadTxt=s=>(s.d?String(s.d).padStart(2,'0')+'/':'')+String(s.m).padStart(2,'0')+'/'+s.y;
+const store={get(k,f){ try{ const r=localStorage.getItem(k); return r?JSON.parse(r):f; }catch(e){ return f; } },set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }};
+
+/* ---------- Farmacie e offerte di esempio (nomi inventati) ---------- */
+const PHARM=[
+  {id:'f1',nome:'Farmacia Corso Verde (esempio)',ind:'Corso Verde 12',lat:45.4662,lng:9.1900,orari:'8:30–19:30'},
+  {id:'f2',nome:'Parafarmacia Lavanda (esempio)',ind:'Via dei Tigli 4',lat:45.4720,lng:9.1810,orari:'9:00–20:00'},
+  {id:'f3',nome:'Farmacia dei Navigli (esempio)',ind:'Alzaia Sud 88',lat:45.4520,lng:9.1750,orari:'8:00–20:00'},
+  {id:'f4',nome:'Erboristeria Menta (esempio)',ind:'Piazza Libertà 3',lat:45.4810,lng:9.2050,orari:'9:30–19:00'},
+  {id:'f5',nome:'Farmacia Stazione (esempio)',ind:'Viale Binari 21',lat:45.4860,lng:9.2040,orari:'7:30–21:00'},
+  {id:'f6',nome:'Farmacia Collina (esempio)',ind:'Via Alta 140',lat:45.5150,lng:9.2300,orari:'8:30–19:30'}
+];
+const P=[ // [farmacia, nome, categoria, prezzo pieno in centesimi, sconto %, giorni alla scadenza, pezzi]
+  ['f1','Magnesio e potassio 20 bustine','INTEGRATORI',1090,30,48,6],
+  ['f1','Crema solare SPF 50 200 ml','COSMESI',1650,40,75,4],
+  ['f1','Fermenti lattici 10 flaconcini','INTEGRATORI',1190,25,110,8],
+  ['f2','Siero viso acido ialuronico 30 ml','COSMESI',2490,50,40,3],
+  ['f2','Shampoo delicato 250 ml','IGIENE',890,20,150,10],
+  ['f2','Vitamina D3 gocce 10 ml','INTEGRATORI',1350,30,95,5],
+  ['f3','Latte di crescita 800 g','INFANZIA',1890,35,62,7],
+  ['f3','Omogeneizzato frutta mista 4×100 g','INFANZIA',420,40,35,12],
+  ['f3','Collutorio senza alcol 500 ml','IGIENE',750,25,170,6],
+  ['f4','Tisana digestiva 20 filtri','ALIMENTI',590,30,120,9],
+  ['f4','Propoli spray 30 ml','INTEGRATORI',1290,45,55,4],
+  ['f5','Cerotti assortiti 40 pezzi','DISPOSITIVI',490,20,160,15],
+  ['f5','Ferro + vitamina C 30 compresse','INTEGRATORI',960,35,140,5],
+  ['f5','Crema mani nutriente 75 ml','COSMESI',690,30,80,6],
+  ['f6','Multivitaminico 60 compresse','INTEGRATORI',1790,40,70,3],
+  ['f6','Detergente intimo 250 ml','IGIENE',820,25,130,8]
+];
+let OFFERS=P.map(([f,nome,cat,prezzo,sconto,g,qty],i)=>({id:'o'+i,f,nome,cat,prezzo,sconto,scad:addDays(g),qty}));
+
+/* Offerte pubblicate dall'app Clessi su questo dispositivo (stato "in_vendita"). */
+const MINE={id:'mine',nome:'La sua farmacia (da questo dispositivo)',ind:'Posizione indicativa',lat:45.4600,lng:9.1950,orari:'—',mine:true};
+(function loadMine(){
+  const db=store.get(APP_KEY,null); if(!db||!Array.isArray(db.inv)) return;
+  const own=db.inv.filter(l=>l.stato==='in_vendita'&&l.qty>0&&l.scad).map(l=>{ const c=(db.cat||{})[l.ean]||{};
+    return {id:'m-'+l.id,f:'mine',nome:c.nome||'Prodotto senza nome',cat:c.categoria||'',prezzo:c.prezzo,sconto:l.sconto||0,scad:l.scad,qty:l.qty,ean:l.ean,lotto:l.lotto}; })
+    .filter(o=>o.prezzo!=null&&o.cat!=='MEDICINALE'&&days(o.scad)>=MKT_MIN&&days(o.scad)<=MKT_MAX);
+  if(own.length){ PHARM.push(MINE); OFFERS=OFFERS.concat(own); }
+})();
+const pharm=id=>PHARM.find(p=>p.id===id);
+const discounted=o=>Math.round(o.prezzo*(100-o.sconto)/100/10)*10;   // arrotonda ai 10 centesimi
+
+/* ---------- Prenotazioni (su questo dispositivo) ---------- */
+let ORD=store.get(ORD_KEY,[]); if(!Array.isArray(ORD)) ORD=[];
+const saveOrd=()=>store.set(ORD_KEY,ORD);
+const HOLD=48*3600e3;
+function ordState(o){ if(o.stato==='annullata') return 'annullata'; if(o.stato==='ritirata') return 'ritirata'; if(!o.pagato&&Date.now()-o.at>HOLD) return 'scaduta'; return 'attiva'; }
+const reserved=id=>ORD.filter(o=>o.offer===id&&ordState(o)==='attiva').reduce((s,o)=>s+o.qty,0);
+const avail=o=>Math.max(0,o.qty-reserved(o.id));
+
+/* ---------- Posizione e distanze ---------- */
+let HERE={lat:45.4642,lng:9.1900,label:'Milano centro'};
+function km(a,b){ const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r;
+  const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+const kmTxt=k=>k<1?Math.round(k*1000/50)*50+' m':k.toFixed(1).replace('.',',')+' km';
+$('geoBtn').onclick=()=>{
+  if(!navigator.geolocation){ toast('Questo browser non condivide la posizione.'); return; }
+  $('geoBtn').disabled=true; $('geoBtn').textContent='Cerco…';
+  navigator.geolocation.getCurrentPosition(p=>{
+    HERE={lat:p.coords.latitude,lng:p.coords.longitude,label:'la sua posizione'};
+    const far=Math.min(...PHARM.map(f=>km(HERE,f)));
+    $('whereTxt').textContent='Posizione: la sua posizione'+(far>15?' · le farmacie di esempio sono a Milano, a '+Math.round(far)+' km':'');
+    if(far>15) $('fDist').value='999';
+    $('geoBtn').disabled=false; $('geoBtn').textContent='Aggiorna posizione'; render(); if(map) drawMap();
+  },()=>{ $('geoBtn').disabled=false; $('geoBtn').textContent='Usa la mia posizione'; toast('Posizione non disponibile: uso Milano centro.'); },{timeout:10000,maximumAge:300000});
+};
+
+/* ---------- Filtri ---------- */
+let CAT='', ONLY=null;
+const catsUsed=[...new Set(OFFERS.map(o=>o.cat))].filter(c=>CATS[c]);
+$('cats').innerHTML=['',...catsUsed].map(c=>'<button type="button" class="chip" data-c="'+c+'" aria-pressed="'+(c===CAT)+'">'+(c?CATS[c]:'Tutte')+'</button>').join('');
+$('cats').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; CAT=b.dataset.c; $('cats').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b)); render(); };
+['q','fDist','fDisc','fExp','fSort'].forEach(id=>$(id).addEventListener('input',render));
+$('pharmClear').onclick=()=>{ ONLY=null; render(); };
+
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(), maxKm=+$('fDist').value, minD=+$('fDisc').value, minG=+$('fExp').value;
+  const r=OFFERS.map(o=>({o,p:pharm(o.f),g:days(o.scad),k:km(HERE,pharm(o.f)),a:avail(o)}))
+    .filter(x=>x.g>=MKT_MIN&&x.g<=MKT_MAX&&x.a>0)
+    .filter(x=>!CAT||x.o.cat===CAT)
+    .filter(x=>!ONLY||x.o.f===ONLY)
+    .filter(x=>x.k<=maxKm&&x.o.sconto>=minD&&x.g>=minG)
+    .filter(x=>!q||(x.o.nome+' '+(CATS[x.o.cat]||'')+' '+x.p.nome).toLowerCase().includes(q));
+  const s=$('fSort').value;
+  r.sort((a,b)=>s==='disc'?b.o.sconto-a.o.sconto||a.k-b.k : s==='price'?discounted(a.o)-discounted(b.o) : s==='exp'?b.g-a.g : a.k-b.k);
+  return r;
+}
+function render(){
+  const r=filtered();
+  $('count').textContent=r.length+(r.length===1?' offerta':' offerte')+(ONLY?' · '+pharm(ONLY).nome:'');
+  $('pharmClear').hidden=!ONLY;
+  $('listEmpty').hidden=!!r.length;
+  $('list').innerHTML=r.map(({o,p,g,k,a})=>'<li><button type="button" class="card" data-id="'+o.id+'">'
+    +'<span class="row"><span class="cat">'+esc(CATS[o.cat]||o.cat)+'</span><span class="badge sale">−'+o.sconto+'%</span></span>'
+    +'<span class="name">'+esc(o.nome)+'</span>'
+    +'<span class="price"><b>'+euro(discounted(o))+'</b><s>'+euro(o.prezzo)+'</s></span>'
+    +'<span class="row"><span class="badge date">Scade '+scadTxt(o.scad)+'</span>'+(p.mine?'<span class="badge mine">Sua</span>':'')+'</span>'
+    +'<span class="meta">'+esc(p.nome)+' · '+kmTxt(k)+' · '+a+(a===1?' pezzo':' pezzi')+'</span></button></li>').join('');
+  renderOrders();
+}
+$('list').onclick=e=>{ const b=e.target.closest('.card'); if(b) openOffer(b.dataset.id); };
+
+/* ---------- Scheda prodotto e prenotazione ---------- */
+const dlg=$('dlg');
+function openOffer(id){
+  const o=OFFERS.find(x=>x.id===id), p=pharm(o.f), a=avail(o), g=days(o.scad); let n=1;
+  $('sheet').innerHTML='<div class="head"><div><p class="cat">'+esc(CATS[o.cat]||o.cat)+'</p><h2 id="dName">'+esc(o.nome)+'</h2></div><button class="x" type="button" data-close aria-label="Chiudi">×</button></div>'
+    +'<p class="price"><b>'+euro(discounted(o))+'</b><s>'+euro(o.prezzo)+'</s><span class="badge sale">−'+o.sconto+'%</span></p>'
+    +'<dl class="facts"><div><dt>Scadenza</dt><dd>'+scadTxt(o.scad)+' · tra '+g+' giorni</dd></div><div><dt>Disponibili</dt><dd>'+a+(a===1?' pezzo':' pezzi')+'</dd></div>'
+    +'<div><dt>Farmacia</dt><dd>'+esc(p.nome)+'</dd></div><div><dt>Indirizzo e orari</dt><dd>'+esc(p.ind)+' · '+esc(p.orari)+' · '+kmTxt(km(HERE,p))+'</dd></div></dl>'
+    +'<p class="hint">Prodotto integro, venduto prima della scadenza. Lo consumi entro la data indicata.</p>'
+    +'<div class="qty"><span>Quantità</span><button type="button" id="qMinus" aria-label="Uno in meno">−</button><output id="qN" aria-live="polite">1</output><button type="button" id="qPlus" aria-label="Uno in più">+</button></div>'
+    +'<fieldset class="pay"><legend>Come vuole pagare?</legend>'
+    +'<label class="opt"><input type="radio" name="pay" value="banco" checked><span><b>Prenota e paga al ritiro</b><small>Il prodotto resta da parte 48 ore. Paga al banco.</small></span></label>'
+    +'<label class="opt"><input type="radio" name="pay" value="online"><span><b>Paga ora online</b><small>Simulato nel prototipo: nessun addebito e nessun dato di pagamento richiesto.</small></span></label></fieldset>'
+    +'<div class="total"><span>Totale</span><b id="tot"></b></div>'
+    +'<button class="btn dark" type="button" id="confirm">Prenota</button>';
+  const upd=()=>{ $('qN').textContent=n; $('tot').textContent=euro(discounted(o)*n); $('qMinus').disabled=n<=1; $('qPlus').disabled=n>=a;
+    $('confirm').textContent=document.querySelector('input[name=pay]:checked').value==='online'?'Paga '+euro(discounted(o)*n)+' (simulato)':'Prenota'; };
+  $('qMinus').onclick=()=>{ if(n>1){ n--; upd(); } }; $('qPlus').onclick=()=>{ if(n<a){ n++; upd(); } };
+  $('sheet').querySelectorAll('input[name=pay]').forEach(r=>r.onchange=upd);
+  $('confirm').onclick=()=>{ const online=document.querySelector('input[name=pay]:checked').value==='online'; book(o,n,online); };
+  upd(); dlg.showModal();
+}
+function newCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c; do{ c='CL-'; for(let i=0;i<4;i++) c+=A[Math.floor(Math.random()*A.length)]; }while(ORD.some(o=>o.code===c)); return c; }
+function book(o,n,online){
+  if(n>avail(o)){ toast('Non ci sono più abbastanza pezzi.'); return; }
+  const ord={code:newCode(),offer:o.id,nome:o.nome,f:o.f,qty:n,tot:discounted(o)*n,pagato:online,at:Date.now(),stato:'attiva'};
+  ORD.unshift(ord); saveOrd(); render();
+  const p=pharm(o.f);
+  $('sheet').innerHTML='<div class="head"><h2 id="dName">'+(online?'Pagamento riuscito':'Prenotazione fatta')+'</h2><button class="x" type="button" data-close aria-label="Chiudi">×</button></div>'
+    +'<div class="ok-box"><p>Codice da mostrare al banco</p><p class="code">'+ord.code+'</p><p>'+n+' × '+esc(o.nome)+' · '+euro(ord.tot)+(online?' · pagato (simulato)':' · da pagare al ritiro')+'</p></div>'
+    +'<p>Ritiro: <b>'+esc(p.nome)+'</b>, '+esc(p.ind)+', '+esc(p.orari)+'.'+(online?'':' Entro 48 ore, poi la prenotazione decade.')+'</p>'
+    +'<button class="btn" type="button" id="goOrd">Vedi le prenotazioni</button>';
+  $('goOrd').onclick=()=>{ dlg.close(); show('vOrd'); };
+}
+dlg.addEventListener('click',e=>{ if(e.target===dlg||e.target.closest('[data-close]')) dlg.close(); });
+
+function renderOrders(){
+  const act=ORD.filter(o=>ordState(o)==='attiva').length;
+  $('ordDot').hidden=!act; $('ordDot').textContent=act;
+  $('ordEmpty').hidden=!!ORD.length;
+  const lab={attiva:['ok','Da ritirare'],ritirata:['ok','Ritirata'],annullata:['bad','Annullata'],scaduta:['warn','Scaduta: non ritirata in 48 ore']};
+  $('orders').innerHTML=ORD.map(o=>{ const s=ordState(o), p=pharm(o.f)||{nome:'Farmacia non più disponibile',ind:''}, left=Math.max(0,Math.ceil((o.at+HOLD-Date.now())/3600e3));
+    return '<li class="order"><div class="bar"><span class="code">'+o.code+'</span><span class="st '+lab[s][0]+'">'+lab[s][1]+'</span></div>'
+      +'<p><b>'+o.qty+' × '+esc(o.nome)+'</b> · '+euro(o.tot)+' · '+(o.pagato?'pagato online (simulato)':'paga al ritiro')+'</p>'
+      +'<p class="meta">'+esc(p.nome)+(p.ind?', '+esc(p.ind):'')+(s==='attiva'&&!o.pagato?' · ancora '+left+' ore':'')+'</p>'
+      +(s==='attiva'?'<div class="bar"><button class="link" type="button" data-done="'+o.code+'">Segna come ritirata</button><button class="link" type="button" data-cancel="'+o.code+'">Annulla'+(o.pagato?' e rimborsa':'')+'</button></div>':'')+'</li>'; }).join('');
+}
+$('orders').onclick=e=>{
+  const d=e.target.closest('[data-done]'), c=e.target.closest('[data-cancel]'); if(!d&&!c) return;
+  const o=ORD.find(x=>x.code===(d||c).dataset[d?'done':'cancel']); o.stato=d?'ritirata':'annullata'; saveOrd(); render();
+  toast(d?'Ritiro registrato.':o.pagato?'Prenotazione annullata. Rimborso simulato.':'Prenotazione annullata.');
+};
+
+/* ---------- Mappa ---------- */
+let map=null, layer=null;
+function drawMap(){
+  if(typeof L==='undefined'){ $('map').hidden=true; $('mapNote').textContent='Mappa non disponibile senza connessione. Ecco le farmacie in elenco.'; }
+  else{
+    if(!map){ map=L.map('map',{scrollWheelZoom:false}); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map); layer=L.layerGroup().addTo(map); }
+    layer.clearLayers();
+    const pts=[[HERE.lat,HERE.lng]];
+    L.marker([HERE.lat,HERE.lng],{icon:L.divIcon({className:'',html:'<div class="pin me" style="width:22px;height:22px"></div>',iconSize:[22,22]}),title:'Lei è qui'}).addTo(layer);
+    PHARM.forEach(p=>{ const n=OFFERS.filter(o=>o.f===p.id&&avail(o)>0&&days(o.scad)>=MKT_MIN).length; if(!n) return; pts.push([p.lat,p.lng]);
+      L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="pin'+(p.mine?' you':'')+'" style="width:34px;height:34px">'+n+'</div>',iconSize:[34,34]}),title:p.nome,alt:p.nome+', '+n+' offerte'})
+        .on('click',()=>onlyPharm(p.id)).addTo(layer); });
+    map.fitBounds(pts,{padding:[30,30],maxZoom:14}); setTimeout(()=>map.invalidateSize(),0);
+  }
+  $('pharmList').innerHTML=PHARM.map(p=>({p,k:km(HERE,p),n:OFFERS.filter(o=>o.f===p.id&&avail(o)>0&&days(o.scad)>=MKT_MIN).length})).filter(x=>x.n).sort((a,b)=>a.k-b.k)
+    .map(({p,k,n})=>'<li><button type="button" data-p="'+p.id+'"><span><b>'+esc(p.nome)+'</b><br><span class="meta">'+esc(p.ind)+' · '+kmTxt(k)+'</span></span><span class="badge sale">'+n+(n===1?' offerta':' offerte')+'</span></button></li>').join('');
+}
+$('pharmList').onclick=e=>{ const b=e.target.closest('[data-p]'); if(b) onlyPharm(b.dataset.p); };
+function onlyPharm(id){ ONLY=id; $('fDist').value='999'; show('vOff'); render(); window.scrollTo({top:0}); }
+
+/* ---------- Navigazione ---------- */
+function show(v){ ['vOff','vMap','vOrd'].forEach(x=>$(x).hidden=x!==v);
+  document.querySelectorAll('nav.tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  if(v==='vMap') drawMap(); }
+document.querySelector('nav.tabs').onclick=e=>{ const b=e.target.closest('[role=tab]'); if(b) show(b.dataset.v); };
+
+let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,3200); }
+
+render();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
