@@ -121,8 +121,25 @@ p{margin:0}
 .toggle.on{background:var(--bosco)}.toggle.on::after{left:21px}
 .demo{font:700 10.5px var(--txt);letter-spacing:.06em;text-transform:uppercase;color:var(--viola)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.fade{animation:fd .25s ease}
-@keyframes fd{from{opacity:.0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fade{animation:fd .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Movimenti: risposta immediata al tocco, niente ritardo del doppio tocco, fogli e avvisi che entrano morbidi. */
+button,a,label,[data-a]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn,.sbtn,.chip,.pcard,.back,.heart,.pin,button.card,a.card,.kv{transition:transform .14s cubic-bezier(.2,.8,.2,1),background-color .2s,color .2s,box-shadow .2s,opacity .2s}
+:is(.btn,.sbtn,.chip,.back,.heart,.pin):active:not([disabled]){transform:scale(.95)}
+:is(.pcard,button.card,a.card):active{transform:scale(.985)}
+.ti{transition:background-color .22s,color .22s,transform .14s}
+.tab{transition:color .22s}
+.tab:active .ti{transform:scale(.88)}
+.search,.field input,.field select{transition:box-shadow .15s}
+.search:focus-within{box-shadow:0 0 0 2px var(--viola)}
+.scroll{overscroll-behavior:contain}
+.scrim{animation:scrimIn .2s ease}
+.sheet{animation:sheetUp .3s cubic-bezier(.2,.8,.2,1)}
+.toast{animation:toastIn .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes scrimIn{from{background:rgba(11,59,38,0)}}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}}
 </style>
 
 <div class="shell"><div class="app" id="app" aria-live="polite"></div></div>
@@ -471,14 +488,35 @@ function screen(){
  return ({oggi:vOggi,bordini:vBOrders,vetrina:vVetrina,incassi:vIncassi,bprofilo:vBProfile})[S.tab]();
 }
 const app=document.getElementById('app');
+/* Aggiorna il DOM esistente al posto di sostituirlo: campi, scorrimento, fuoco e immagini restano dove sono.
+   Un campo cambia valore solo se lo cambia l'app (es. «Simula lettura»), mai mentre si scrive. */
+function morphKids(a,b){const ac=[...a.childNodes],bc=[...b.childNodes];
+ bc.forEach((n,i)=>{if(i<ac.length)morph(ac[i],n);else a.appendChild(n)});
+ for(let i=bc.length;i<ac.length;i++)ac[i].remove()}
+function morph(a,b){
+ if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
+ if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+ const ctl=a.tagName==='INPUT'||a.tagName==='SELECT'||a.tagName==='TEXTAREA';
+ const pv=ctl?(a.__v!==undefined?a.__v:a.getAttribute('value')):0,pc=ctl?(a.__c!==undefined?a.__c:a.hasAttribute('checked')):0;
+ const keep=n=>a.tagName==='DETAILS'&&n==='open';
+ for(const {name} of [...a.attributes])if(!b.hasAttribute(name)&&!keep(name))a.removeAttribute(name);
+ for(const {name,value} of [...b.attributes])if(a.getAttribute(name)!==value&&!keep(name))a.setAttribute(name,value);
+ if(ctl){const nv=b.getAttribute('value'),nc=b.hasAttribute('checked');
+  if((nv||'')!==(pv||''))a.value=nv||'';if(nc!==pc)a.checked=nc;a.__v=nv;a.__c=nc;return}
+ if(a.classList.contains('qr')&&a.__code===a.dataset.code)return;
+ morphKids(a,b)}
 function render(reset){
- const sc=app.querySelector('.scroll');const keep=!reset&&sc?sc.scrollTop:0;
  const focusId=document.activeElement&&document.activeElement.id;const selS=document.activeElement&&document.activeElement.selectionStart;
  const hideTabs=!S.mode||(S.stack.length&&['offer','checkout','reg'].includes(S.stack[S.stack.length-1].screen))||(S.mode==='attivita'&&!S.biz.registered);
- app.innerHTML=screen()+(hideTabs?'':tabs())+(S.sheet?`<div class="scrim" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true">${S.sheet}</div></div>`:'')+(S.toast?`<div class="toast" role="status">${S.toast}</div>`:'');
- const sc2=app.querySelector('.scroll');if(sc2)sc2.scrollTop=keep;
- if(focusId){const el=document.getElementById(focusId);if(el){el.focus();try{if(selS!=null)el.setSelectionRange(selS,selS)}catch(e){}}}
- app.querySelectorAll('.qr').forEach(q=>{if(window.QRCode){new QRCode(q,{text:'CLESSI:'+q.dataset.code,width:+q.dataset.size,height:+q.dataset.size,colorDark:'#0B3B26',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}else q.innerHTML=`<div style="display:grid;place-items:center;height:100%;border:2px dashed var(--line);border-radius:12px" class="small mut">QR</div>`});
+ const tpl=document.createElement('div');
+ tpl.innerHTML=screen()+(hideTabs?'':tabs())+(S.sheet?`<div class="scrim" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true">${S.sheet}</div></div>`:'')+(S.toast?`<div class="toast" role="status">${S.toast}</div>`:'');
+ if(reset){const sc=app.querySelector('.scroll');const nsc=tpl.querySelector('.scroll');
+  // cambio di schermata: la nuova parte da capo e rientra con l'animazione
+  if(sc&&nsc){morphKids(app,tpl);const s2=app.querySelector('.scroll');s2.scrollTop=0;app.querySelectorAll('.fade').forEach(el=>{el.style.animation='none';void el.offsetWidth;el.style.animation=''})}
+  else{app.replaceChildren(...tpl.childNodes)}}
+ else morphKids(app,tpl);
+ if(focusId&&(!document.activeElement||document.activeElement===document.body)){const el=document.getElementById(focusId);if(el){el.focus({preventScroll:true});try{if(selS!=null)el.setSelectionRange(selS,selS)}catch(e){}}}
+ app.querySelectorAll('.qr').forEach(q=>{if(q.__code===q.dataset.code)return;q.__code=q.dataset.code;q.innerHTML='';if(window.QRCode){new QRCode(q,{text:'CLESSI:'+q.dataset.code,width:+q.dataset.size,height:+q.dataset.size,colorDark:'#0B3B26',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}else q.innerHTML=`<div style="display:grid;place-items:center;height:100%;border:2px dashed var(--line);border-radius:12px" class="small mut">QR</div>`});
  save();
 }
 
