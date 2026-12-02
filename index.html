@@ -441,7 +441,7 @@ ol.list .bot{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
     <section class="panel" aria-labelledby="rSaleT">
       <h3 id="rSaleT">Sconti e marketplace</h3>
       <div class="kpis" id="rSale"></div>
-      <p class="hint">Nel prototipo la vendita sul marketplace è simulata: il venduto e le commissioni arriveranno con il marketplace.</p>
+      <p class="hint">Nel prototipo la vendita sul marketplace è simulata: il venduto e le commissioni arriveranno con il marketplace collegato. <a href="marketplace.html">Vedi il marketplace come lo vedono i clienti</a></p>
     </section>
     <section class="panel" aria-labelledby="rLockT">
       <h3 id="rLockT">Con il gestionale collegato</h3>
@@ -491,7 +491,7 @@ ol.list .bot{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
     <section class="panel" aria-labelledby="datT">
       <h3 id="datT">Dati</h3>
       <p class="hint">Prodotti e scansioni restano salvati solo su questo dispositivo. Per portarli nel gestionale usi Prodotti › Esporta CSV.</p>
-      <p class="hint">Clessi · app 1.1 · lettore v3.1</p>
+      <p class="hint">Clessi · app 1.2 · lettore v3.1</p>
     </section>
   </main>
 </div>
@@ -781,7 +781,7 @@ $('pCat').onchange=()=>{ const c=catEntry(); c.categoria=$('pCat').value||null;
 $('pNameIn').onchange=()=>{ catEntry().nome=$('pNameIn').value.trim()||null; persist(); renderProd(); };
 $('pAct').onclick=()=>{
   const id=pPick, d=Math.max(5,Math.min(90,Math.round(+$('pDisc').value||0))), now=new Date().toISOString();
-  if(id==='mkt'){ P.stato='in_vendita'; P.sconto=d; toast('In vendita · −'+d+'%. Pubblicazione simulata nel prototipo.'); }
+  if(id==='mkt'){ P.stato='in_vendita'; P.sconto=d; toast('In vendita · −'+d+'%. Lo trova nel marketplace di prova su questo dispositivo.'); }
   else if(id==='neg'){ P.stato='scontato'; P.sconto=d; toast('Sconto in negozio del '+d+'% registrato.'); }
   else if(id==='evid'){ toast('Segnato: prodotto in evidenza.'); }
   else { const why={ritira:'scaduto',reso:'reso',dona:'donazione'}[id];
