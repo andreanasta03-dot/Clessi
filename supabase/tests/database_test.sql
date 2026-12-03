@@ -179,3 +179,11 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000d
 select pg_temp.ok((select (public.admin_stats()->>'orders_collected_30d')::int = 1), 'Clessi vede i numeri della piattaforma');
 reset role;
 select pg_temp.ok((select bool_and(not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and (p.proname like 'service\_%' or p.proname in ('release_order','new_pickup_code'))), 'nessuna funzione di servizio richiamabile dalle app');
+
+-- ---------------- Area farmacia: gruppo di lavoro ----------------
+set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+select pg_temp.ok((select count(*) >= 1 and bool_or(role = 'owner') from public.business_team((select b1 from ids))), 'il titolare vede il gruppo di lavoro');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', false);
+select pg_temp.ok((select count(*) = 0 from public.business_team((select b1 from ids))), 'un cliente non vede il personale del negozio');
+select pg_temp.fails($$select public.admin_clear_stripe_error(gen_random_uuid())$$, 'Solo Clessi', 'solo Clessi chiude gli errori Stripe');
+reset role;
