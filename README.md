@@ -1,4 +1,19 @@
-# Clessi – Lettore
+# Clessi
+
+Piattaforma per vendere, a prezzo ridotto e con ritiro in negozio, i prodotti di farmacia vicini alla scadenza.
+
+| Parte | Cartella | Per chi |
+|---|---|---|
+| Server: database, regole, pagamenti Stripe, scadenze automatiche | `supabase/` | — |
+| Area farmacia (import dal gestionale, scadenze, vetrina, ordini, ritiro QR, incassi) e Pannello Clessi | `web/` | farmacie, Clessi |
+| App clienti iOS/Android (offerte, mappa, prenotazione e pagamento, QR) | `app/` | clienti |
+| Bozze di privacy e termini | `legal/` | tutti |
+
+**Come metterla online: [docs/MESSA-ONLINE.md](docs/MESSA-ONLINE.md).**
+
+---
+
+## Lettore (prototipo PWA)
 
 App installabile (PWA) per farmacie, parafarmacie e negozi di integratori: legge EAN, DataMatrix GS1 e minsan con la fotocamera (o con il lettore a pistola), tiene il magazzino per lotti e suggerisce cosa fare dei prodotti in scadenza.
 
