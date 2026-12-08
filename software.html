@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clessi Software</title>
+<meta name="description" content="Software Clessi per farmacie e parafarmacie: si collega al gestionale, legge magazzino e scadenze, prevede la domanda e manda avvisi mirati con l'azione più conveniente per ogni lotto. Collegato al Marketplace Clessi.">
+<meta name="theme-color" content="#0B3B26">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@500&family=Unbounded:wght@600;800&display=swap">
+<script src="clessi-core.js"></script>
+<style>
+:root{
+  --bosco:#0B3B26; --bosco2:#145236; --verde:#9BD9B0; --verdet:#1F7A4C; --menta:#DDF5E6; --lav:#B9A6FF; --lavc:#ECE6FF; --lavx:#F6F3FF; --viola:#5B3FD0;
+  --pesca:#FFE1CC; --ambra:#9A5C00; --ambrac:#FFF1DB; --t2:#5B6B63; --bg:#F5F7F5; --card:#FFFFFF; --line:#E3EAE5; --rosso:#B4232C; --rossoc:#FDECEC;
+  --disp:"Unbounded",system-ui,sans-serif; --txt:"DM Sans",system-ui,sans-serif; --mono:"DM Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--bosco);font:400 14px/1.45 var(--txt);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--bosco)}
+:focus-visible{outline:2px solid var(--viola);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3{margin:0;text-wrap:balance} p{margin:0}
+.u{font-family:var(--disp);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.mono{font-family:var(--mono);font-weight:500;font-size:12.5px}
+.mut{color:var(--t2)} .small{font-size:13px} .tiny{font-size:12px}
+.row{display:flex;align-items:center;gap:10px} .between{justify-content:space-between} .wrap{flex-wrap:wrap} .grow{flex:1;min-width:0}
+.stack{display:flex;flex-direction:column}
+/* layout */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh;background:linear-gradient(90deg,var(--bosco) 232px,transparent 232px)}
+a.btn{text-decoration:none}
+.side{background:var(--bosco);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.brand b{font-family:var(--disp);font-weight:800;font-size:22px;letter-spacing:-.04em}
+.brand b i{font-style:normal;color:var(--lav)}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:#CFE9DA;font-weight:500;text-align:left;width:100%}
+.nav:hover{background:rgba(255,255,255,.06)}
+.nav[aria-current="page"]{background:var(--bosco2);color:#fff}
+.nav .cnt{margin-left:auto;background:var(--lav);color:var(--bosco);font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
+.shopbox{margin-top:auto;background:var(--bosco2);border-radius:14px;padding:12px;font-size:12px;color:#CFE9DA}
+.shopbox b{color:#fff;font-size:13px;display:block}
+.main{padding:26px 30px 60px;min-width:0}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.top h1{font-size:24px}
+.grid{display:grid;gap:14px}
+.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.g2e{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.kpi .lbl{font-size:12px;color:var(--t2);font-weight:500}
+.kpi .val{font-family:var(--disp);font-weight:800;font-size:24px;letter-spacing:-.03em;margin:6px 0 2px}
+.kpi.warn{background:var(--ambrac);border-color:#F6DDB4} .kpi.bad{background:var(--rossoc);border-color:#F5CFCF} .kpi.good{background:var(--menta);border-color:#C3EAD1}
+.h3{font-weight:700;font-size:15px}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px;white-space:nowrap;transition:transform .08s}
+.btn:active{transform:scale(.98)}
+.b-dark{background:var(--bosco);color:#fff} .b-vi{background:var(--viola);color:#fff} .b-gr{background:var(--verde);color:var(--bosco)}
+.b-ghost{border:1px solid var(--line);background:#fff} .b-red{background:var(--rosso);color:#fff} .b-sm{padding:6px 10px;font-size:12px;border-radius:10px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.p-crit{background:var(--rossoc);color:var(--rosso)} .p-alto{background:var(--ambrac);color:var(--ambra)} .p-medio{background:var(--lavc);color:var(--viola)} .p-info{background:#EEF2EF;color:var(--t2)}
+.p-ok{background:var(--menta);color:var(--verdet)} .p-dark{background:var(--bosco);color:#fff} .p-lav{background:var(--lav);color:var(--bosco)}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:11.5px;color:var(--t2);font-weight:500;text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:#fff}
+.tbl td{padding:9px 8px;border-bottom:1px solid #F0F3F1;vertical-align:middle}
+.tbl tr:hover td{background:#FAFCFB}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tscroll{overflow:auto;max-height:70vh}
+/* form */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:700}
+.inp{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
+.inp:focus{outline:2px solid var(--lav);border-color:var(--lav)}
+.seg{display:inline-flex;flex-wrap:wrap;background:#EEF2EF;border-radius:12px;padding:3px;gap:2px}
+.seg button{padding:6px 12px;border-radius:9px;font-weight:700;font-size:12.5px;color:var(--t2)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--bosco);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* alerts */
+.alert{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;padding:14px 16px;border-bottom:1px solid var(--line)}
+.alert:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:99px;margin-top:6px}
+.d-critico{background:var(--rosso)} .d-alto{background:#E8A23A} .d-medio{background:var(--lav)} .d-info{background:#B8C4BD}
+.opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.opt{font-size:12px;border:1px dashed var(--line);border-radius:10px;padding:4px 8px;color:var(--t2)}
+.opt b{color:var(--bosco)}
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(11,59,38,.35);display:grid;place-items:center;padding:20px;z-index:20}
+.modal{background:#fff;border-radius:22px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 80px -20px rgba(11,59,38,.5)}
+.modal.wide{width:min(980px,100%)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--bosco);color:#fff;padding:10px 16px;border-radius:12px;font-weight:500;z-index:30;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+.empty{padding:28px;text-align:center;color:var(--t2)}
+.note{background:var(--lavx);border:1px solid var(--lavc);border-radius:14px;padding:12px 14px;font-size:13px}
+.lock{background:var(--lavx);border:1px dashed var(--lav);border-radius:14px;padding:14px;font-size:13px}
+.src{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center}
+.ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--menta);color:var(--verdet)}
+.bar-bg{height:8px;background:#EEF2EF;border-radius:99px;overflow:hidden}
+.bar-fg{height:100%;background:var(--verdet);border-radius:99px}
+svg text{font-family:var(--txt)}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.legend span.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.mobilebar{display:none}
+@media (max-width:1100px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr;background:none}
+  .side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;align-items:center}
+  .brand{padding:0 8px 0 4px}.brand b{font-size:18px}
+  .nav{width:auto;white-space:nowrap;padding:8px 10px}.nav svg{display:none}
+  .shopbox{display:none}
+  .main{padding:18px 14px 50px}.g2e{grid-template-columns:1fr}
+  .alert{grid-template-columns:auto 1fr}.alert .act{grid-column:2}
+}
+@media print{.side,.btn{display:none!important}.app{display:block}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<input type="file" id="file" accept=".csv,.txt,.xlsx,.xls" hidden>
+<script>
+'use strict';
+const C = window.ClessiCore;
+const KEY = 'clessi-software-v1', MK = 'clessi-mk', SWO = 'clessi-sw-offers';
+const TODAY = C.todayISO();
+const eur = C.eur, esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtD = C.fmtIT, n1 = C.fmtN;
+const SET0 = { plan: 'pro', horizonDays: 180, returnMinDays: 90, leadTimeDays: 2, reviewDays: 7, notifyLevel: 'alto', email: '', suppliers: {} };
+
+/* ---------- icone ---------- */
+const IC = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  box: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
+  bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',
+  shop: '<path d="M4 9l1-5h14l1 5"/><path d="M4 9a3 3 0 0 0 5 1 3 3 0 0 0 6 0 3 3 0 0 0 5-1"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  plug: '<path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  file: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/>',
+  scan: '<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/>',
+  cloud: '<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/>',
+  down: '<path d="M12 4v12"/><path d="M6 11l6 6 6-6"/><path d="M4 20h16"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
+  ext: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+};
+const ic = (k, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const mark = (s = 26) => `<svg width="${s}" height="${s}" viewBox="0 0 512 512" aria-hidden="true"><path d="M168 150H344C350 205 318 238 256 262 194 238 162 205 168 150Z" fill="#9BD9B0"/><path d="M256 262C318 286 350 319 344 374H168C162 319 194 286 256 262Z" fill="#B9A6FF"/><rect x="140" y="122" width="232" height="32" rx="16" fill="#DDF5E6"/><rect x="140" y="370" width="232" height="32" rx="16" fill="#DDF5E6"/></svg>`;
+
+/* ---------- stato ---------- */
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) return s; } catch (e) {} return null; }
+let ST = load() || C.sampleData(TODAY);
+function norm0() {
+  ST.settings = Object.assign({}, SET0, ST.settings || {});
+  ST.offers = ST.offers || {}; ST.done = ST.done || {}; ST.snooze = ST.snooze || {}; ST.log = ST.log || []; ST.mkDone = ST.mkDone || {};
+  ST.notified = ST.notified || {}; ST.order = ST.order || {}; ST.syncs = ST.syncs || []; ST.api = ST.api || { url: '', token: '', every: 0 };
+  ST.shop = ST.shop || { name: 'Il mio negozio', id: 's1' };
+}
+norm0();
+let R = null;
+const U = { view: location.hash.slice(1) || 'panoramica', q: '', cat: '', lev: 'tutti', sel: null, modal: null, toast: null, mkTab: 'ordini', mkF: 'aperti', imp: null, sort: 'giorni' };
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { toast('Spazio del browser pieno: esporta i dati.'); } writeOffers(); }
+
+/* ---------- ponte con il Marketplace (stesso dispositivo) ---------- */
+function readMK() { try { const s = JSON.parse(localStorage.getItem(MK) || 'null'); return s && s.v === 3 ? s : null; } catch (e) { return null; } }
+function writeMK(s) { try { localStorage.setItem(MK, JSON.stringify(s)); } catch (e) {} }
+function mkOrders() { const s = readMK(); return s ? (s.bizOrders || []) : []; }
+const OPEN = ['prenotato', 'pronto'];
+function reserved(lotId) { return mkOrders().filter(o => OPEN.includes(o.state)).reduce((t, o) => t + (o.items || []).filter(i => i.o === 'sw-' + lotId).reduce((a, i) => a + i.q, 0), 0); }
+function lotById(id) { return ST.lots.find(l => l.id === id); }
+function offerAvail(id) { const o = ST.offers[id], l = lotById(id); if (!o || !l) return 0; return Math.max(0, Math.min(o.qty - (o.sold || 0), l.qty) - reserved(id)); }
+function writeOffers() {
+  const list = [];
+  Object.keys(ST.offers).forEach(id => {
+    const o = ST.offers[id], l = lotById(id); if (!l || o.removed) return;
+    const p = ST.products[l.code]; if (!p) return;
+    list.push(C.toMarketOffer({ product: p, lot: l, code: l.code, price: o.price, qty: o.avail != null ? o.avail : offerAvail(id), rev: o.rev, paused: o.paused }, ST.shop.id || 's1'));
+  });
+  try { localStorage.setItem(SWO, JSON.stringify({ v: 1, at: new Date().toISOString(), shop: ST.shop.id || 's1', offers: list })); } catch (e) {}
+}
+/* ogni modifica fatta dal Software cambia la revisione: il Marketplace la applica alla prossima apertura */
+function bumpOffer(id) { const o = ST.offers[id]; if (!o) return; o.rev = (o.rev || 0) + 1; o.avail = offerAvail(id); }
+function syncOrders() {
+  const ch = C.applyMarketOrders(ST, mkOrders(), TODAY);
+  ch.forEach(c => { const l = lotById(c.lotId); const p = l && ST.products[l.code]; const o = ST.offers[c.lotId];
+    ST.log.push({ t: TODAY, kind: 'marketplace', code: l && l.code, lot: l && l.lot, qty: c.qty, recovered: o ? c.qty * o.price * (1 - commission()) : 0, name: p && p.name }); });
+  return ch.length;
+}
+const commission = () => (C.DEFAULTS.commission[ST.settings.plan] || 0.15);
+
+function recompute() {
+  syncOrders();
+  R = C.analyze(ST, { today: TODAY });
+  // stato degli avvisi: fatti, rimandati, già sul Marketplace
+  R.alerts.forEach(a => {
+    const off = a.lotId && ST.offers[a.lotId];
+    a.onMarket = off && !off.removed && !off.paused && offerAvail(a.lotId) > 0 ? offerAvail(a.lotId) : 0;
+    const sn = ST.snooze[a.id]; a.snoozed = sn && sn > TODAY;
+    const dn = ST.done[a.id]; a.isDone = dn && dn.sig === sig(a);
+  });
+  R.open = R.alerts.filter(a => !a.snoozed && !a.isDone && !a.onMarket);
+}
+const sig = a => a.kind + '|' + (a.qty || '') + '|' + (a.unsold || '');
+
+/* ---------- interfaccia ---------- */
+const NAV = [['panoramica', 'home', 'Panoramica'], ['magazzino', 'box', 'Magazzino'], ['avvisi', 'bell', 'Da gestire'], ['previsioni', 'chart', 'Previsioni'], ['marketplace', 'shop', 'Marketplace'], ['collegamenti', 'plug', 'Gestionale'], ['impostazioni', 'gear', 'Impostazioni']];
+const PLAN = { base: 'Base · Monitora', plus: 'Plus · Agisci', pro: 'Pro · Previeni' };
+function render() {
+  if (!R) recompute();
+  const openMk = mkOrders().filter(o => o.state === 'prenotato' && (o.items || []).some(i => String(i.o).startsWith('sw-'))).length;
+  const crit = R.open.filter(a => a.level === 'critico' || a.level === 'alto').length;
+  const src = ST.source || {};
+  document.getElementById('root').innerHTML = `<div class="app">
+  <nav class="side" aria-label="Sezioni">
+    <div class="brand">${mark(28)}<b>cless<i>i</i></b></div>
+    ${NAV.map(([k, i, t]) => `<button class="nav" data-a="nav" data-v="${k}" ${U.view === k ? 'aria-current="page"' : ''}>${ic(i)}${t}${k === 'avvisi' && crit ? `<span class="cnt">${crit}</span>` : ''}${k === 'marketplace' && openMk ? `<span class="cnt">${openMk}</span>` : ''}</button>`).join('')}
+    <div class="shopbox"><b>${esc(ST.shop.name)}</b>${esc(PLAN[ST.settings.plan])}<br>${src.label ? esc(src.label) + ' · ' + fmtD(src.at) : 'Nessun gestionale collegato'}</div>
+  </nav>
+  <main class="main">${VIEWS[U.view] ? VIEWS[U.view]() : VIEWS.panoramica()}</main></div>
+  ${U.modal ? `<div class="scrim" data-a="scrim"><div class="modal ${U.modal.wide ? 'wide' : ''}" role="dialog" aria-modal="true">${MODALS[U.modal.k](U.modal)}</div></div>` : ''}
+  ${U.toast ? `<div class="toast" role="status">${U.toast}</div>` : ''}`;
+}
+let tt; function toast(t) { U.toast = t; render(); clearTimeout(tt); tt = setTimeout(() => { U.toast = null; render(); }, 3200); }
+function hello() { const h = new Date().getHours(); return h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'; }
+const longDate = () => new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+const levelPill = l => `<span class="pill p-${l === 'critico' ? 'crit' : l}">${{ critico: 'Urgente', alto: 'Entro 90 gg', medio: 'Da tenere d’occhio', info: 'Info' }[l]}</span>`;
+const daysPill = d => d == null ? '<span class="pill p-info">senza data</span>' : d < 0 ? '<span class="pill p-crit">Scaduto</span>' : `<span class="pill ${d <= 30 ? 'p-crit' : d <= 90 ? 'p-alto' : d <= 180 ? 'p-medio' : 'p-ok'}">${d} giorni</span>`;
+const ACT = { reso: 'Reso al fornitore', marketplace: 'Metti sul Marketplace', sconto_banco: 'Sconto al banco', donazione: 'Dona', smaltimento: 'Smaltisci con certificato', assinde: 'Ritiro Assinde', richiamo: 'Togli dalla vendita', monitora: 'Ho visto', non_riordinare: 'Ho visto', riordina: 'Aggiungi all’ordine', completa: 'Ho visto' };
+const SPEED = { veloce: ['p-ok', 'Veloce'], media: ['p-medio', 'Media'], lenta: ['p-alto', 'Lenta'], ferma: ['p-crit', 'Ferma'] };
+const recoveredMonth = () => ST.log.filter(x => x.t.slice(0, 7) === TODAY.slice(0, 7)).reduce((s, x) => s + (x.recovered || 0), 0);
+
+const VIEWS = {};
+/* ---------- Panoramica ---------- */
+VIEWS.panoramica = () => {
+  const s = R.summary;
+  return `<div class="top"><div><h1 class="u">${hello()}, ${esc(ST.shop.name)}</h1><p class="mut" style="margin-top:4px">${longDate()} · ecco cosa conviene fare oggi</p></div>
+   <div class="row wrap">${ST.sample ? '<span class="pill p-lav">Dati di esempio</span>' : ''}<span class="pill p-ok">● Magazzino aggiornato ${ST.source ? fmtD(ST.source.at) : ''}</span><button class="btn b-dark" data-a="digest">${ic('mail', 16)} Riepilogo avvisi</button></div></div>
+  <div class="grid k4">
+   <div class="card kpi"><div class="lbl">Valore del magazzino</div><div class="val">${eur(s.totalValue)}</div><div class="tiny mut">${s.units} confezioni · ${s.products} prodotti · a costo d’acquisto</div></div>
+   <div class="card kpi warn"><div class="lbl">A rischio entro 90 giorni</div><div class="val">${eur(s.at90)}</div><div class="tiny mut">entro 30 gg ${eur(s.at30)} · entro 180 gg ${eur(s.at180)}</div></div>
+   <div class="card kpi bad"><div class="lbl">Scaduti da gestire</div><div class="val">${eur(s.expiredValue)}</div><div class="tiny mut">${s.expiredUnits} pezzi · reso, Assinde o smaltimento</div></div>
+   <div class="card kpi good"><div class="lbl">Recuperato questo mese</div><div class="val">${eur(recoveredMonth())}</div><div class="tiny mut">Marketplace, resi e sconti al banco · potenziale ${eur(s.recoverable)}</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+   <div class="card"><div class="row between"><div class="h3">Valore che raggiunge la data, mese per mese</div><span class="tiny mut">€, prezzo d’acquisto</span></div>${barsExpiry()}</div>
+   <div class="card"><div class="row between"><div class="h3">Categorie in magazzino</div><span class="tiny mut">per valore</span></div>${donut()}</div>
+  </div>
+  <div class="card" style="margin-top:14px;padding:6px 0 0">
+   <div class="row between" style="padding:12px 18px 6px"><div class="h3">Da gestire oggi</div><button class="btn b-ghost b-sm" data-a="nav" data-v="avvisi">Tutti gli avvisi (${R.open.length})</button></div>
+   ${alertsTable(R.open.slice(0, 7))}
+  </div>
+  <div class="grid g2e" style="margin-top:14px">
+   <div class="card"><div class="h3">Previsione della domanda</div><p class="small mut" style="margin:4px 0 12px">Calcolata su vendite delle ultime 104 settimane, stagionalità di prodotto e categoria, rotazione.</p>
+    <div class="row" style="gap:24px"><div><div class="u" style="font-size:26px">${s.forecastAccuracy == null ? '—' : Math.round(s.forecastAccuracy * 100) + '%'}</div><div class="tiny mut">affidabilità sulle 8 settimane<br>(prova su dati già noti)</div></div>
+    <div class="grow">${speedBars()}</div></div></div>
+   <div class="card"><div class="h3">Marketplace Clessi</div>${mkMini()}</div>
+  </div>`;
+};
+function barsExpiry() {
+  const s = R.summary; const months = [];
+  const d0 = C.toD(TODAY);
+  for (let i = 0; i < 8; i++) { const d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + i, 1)); const k = d.toISOString().slice(0, 7); months.push([d.toLocaleDateString('it-IT', { month: 'short', timeZone: 'UTC' }), s.byMonth[k] || 0, i]); }
+  const data = [['Scaduti', s.expiredValue, -1]].concat(months);
+  const max = Math.max(1, ...data.map(x => x[1]));
+  const W = 560, H = 200, bw = W / data.length;
+  return `<svg viewBox="0 0 ${W} ${H + 30}" width="100%" role="img" aria-label="Valore in scadenza per mese">
+   ${data.map((x, i) => { const h = Math.max(2, x[1] / max * H * .82); const col = x[2] < 0 ? '#B4232C' : x[2] <= 0 ? '#E8A23A' : x[2] <= 2 ? '#F2B865' : x[2] <= 5 ? '#B9A6FF' : '#9BD9B0';
+     return `<rect x="${i * bw + bw * .18}" y="${H - h}" width="${bw * .64}" height="${h}" rx="6" fill="${col}"/><text x="${i * bw + bw / 2}" y="${H - h - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3B26">${x[1] ? Math.round(x[1]).toLocaleString('it-IT') + ' €' : ''}</text><text x="${i * bw + bw / 2}" y="${H + 18}" text-anchor="middle" font-size="11.5" fill="#5B6B63">${x[0]}</text>`; }).join('')}</svg>`;
+}
+const CATCOL = { Integratori: '#1F7A4C', Dermocosmesi: '#9BD9B0', 'Farmaci da banco': '#5B3FD0', 'Farmaci con ricetta': '#2E1F7A', Infanzia: '#B9A6FF', Igiene: '#F2B865', 'Dispositivi medici': '#E8A23A', Erboristeria: '#6FBF8E', 'Alimenti speciali': '#FFD3B0', Sport: '#0B3B26', Veterinaria: '#C7C2D9' };
+function donut() {
+  const e = Object.entries(R.summary.byCatValue).sort((a, b) => b[1] - a[1]); const tot = e.reduce((s, x) => s + x[1], 0) || 1;
+  let a0 = -Math.PI / 2; const r = 62, cx = 80, cy = 80;
+  const arcs = e.map(([k, v]) => { const a1 = a0 + v / tot * Math.PI * 2; const large = a1 - a0 > Math.PI ? 1 : 0;
+    const p = `M${cx + r * Math.cos(a0)} ${cy + r * Math.sin(a0)} A${r} ${r} 0 ${large} 1 ${cx + r * Math.cos(a1 - .0001)} ${cy + r * Math.sin(a1 - .0001)}`; a0 = a1; return `<path d="${p}" stroke="${CATCOL[k] || '#ccc'}" stroke-width="24" fill="none"/>`; }).join('');
+  return `<div class="row" style="gap:18px;margin-top:10px;align-items:center"><svg viewBox="0 0 160 160" width="150" height="150" role="img" aria-label="Valore per categoria">${arcs}<text x="80" y="78" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="17" fill="#0B3B26">${R.summary.products}</text><text x="80" y="96" text-anchor="middle" font-size="11" fill="#5B6B63">prodotti</text></svg>
+   <div class="legend grow">${e.slice(0, 8).map(([k, v]) => `<div class="row between"><span class="row" style="gap:7px"><span class="sw" style="background:${CATCOL[k] || '#ccc'}"></span>${esc(k)}</span><b>${Math.round(v / tot * 100)}%</b></div>`).join('')}</div></div>`;
+}
+function speedBars() {
+  const P = Object.values(R.products).filter(p => p.stock > 0); const tot = P.reduce((s, p) => s + p.stock * (p.product.cost || 0), 0) || 1;
+  return ['veloce', 'media', 'lenta', 'ferma'].map(k => { const v = P.filter(p => p.speed === k).reduce((s, p) => s + p.stock * (p.product.cost || 0), 0);
+    return `<div style="margin-bottom:7px"><div class="row between tiny"><span>Rotazione ${SPEED[k][1].toLowerCase()} <span class="mut">· ${P.filter(p => p.speed === k).length} prodotti</span></span><b>${eur(v)}</b></div><div class="bar-bg"><div class="bar-fg" style="width:${v / tot * 100}%;background:${{ veloce: '#1F7A4C', media: '#B9A6FF', lenta: '#E8A23A', ferma: '#B4232C' }[k]}"></div></div></div>`; }).join('');
+}
+function mkMini() {
+  const offs = Object.keys(ST.offers).filter(id => !ST.offers[id].removed && lotById(id));
+  const ord = mkOrders().filter(o => (o.items || []).some(i => String(i.o).startsWith('sw-')));
+  const sold = ST.log.filter(x => x.kind === 'marketplace').reduce((s, x) => s + x.recovered, 0);
+  return `<div class="grid" style="grid-template-columns:repeat(3,1fr);margin:12px 0">
+   <div><div class="u" style="font-size:22px">${offs.length}</div><div class="tiny mut">lotti in vetrina</div></div>
+   <div><div class="u" style="font-size:22px">${ord.filter(o => OPEN.includes(o.state)).length}</div><div class="tiny mut">ordini da preparare o ritirare</div></div>
+   <div><div class="u" style="font-size:22px">${eur(sold)}</div><div class="tiny mut">incassato, al netto della commissione</div></div></div>
+   <div class="row"><button class="btn b-gr b-sm" data-a="nav" data-v="marketplace">Gestisci ordini</button><a class="btn b-ghost b-sm" href="marketplace.html" target="_blank" rel="noopener">${ic('ext', 14)} Apri il Marketplace</a></div>`;
+}
+function alertsTable(list) {
+  if (!list.length) return `<div class="empty">Niente di urgente: tutti i lotti si vendono in tempo secondo la previsione.</div>`;
+  return `<div class="tscroll"><table class="tbl"><thead><tr><th>Prodotto</th><th>Lotto</th><th>Data</th><th class="num">Giacenza</th><th class="num">Valore</th><th class="num">Vendita prevista entro la data</th><th>Azione consigliata</th></tr></thead><tbody>
+   ${list.map(a => `<tr><td><b>${esc(a.product.name)}</b><div class="tiny mut">${esc(a.product.cat)}</div></td><td class="mono">${esc(a.lot || '—')}</td><td>${a.exp ? fmtD(a.exp) : '—'}<div>${a.days != null ? daysPill(a.days) : ''}</div></td>
+   <td class="num">${a.qty != null ? a.qty + ' pz' : ''}</td><td class="num">${eur(a.value)}</td><td class="num">${a.expectedSold != null ? n1(a.expectedSold) + ' pz' : '—'}</td>
+   <td>${actBtn(a, true)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function actBtn(a, small) {
+  const cls = small ? 'b-sm' : '';
+  if (a.onMarket) return `<span class="pill p-ok">Sul Marketplace · ${a.onMarket} pz</span>`;
+  if (a.isDone) return `<span class="pill p-ok">Fatto</span>`;
+  const k = a.action; const lbl = ACT[k] || 'Ho visto';
+  const col = k === 'marketplace' ? 'b-gr' : k === 'reso' ? 'b-dark' : ['smaltimento', 'assinde', 'richiamo'].includes(k) ? 'b-red' : k === 'monitora' || k === 'non_riordinare' || k === 'completa' ? 'b-ghost' : 'b-vi';
+  return `<button class="btn ${col} ${cls}" data-a="act" data-id="${esc(a.id)}">${lbl}${k === 'marketplace' && a.best ? ' · ' + eur(a.best.price) : ''}</button>`;
+}
+
+/* ---------- Magazzino ---------- */
+VIEWS.magazzino = () => {
+  const q = U.q.toLowerCase();
+  let rows = R.lots.filter(r => (!U.cat || r.product.cat === U.cat) && (!q || (r.product.name + ' ' + r.lot.lot + ' ' + r.code).toLowerCase().includes(q)));
+  const sorters = { giorni: (a, b) => (a.days ?? 1e9) - (b.days ?? 1e9), valore: (a, b) => b.value - a.value, rischio: (a, b) => b.riskValue - a.riskValue, nome: (a, b) => a.product.name.localeCompare(b.product.name) };
+  rows.sort(sorters[U.sort] || sorters.giorni);
+  const cats = Array.from(new Set(R.lots.map(r => r.product.cat))).sort();
+  return `<div class="top"><div><h1 class="u">Magazzino</h1><p class="mut" style="margin-top:4px">${R.lots.length} lotti · ${eur(R.summary.totalValue)} · letto dal gestionale${ST.source ? ' il ' + fmtD(ST.source.at) : ''}</p></div>
+   <div class="row wrap"><button class="btn b-ghost" data-a="exportInv">${ic('down', 16)} Esporta CSV</button><button class="btn b-dark" data-a="nav" data-v="collegamenti">${ic('refresh', 16)} Aggiorna dal gestionale</button></div></div>
+  <div class="card" style="padding:12px 14px;margin-bottom:12px"><div class="row wrap">
+   <input class="inp grow" style="min-width:200px" placeholder="Cerca prodotto, lotto o codice" value="${esc(U.q)}" data-i="q" aria-label="Cerca">
+   <select class="inp" data-i="cat" aria-label="Categoria"><option value="">Tutte le categorie</option>${cats.map(c => `<option ${U.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+   <select class="inp" data-i="sort" aria-label="Ordina"><option value="giorni" ${U.sort === 'giorni' ? 'selected' : ''}>Per scadenza</option><option value="rischio" ${U.sort === 'rischio' ? 'selected' : ''}>Per valore a rischio</option><option value="valore" ${U.sort === 'valore' ? 'selected' : ''}>Per valore</option><option value="nome" ${U.sort === 'nome' ? 'selected' : ''}>Per nome</option></select></div></div>
+  <div class="card" style="padding:0"><div class="tscroll"><table class="tbl"><thead><tr><th>Prodotto</th><th>Codice</th><th>Lotto</th><th>Scadenza</th><th class="num">Pezzi</th><th class="num">Valore</th><th class="num">Venduti prev. entro data</th><th class="num">A rischio</th><th>Rotazione</th><th></th></tr></thead><tbody>
+   ${rows.map(r => { const P = R.products[r.code]; return `<tr><td><button style="text-align:left" data-a="prod" data-c="${esc(r.code)}"><b>${esc(r.product.name)}</b></button><div class="tiny mut">${esc(r.product.cat)}${r.lot.recalled ? ' · <b style="color:var(--rosso)">richiamato</b>' : ''}${ST.offers[r.lot.id] && !ST.offers[r.lot.id].removed ? ' · <b style="color:var(--verdet)">sul Marketplace</b>' : ''}</div></td>
+    <td class="mono">${esc(r.code)}</td><td class="mono">${esc(r.lot.lot)}</td><td>${r.lot.exp ? fmtD(r.lot.exp) : '—'} ${daysPill(r.days)}</td><td class="num">${r.lot.qty}</td><td class="num">${eur(r.value)}</td>
+    <td class="num">${r.days == null ? '—' : n1(r.expectedSold)}</td><td class="num">${r.unsoldUnits ? `<b style="color:var(--rosso)">${r.unsoldUnits} pz</b>` : '<span class="mut">0</span>'}</td>
+    <td><span class="pill ${SPEED[P.speed][0]}">${SPEED[P.speed][1]}</span><div class="tiny mut">${isFinite(P.coverDays) ? Math.round(P.coverDays) + ' gg di copertura' : 'nessuna vendita'}</div></td>
+    <td>${C.MARKET_OK.has(r.product.cat) && r.days != null && r.days > 0 && !(ST.offers[r.lot.id] && !ST.offers[r.lot.id].removed) ? `<button class="btn b-ghost b-sm" data-a="pub" data-id="${r.lot.id}">Marketplace</button>` : ''}</td></tr>`; }).join('') || `<tr><td colspan="10" class="empty">Nessun lotto trovato.</td></tr>`}
+   </tbody></table></div></div>`;
+};
+
+/* ---------- Avvisi ---------- */
+VIEWS.avvisi = () => {
+  const lev = U.lev;
+  const all = R.alerts.filter(a => !a.snoozed);
+  const list = all.filter(a => lev === 'tutti' ? !a.isDone : lev === 'fatti' ? a.isDone || a.onMarket : a.level === lev && !a.isDone);
+  const cnt = l => all.filter(a => a.level === l && !a.isDone).length;
+  const notif = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+  return `<div class="top"><div><h1 class="u">Da gestire</h1><p class="mut" style="margin-top:4px">Avvisi mirati per lotto: quanto venderai prima della data, secondo storico, stagione e rotazione, e cosa conviene fare del resto.</p></div>
+   <div class="row wrap"><button class="btn b-ghost" data-a="exportAlerts">${ic('down', 16)} CSV</button><button class="btn b-dark" data-a="digest">${ic('mail', 16)} Invia riepilogo</button></div></div>
+  <div class="row wrap" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Filtra">
+   ${[['tutti', 'Tutti'], ['critico', 'Urgenti · ' + cnt('critico')], ['alto', 'Entro 90 gg · ' + cnt('alto')], ['medio', 'Da tenere d’occhio · ' + cnt('medio')], ['fatti', 'Gestiti']].map(([k, t]) => `<button data-a="lev" data-v="${k}" aria-pressed="${lev === k}">${t}</button>`).join('')}</div>
+   <span class="grow"></span>${notif === 'granted' ? '<span class="pill p-ok">Notifiche attive su questo computer</span>' : notif === 'unsupported' ? '' : `<button class="btn b-ghost b-sm" data-a="notif">${ic('bell', 14)} Attiva le notifiche</button>`}</div>
+  ${ST.settings.plan === 'base' ? `<div class="lock" style="margin-bottom:12px"><b>Piano Base:</b> vedi i lotti a rischio e i valori. Con <b>Plus</b> Clessi indica per ogni lotto l’azione più conveniente (reso, sconto al banco, Marketplace) e pubblichi in un clic. <button class="btn b-vi b-sm" data-a="plan" data-v="plus" style="margin-left:8px">Prova Plus</button></div>` : ''}
+  <div class="card" style="padding:0">${list.map(alertRow).join('') || '<div class="empty">Nessun avviso in questa sezione.</div>'}</div>`;
+};
+function alertRow(a) {
+  const opts = (a.options || []).slice(0, 4);
+  return `<div class="alert"><span class="dot d-${a.level}"></span><div style="min-width:0">
+   <div class="row wrap" style="gap:8px"><b style="font-size:14.5px">${esc(a.title)}</b>${levelPill(a.level)}${a.lot ? `<span class="mono mut">lotto ${esc(a.lot)}</span>` : ''}${a.prob != null && a.kind === 'scadenza' ? `<span class="tiny mut">probabilità di restare invenduto ${Math.round(a.prob * 100)}%</span>` : ''}</div>
+   <p class="small" style="margin-top:4px">${esc(a.text)}</p>
+   ${opts.length > 1 ? `<div class="opts">${opts.map((o, i) => `<span class="opt">${i === 0 ? '★ ' : ''}${esc(o.label)}: recuperi circa <b>${eur(o.recover)}</b></span>`).join('')}</div>` : ''}
+   </div><div class="act row wrap" style="justify-content:flex-end">${actBtn(a)}${!a.isDone && !a.onMarket ? `<button class="btn b-ghost b-sm" data-a="snooze" data-id="${esc(a.id)}" title="Nascondi per 7 giorni">Rimanda</button>` : ''}${a.code ? `<button class="btn b-ghost b-sm" data-a="prod" data-c="${esc(a.code)}">Previsione</button>` : ''}</div></div>`;
+}
+
+/* ---------- Previsioni ---------- */
+VIEWS.previsioni = () => {
+  const P = Object.values(R.products).filter(p => p.stock > 0 || p.annual > 0).sort((a, b) => b.annual * (b.product.price || 0) - a.annual * (a.product.price || 0));
+  const sel = U.sel && R.products[U.sel] ? R.products[U.sel] : P[0];
+  const cats = Object.keys(R.summary.catSeason).filter(k => R.summary.catSeason[k]).sort((a, b) => (R.summary.byCatValue[b] || 0) - (R.summary.byCatValue[a] || 0)).slice(0, 6);
+  return `<div class="top"><div><h1 class="u">Previsione della domanda</h1><p class="mut" style="margin-top:4px">Per ogni prodotto: storico settimanale, stagionalità (del prodotto e della sua categoria), rotazione e trend recente. Affidabilità media ${R.summary.forecastAccuracy == null ? '—' : Math.round(R.summary.forecastAccuracy * 100) + '%'} sul totale delle 8 settimane.</p></div></div>
+  ${sel ? `<div class="card">${prodDetail(sel)}</div>` : ''}
+  <div class="grid g2" style="margin-top:14px;align-items:start">
+   <div class="card" style="padding:0"><div class="h3" style="padding:14px 16px 4px">Tutti i prodotti</div><div class="tscroll" style="max-height:520px"><table class="tbl"><thead><tr><th>Prodotto</th><th class="num">Venduti 12 mesi</th><th class="num">Prossime 4 sett.</th><th class="num">Giacenza</th><th>Rotazione</th><th>Modello</th></tr></thead><tbody>
+   ${P.map(p => `<tr ${sel && sel.code === p.code ? 'style="background:var(--lavx)"' : ''}><td><button style="text-align:left" data-a="prod" data-c="${esc(p.code)}"><b>${esc(p.product.name)}</b></button><div class="tiny mut">${esc(p.product.cat)}</div></td>
+    <td class="num">${Math.round(p.annual)}</td><td class="num">${n1(p.fit.expected(TODAY, C.addDays(TODAY, 28)))}</td><td class="num">${p.stock}</td>
+    <td><span class="pill ${SPEED[p.speed][0]}">${SPEED[p.speed][1]}</span><div class="tiny mut">${p.rotation != null ? n1(p.rotation) + ' volte l’anno' : ''}</div></td><td class="tiny mut">${esc(p.fit.model)}</td></tr>`).join('')}</tbody></table></div></div>
+   <div class="stack" style="gap:14px">
+    <div class="card"><div class="h3">Stagionalità per categoria</div><p class="tiny mut" style="margin:2px 0 8px">1 = mese medio. Calcolata sui prodotti con almeno un anno di vendite.</p>${cats.length ? seasonChart(cats) : '<p class="small mut">Serve almeno un anno di storico vendite.</p>'}</div>
+    ${reorderCard()}
+   </div></div>`;
+};
+function prodDetail(P) {
+  const p = P.product; const past = P.past; const fut = P.next12;
+  const band = fut.map(v => 1.28 * Math.sqrt(v + P.fit.sigma * P.fit.sigma));
+  const all = past.y.concat(fut.map((v, i) => v + band[i]));
+  const max = Math.max(1, ...all) * 1.1; const W = 760, H = 190, n = past.y.length + fut.length, bw = W / n;
+  const y = v => H - v / max * H;
+  const line = fut.map((v, i) => `${(past.y.length + i + .5) * bw},${y(v)}`).join(' ');
+  const area = fut.map((v, i) => `${(past.y.length + i + .5) * bw},${y(v + band[i])}`).join(' ') + ' ' + fut.map((v, i) => `${(past.y.length + i + .5) * bw},${y(Math.max(0, v - band[i]))}`).reverse().join(' ');
+  const ticks = past.weeks.map((w, i) => [w, i]).filter(([w]) => w.slice(8, 10) <= '07').filter((x, i, a) => i % 2 === 0);
+  const lots = R.lots.filter(r => r.code === P.code);
+  return `<div class="row between wrap"><div><div class="tiny mut">${esc(p.cat)} · ${esc(P.code)}${p.supplier ? ' · ' + esc(p.supplier) : ''}</div><h2 class="u" style="font-size:19px;margin-top:3px">${esc(p.name)}</h2></div>
+   <div class="row wrap" style="gap:22px">${[['Venduti 12 mesi', Math.round(P.annual) + ' pz'], ['Prossime 12 sett.', n1(fut.reduce((a, b) => a + b, 0)) + ' pz'], ['Giacenza', P.stock + ' pz'], ['Copertura', isFinite(P.coverDays) ? Math.round(P.coverDays) + ' gg' : '—'], ['Affidabilità', P.cumErr != null ? Math.round(Math.max(0, 1 - Math.min(1, P.cumErr)) * 100) + '%' : 'poco storico']].map(([a, b]) => `<div><div class="tiny mut">${a}</div><b style="font-size:16px">${b}</b></div>`).join('')}</div></div>
+  <svg viewBox="0 0 ${W} ${H + 24}" width="100%" style="margin-top:12px" role="img" aria-label="Vendite settimanali e previsione">
+   ${past.y.map((v, i) => `<rect x="${i * bw + 1}" y="${y(v)}" width="${Math.max(1, bw - 2)}" height="${H - y(v)}" fill="#9BD9B0" rx="1.5"/>`).join('')}
+   <polygon points="${area}" fill="#ECE6FF"/><polyline points="${line}" fill="none" stroke="#5B3FD0" stroke-width="2.5"/>
+   <line x1="${past.y.length * bw}" x2="${past.y.length * bw}" y1="0" y2="${H}" stroke="#0B3B26" stroke-dasharray="3 3"/>
+   <text x="${past.y.length * bw + 6}" y="12" font-size="11" fill="#5B3FD0" font-weight="700">previsione</text>
+   ${ticks.map(([w, i]) => `<text x="${i * bw}" y="${H + 16}" font-size="10.5" fill="#5B6B63">${new Date(w).toLocaleDateString('it-IT', { month: 'short', year: '2-digit' })}</text>`).join('')}
+   ${lots.filter(r => r.days != null && r.days >= 0 && r.days <= 84).map(r => { const x = (past.y.length + r.days / 7) * bw; return `<line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="#B4232C" stroke-width="1.5"/><text x="${x - 4}" y="26" font-size="10.5" text-anchor="end" fill="#B4232C" font-weight="700">scade ${esc(r.lot.lot)}</text>`; }).join('')}
+  </svg>
+  <div class="row wrap tiny mut" style="gap:16px;margin-top:4px"><span class="row" style="gap:6px"><span class="sw" style="width:10px;height:10px;background:#9BD9B0;border-radius:3px;display:inline-block"></span>vendite settimanali (ultime 52)</span><span class="row" style="gap:6px"><span style="width:14px;height:3px;background:#5B3FD0;display:inline-block"></span>previsione</span><span class="row" style="gap:6px"><span style="width:12px;height:10px;background:#ECE6FF;display:inline-block"></span>intervallo all’80%</span><span>Modello: ${esc(P.fit.model)}${P.fit.zeros > .45 ? ' (vendite saltuarie)' : ''}</span></div>
+  ${lots.length ? `<div class="tscroll" style="margin-top:10px"><table class="tbl"><thead><tr><th>Lotto</th><th>Scadenza</th><th class="num">Pezzi</th><th class="num">Venduti prima della data (prev.)</th><th class="num">Probabilità di avanzo</th></tr></thead><tbody>${lots.map(r => `<tr><td class="mono">${esc(r.lot.lot)}</td><td>${r.lot.exp ? fmtD(r.lot.exp) : '—'} ${daysPill(r.days)}</td><td class="num">${r.lot.qty}</td><td class="num">${n1(r.expectedSold)}</td><td class="num">${Math.round(r.prob * 100)}%</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+}
+function seasonChart(cats) {
+  const W = 360, H = 120; const M = ['G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O', 'N', 'D'];
+  const max = Math.max(2, ...cats.flatMap(k => R.summary.catSeason[k]));
+  const x = i => 10 + i * (W - 20) / 11, y = v => H - v / max * H + 4;
+  return `<svg viewBox="0 0 ${W} ${H + 22}" width="100%"><line x1="0" x2="${W}" y1="${y(1)}" y2="${y(1)}" stroke="#E3EAE5" stroke-dasharray="3 3"/>
+   ${cats.map(k => `<polyline fill="none" stroke="${CATCOL[k] || '#999'}" stroke-width="2" points="${R.summary.catSeason[k].map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>`).join('')}
+   ${M.map((m, i) => `<text x="${x(i)}" y="${H + 18}" font-size="10.5" text-anchor="middle" fill="#5B6B63">${m}</text>`).join('')}</svg>
+   <div class="row wrap tiny" style="gap:10px">${cats.map(k => `<span class="row" style="gap:5px"><span style="width:10px;height:3px;background:${CATCOL[k] || '#999'};display:inline-block"></span>${esc(k)}</span>`).join('')}</div>`;
+}
+function reorderCard() {
+  if (ST.settings.plan !== 'pro') return `<div class="lock"><b>Riordino suggerito</b> è nel piano <b>Pro</b>: quanto ordinare per non restare senza, senza creare nuove scadenze. <button class="btn b-vi b-sm" data-a="plan" data-v="pro" style="margin-left:6px">Prova Pro</button></div>`;
+  const list = R.reorder.slice(0, 12);
+  return `<div class="card"><div class="row between"><div class="h3">Riordino suggerito</div><button class="btn b-ghost b-sm" data-a="exportOrder">${ic('down', 14)} Ordine CSV</button></div>
+   <p class="tiny mut" style="margin:2px 0 8px">Consegna in ${ST.settings.leadTimeDays} gg, ordine ogni ${ST.settings.reviewDays} gg, livello di servizio 90%. Mai più di 6 mesi di vendite.</p>
+   ${list.length ? `<table class="tbl"><tbody>${list.map(r => `<tr><td><b>${esc(r.product.name)}</b><div class="tiny mut">${isFinite(r.coverDays) ? Math.round(r.coverDays) + ' gg di copertura' : ''}</div></td><td class="num"><b>${r.qty} pz</b><div class="tiny mut">${eur(r.value)}</div></td><td>${ST.order[r.code] ? '<span class="pill p-ok">in ordine</span>' : `<button class="btn b-ghost b-sm" data-a="addOrder" data-c="${esc(r.code)}" data-q="${r.qty}">Aggiungi</button>`}</td></tr>`).join('')}</tbody></table>` : '<p class="small mut">Nessun prodotto da riordinare ora.</p>'}</div>`;
+}
+
+/* ---------- Marketplace ---------- */
+VIEWS.marketplace = () => {
+  const mk = readMK(); const orders = mk ? mk.bizOrders || [] : [];
+  const f = U.mkF; const fl = orders.filter(o => f === 'aperti' ? OPEN.includes(o.state) : !OPEN.includes(o.state));
+  const offs = Object.keys(ST.offers).filter(id => !ST.offers[id].removed && lotById(id));
+  return `<div class="top"><div><h1 class="u">Marketplace Clessi</h1><p class="mut" style="margin-top:4px">Le offerte partono dal magazzino; gli ordini ritirati al banco scalano da soli la giacenza del lotto. Commissione ${Math.round(commission() * 100)}% con il piano ${ST.settings.plan === 'base' ? 'Base' : ST.settings.plan === 'plus' ? 'Plus' : 'Pro'}.</p></div>
+   <div class="row wrap"><button class="btn b-ghost" data-a="refreshMk">${ic('refresh', 16)} Aggiorna</button><a class="btn b-gr" href="marketplace.html" target="_blank" rel="noopener">${ic('ext', 16)} Apri il Marketplace</a></div></div>
+  <div class="row" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Sezione">${[['ordini', 'Ordini · ' + orders.filter(o => OPEN.includes(o.state)).length], ['offerte', 'In vetrina · ' + offs.length], ['incassi', 'Incassi']].map(([k, t]) => `<button data-a="mkTab" data-v="${k}" aria-pressed="${U.mkTab === k}">${t}</button>`).join('')}</div></div>
+  ${U.mkTab === 'ordini' ? `${!mk ? `<div class="note" style="margin-bottom:12px">Il Marketplace non è ancora stato aperto su questo dispositivo: gli ordini dei clienti compariranno qui. Puoi provare il flusso con un ordine simulato.</div>` : ''}
+   <div class="card" style="padding:0"><div class="row between" style="padding:12px 16px"><div class="seg">${[['aperti', 'Da preparare e ritirare'], ['chiusi', 'Ritirati e annullati']].map(([k, t]) => `<button data-a="mkF" data-v="${k}" aria-pressed="${f === k}">${t}</button>`).join('')}</div>
+    <div class="row">${offs.length ? `<button class="btn b-ghost b-sm" data-a="simOrder">Simula una prenotazione</button>` : ''}<button class="btn b-dark b-sm" data-a="pickup">${ic('scan', 14)} Ritiro con codice</button></div></div>
+   <table class="tbl"><thead><tr><th>Ordine</th><th>Cliente</th><th>Prodotto</th><th>Lotto</th><th class="num">Totale</th><th>Stato</th><th>Ritiro</th><th></th></tr></thead><tbody>
+   ${fl.map(o => { const it = (o.items || [])[0] || {}; const info = orderInfo(o); return `<tr><td class="mono">${esc(o.id)}<div class="tiny mut">${esc(o.code || '')}</div></td><td>${esc(o.cust || '')}</td><td>${esc(info.name)} × ${it.q || 1}</td><td class="mono">${esc(info.lot)}</td><td class="num">${eur(o.total)}</td>
+    <td><span class="pill ${o.state === 'pronto' ? 'p-dark' : o.state === 'prenotato' ? 'p-lav' : o.state === 'annullato' ? 'p-crit' : 'p-ok'}">${{ prenotato: 'Da preparare', pronto: 'Pronto', ritirato: 'Ritirato', annullato: 'Annullato' }[o.state] || esc(o.state)}</span></td>
+    <td class="tiny">${o.state === 'ritirato' ? 'ritirato' : 'entro ' + esc(o.until || '')}</td>
+    <td><div class="row" style="justify-content:flex-end">${o.state === 'prenotato' ? `<button class="btn b-vi b-sm" data-a="oReady" data-id="${esc(o.id)}">Pronto</button>` : ''}${OPEN.includes(o.state) ? `<button class="btn b-dark b-sm" data-a="oPick" data-id="${esc(o.id)}">Ritirato</button><button class="btn b-ghost b-sm" data-a="oCancel" data-id="${esc(o.id)}">Annulla</button>` : ''}</div></td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">Nessun ordine.</td></tr>'}</tbody></table></div>`
+  : U.mkTab === 'offerte' ? `<div class="card" style="padding:0"><table class="tbl"><thead><tr><th>Prodotto</th><th>Lotto</th><th>Data</th><th class="num">Prezzo pieno</th><th class="num">Prezzo riservato</th><th class="num">Disponibili</th><th class="num">Venduti</th><th>Stato</th><th></th></tr></thead><tbody>
+   ${offs.map(id => { const o = ST.offers[id], l = lotById(id), p = ST.products[l.code], av = offerAvail(id), d = C.diffDays(TODAY, l.exp); return `<tr><td><b>${esc(p.name)}</b><div class="tiny mut">${esc(p.cat)}</div></td><td class="mono">${esc(l.lot)}</td><td>${fmtD(l.exp)} ${daysPill(d)}</td><td class="num">${eur(p.price)}</td><td class="num"><b>${eur(o.price)}</b><div class="tiny mut">−${Math.round((1 - o.price / p.price) * 100)}%</div></td><td class="num">${av}${reserved(id) ? `<div class="tiny mut">${reserved(id)} prenotati</div>` : ''}</td><td class="num">${o.sold || 0}</td>
+    <td>${o.paused ? '<span class="pill p-info">In pausa</span>' : av > 0 ? '<span class="pill p-ok">In vetrina</span>' : '<span class="pill p-info">Esaurito</span>'}</td>
+    <td><div class="row" style="justify-content:flex-end"><button class="btn b-ghost b-sm" data-a="pub" data-id="${id}">Modifica</button><button class="btn b-ghost b-sm" data-a="pause" data-id="${id}">${o.paused ? 'Riattiva' : 'Pausa'}</button><button class="btn b-ghost b-sm" data-a="unpub" data-id="${id}">Ritira</button></div></td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">Nessun lotto in vetrina. Dagli avvisi o dal magazzino scegli «Marketplace».</td></tr>'}</tbody></table></div>
+   <p class="tiny mut" style="margin-top:10px">Solo integratori, dermocosmesi, infanzia, igiene, dispositivi di libera vendita, erboristeria e alimenti speciali: niente farmaci.</p>`
+  : incassi()}`;
+};
+function orderInfo(o) {
+  const it = (o.items || [])[0] || {}; const id = String(it.o || '');
+  if (id.startsWith('sw-')) { const l = lotById(id.slice(3)); const p = l && ST.products[l.code]; return { name: p ? p.name : 'Prodotto', lot: l ? l.lot : '—', sw: true }; }
+  const mk = readMK(); const ex = mk && (mk.extra || []).find(x => x.id === id);
+  return { name: ex && ex.prod ? ex.prod.n : 'Offerta ' + id + ' (dal Marketplace)', lot: ex ? ex.lot : '—', sw: false };
+}
+function incassi() {
+  const L = ST.log.filter(x => x.kind === 'marketplace');
+  const by = {}; L.forEach(x => { const k = x.t.slice(0, 7); by[k] = by[k] || { n: 0, q: 0, v: 0 }; by[k].n++; by[k].q += x.qty; by[k].v += x.recovered; });
+  return `<div class="card" style="padding:0"><table class="tbl"><thead><tr><th>Mese</th><th class="num">Ordini ritirati</th><th class="num">Pezzi</th><th class="num">Incassato netto</th></tr></thead><tbody>
+   ${Object.keys(by).sort().reverse().map(k => `<tr><td>${new Date(k + '-01').toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</td><td class="num">${by[k].n}</td><td class="num">${by[k].q}</td><td class="num"><b>${eur(by[k].v)}</b></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Ancora nessun ritiro dal Marketplace.</td></tr>'}</tbody></table></div>
+   <p class="tiny mut" style="margin-top:10px">Il pagamento avviene in app e viene addebitato al ritiro (Stripe). Netto = prezzo riservato meno la commissione Clessi.</p>`;
+}
+
+/* ---------- Collegamenti al gestionale ---------- */
+VIEWS.collegamenti = () => {
+  const lett = (() => { try { const s = JSON.parse(localStorage.getItem('clessi-lettore-v4') || 'null'); return s && s.D && !s.D.sample ? s.D : null; } catch (e) { return null; } })();
+  const a = ST.api;
+  return `<div class="top"><div><h1 class="u">Collegamento al gestionale</h1><p class="mut" style="margin-top:4px">Clessi legge giacenze, lotti, scadenze e storico vendite dal gestionale che usi già. Nessun cambio di gestionale, nessun hardware.</p></div></div>
+  <div class="stack" style="gap:12px">
+   <div class="card src"><div class="ico">${ic('cloud', 22)}</div><div><div class="h3">Collegamento diretto</div><p class="small mut">Sincronizzazione automatica con l’interfaccia del gestionale o con il ponte Clessi installato sul server della farmacia. Il formato è in <a href="docs/CONNETTORE.md" target="_blank" rel="noopener">docs/CONNETTORE.md</a>.</p>
+    <div class="row wrap" style="margin-top:10px"><input class="inp grow" style="min-width:240px" placeholder="https://… indirizzo del gestionale o del ponte" value="${esc(a.url)}" data-i="apiUrl" aria-label="Indirizzo"><input class="inp" type="password" placeholder="Chiave di accesso" value="${esc(a.token)}" data-i="apiToken" aria-label="Chiave">
+    <select class="inp" data-i="apiEvery" aria-label="Frequenza">${[[0, 'Solo a mano'], [15, 'Ogni 15 minuti'], [60, 'Ogni ora']].map(([v, t]) => `<option value="${v}" ${+a.every === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    ${a.err ? `<p class="small" style="color:var(--rosso);margin-top:6px">${esc(a.err)}</p>` : ''}</div><button class="btn b-dark" data-a="apiSync" ${a.url ? '' : 'disabled'}>${ic('refresh', 16)} Sincronizza</button></div>
+   <div class="card src"><div class="ico" style="background:var(--lavc);color:var(--viola)">${ic('file', 22)}</div><div><div class="h3">File esportato dal gestionale</div><p class="small mut">Carica l’esportazione Excel o CSV di <b>giacenze per lotto</b> e, se puoi, dello <b>storico vendite</b> (anche 24 mesi). Le colonne si riconoscono da sole; tracciati pronti per CGM Wingesfar e Winfarm Evolution, da verificare sui file del pilot.</p>
+    <div class="row wrap" style="margin-top:8px"><button class="btn b-ghost b-sm" data-a="tpl" data-k="magazzino">${ic('down', 14)} Tracciato giacenze</button><button class="btn b-ghost b-sm" data-a="tpl" data-k="vendite">${ic('down', 14)} Tracciato vendite</button></div></div><button class="btn b-vi" data-a="pickFile">${ic('file', 16)} Carica file</button></div>
+   <div class="card src"><div class="ico" style="background:var(--pesca);color:var(--ambra)">${ic('scan', 22)}</div><div><div class="h3">Lettore Clessi</div><p class="small mut">${lett ? `Su questo dispositivo ci sono ${lett.lots.filter(l => l.q > 0).length} lotti letti con la fotocamera.` : 'I lotti letti con il Lettore (fotocamera o pistola) su questo dispositivo.'} Utile dove il gestionale non registra lotto e scadenza.</p></div>${lett ? `<button class="btn b-ghost" data-a="lettore">Importa i lotti</button>` : `<a class="btn b-ghost" href="index.html">Apri il Lettore</a>`}</div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="row between"><div class="h3">Ultime sincronizzazioni</div>${ST.sample ? '' : '<button class="btn b-ghost b-sm" data-a="sample">Torna ai dati di esempio</button>'}</div>
+   <table class="tbl" style="margin-top:6px"><tbody>${ST.syncs.slice(-8).reverse().map(s => `<tr><td>${fmtD(s.at)} ${esc(s.time || '')}</td><td>${esc(s.what)}</td><td class="tiny mut">${esc(s.note || '')}</td></tr>`).join('') || `<tr><td class="mut">${ST.sample ? 'Stai guardando dati di esempio: carica il primo file del gestionale per partire con i tuoi.' : 'Nessuna sincronizzazione.'}</td></tr>`}</tbody></table></div>
+  <div class="note" style="margin-top:14px">I dati restano in questo browser. Nella versione in cloud (server in UE) il collegamento diretto gira ogni notte anche a computer spento, e gli avvisi partono per email e notifica.</div>`;
+};
+
+/* ---------- Impostazioni ---------- */
+VIEWS.impostazioni = () => {
+  const s = ST.settings;
+  const sups = Array.from(new Set(Object.values(ST.products).map(p => p.supplier).filter(Boolean))).sort();
+  return `<div class="top"><div><h1 class="u">Impostazioni</h1></div></div>
+  <div class="grid g2e" style="align-items:start">
+   <div class="card stack" style="gap:12px"><div class="h3">Negozio</div>
+    <div class="field"><label for="s-name">Nome</label><input id="s-name" class="inp" value="${esc(ST.shop.name)}" data-i="shopName"></div>
+    <div class="field"><label for="s-mail">Email per il riepilogo degli avvisi</label><input id="s-mail" class="inp" type="email" value="${esc(s.email)}" data-i="email" placeholder="farmacia@esempio.it"></div>
+    <div class="field"><label for="s-lev">Quali avvisi mandare</label><select id="s-lev" class="inp" data-i="notifyLevel"><option value="critico" ${s.notifyLevel === 'critico' ? 'selected' : ''}>Solo urgenti (entro 30 giorni, scaduti, richiami)</option><option value="alto" ${s.notifyLevel === 'alto' ? 'selected' : ''}>Urgenti ed entro 90 giorni</option></select></div>
+    <div class="h3" style="margin-top:6px">Piano</div>
+    <div class="seg" role="group" aria-label="Piano">${[['base', 'Base 29 €'], ['plus', 'Plus 49 €'], ['pro', 'Pro 59 €']].map(([k, t]) => `<button data-a="plan" data-v="${k}" aria-pressed="${s.plan === k}">${t}</button>`).join('')}</div>
+    <p class="tiny mut">Base: valore a rischio e avvisi. Plus: azione consigliata per ogni lotto, Marketplace in un clic, commissione 12%. Pro: riordino suggerito, donazioni, integrazioni avanzate.</p></div>
+   <div class="card stack" style="gap:12px"><div class="h3">Regole</div>
+    ${[['horizonDays', 'Avvisa per i lotti che scadono entro (giorni)'], ['returnMinDays', 'Reso al fornitore accettato fino a (giorni prima della scadenza)'], ['leadTimeDays', 'Tempo di consegna del grossista (giorni)'], ['reviewDays', 'Ogni quanti giorni fai l’ordine']].map(([k, t]) => `<div class="field"><label for="s-${k}">${t}</label><input id="s-${k}" class="inp" type="number" min="0" value="${s[k]}" data-i="set" data-k="${k}"></div>`).join('')}
+    ${sups.length ? `<div class="h3" style="margin-top:6px">Resi per fornitore</div>${sups.map(n => { const r = s.suppliers[n] || {}; return `<div class="row"><span class="grow small">${esc(n)}</span><label class="tiny row" style="gap:4px"><input type="checkbox" data-i="supRet" data-n="${esc(n)}" ${r.returns === false ? '' : 'checked'}> accetta resi</label><input class="inp" style="width:80px" type="number" min="0" placeholder="${s.returnMinDays}" value="${r.returnMinDays ?? ''}" data-i="supDays" data-n="${esc(n)}" aria-label="Giorni minimi per ${esc(n)}"><span class="tiny mut">gg</span></div>`; }).join('')}` : ''}
+   </div></div>
+  <div class="card" style="margin-top:14px"><div class="h3">Dati</div><p class="small mut" style="margin:4px 0 10px">Esporta tutto in un file per conservarlo o spostarlo su un altro computer.</p>
+   <div class="row wrap"><button class="btn b-ghost" data-a="backup">${ic('down', 16)} Esporta i dati</button><button class="btn b-ghost" data-a="sample">Ricarica i dati di esempio</button></div></div>`;
+};
+
+/* ---------- finestre ---------- */
+const MODALS = {};
+MODALS.pub = m => {
+  const l = lotById(m.id), p = ST.products[l.code], o = ST.offers[m.id];
+  const d = C.diffDays(TODAY, l.exp); const r = R.lots.find(x => x.lot.id === m.id);
+  const sugg = Math.max(0.5, Math.floor(p.price * (1 - C.discountFor(d)) * 10) / 10 - 0.01);
+  const q = o && !o.removed ? o.qty - (o.sold || 0) : Math.max(1, Math.min(l.qty, r && r.unsoldUnits ? r.unsoldUnits : l.qty));
+  const price = o && !o.removed ? o.price : C.round2(sugg);
+  return `<h2 class="u" style="font-size:19px">Metti sul Marketplace</h2><p class="small mut" style="margin:4px 0 14px">${esc(p.name)} · lotto ${esc(l.lot)} · scade il ${fmtD(l.exp)} (${d} gg) · ${l.qty} pz in magazzino</p>
+   ${ST.settings.plan === 'base' ? `<div class="lock" style="margin-bottom:12px">Con il piano Base pubblichi dal Marketplace. La pubblicazione in un clic dal magazzino è nel piano <b>Plus</b>. <button class="btn b-vi b-sm" data-a="plan" data-v="plus">Passa a Plus</button></div>` : ''}
+   <div class="grid g2e"><div class="field"><label for="p-q">Pezzi in vetrina</label><input id="p-q" class="inp" type="number" min="1" max="${l.qty}" value="${q}"></div>
+   <div class="field"><label for="p-p">Prezzo riservato (€)</label><input id="p-p" class="inp" type="number" step="0.01" min="0.5" value="${price.toFixed(2)}"></div></div>
+   <p class="small" style="margin-top:10px">Prezzo pieno ${eur(p.price)} · suggerito ${eur(sugg)} (−${Math.round(C.discountFor(d) * 100)}%) · commissione Clessi ${Math.round(commission() * 100)}%. ${r ? `Previsione: al banco ne vendi circa ${n1(r.expectedSold)} prima della data.` : ''}</p>
+   <p class="tiny mut" style="margin-top:6px">Sul Marketplace il cliente vede data, motivo dell’offerta e prezzo; prenota, paga in app e ritira al banco con un codice QR.</p>
+   <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-gr" data-a="doPub" data-id="${m.id}" ${ST.settings.plan === 'base' ? 'disabled' : ''}>Pubblica</button></div>`;
+};
+MODALS.done = m => {
+  const a = R.alerts.find(x => x.id === m.id); if (!a) return '';
+  const k = a.action; const l = a.lotId && lotById(a.lotId);
+  const q = ['smaltimento', 'assinde', 'richiamo'].includes(k) ? (l ? l.qty : 0) : (a.unsold || 0);
+  const what = { reso: 'Quanti pezzi rendi al fornitore?', sconto_banco: 'Su quanti pezzi metti lo sconto al banco?', donazione: 'Quanti pezzi doni?', smaltimento: 'Quanti pezzi smaltisci?', assinde: 'Quanti pezzi separi per Assinde?', richiamo: 'Quanti pezzi togli dalla vendita?' }[k];
+  const removes = ['reso', 'donazione', 'smaltimento', 'assinde', 'richiamo'].includes(k);
+  return `<h2 class="u" style="font-size:19px">${esc(ACT[k])}</h2><p class="small mut" style="margin:4px 0 12px">${esc(a.product.name)}${a.lot ? ' · lotto ' + esc(a.lot) : ''}</p><p class="small">${esc(a.text)}</p>
+   ${what ? `<div class="field" style="margin-top:12px"><label for="d-q">${what}</label><input id="d-q" class="inp" type="number" min="0" max="${l ? l.qty : 0}" value="${q}"></div>` : ''}
+   ${k === 'sconto_banco' ? `<div class="field" style="margin-top:10px"><label for="d-s">Sconto</label><select id="d-s" class="inp">${[10, 20, 30, 40, 50].map(v => `<option value="${v}" ${a.best && Math.round(a.best.discount * 100) === v ? 'selected' : ''}>−${v}%</option>`).join('')}</select></div>` : ''}
+   ${k === 'reso' && a.best ? `<p class="tiny mut" style="margin-top:8px">Ultimo giorno utile: ${fmtD(a.best.until)}. Nota di credito stimata ${eur(a.best.recover)}.</p>` : ''}
+   ${k === 'donazione' ? `<p class="tiny mut" style="margin-top:8px">Serve il documento di trasporto e la dichiarazione trimestrale; l’ente deve essere senza scopo di lucro (Legge 166/2016).</p>` : ''}
+   ${removes ? `<p class="tiny mut" style="margin-top:8px">I pezzi escono dalla giacenza in Clessi. Registra il movimento anche nel gestionale: alla prossima lettura i numeri coincideranno.</p>` : ''}
+   <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-dark" data-a="doDone" data-id="${esc(a.id)}">Fatto</button></div>`;
+};
+MODALS.digest = () => {
+  const txt = C.digest(R, ST.shop.name, 20); const to = ST.settings.email;
+  return `<h2 class="u" style="font-size:19px">Riepilogo degli avvisi</h2><p class="small mut" style="margin:4px 0 10px">Il testo che arriva alla farmacia ogni mattina. Da qui puoi mandarlo subito per email o copiarlo.</p>
+   <textarea class="inp" style="width:100%;height:280px;font:12.5px/1.5 var(--mono)" readonly>${esc(txt)}</textarea>
+   <div class="row" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button class="btn b-ghost" data-a="close">Chiudi</button><button class="btn b-ghost" data-a="copy">Copia</button><a class="btn b-dark" href="mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('Clessi · prodotti da gestire oggi')}&body=${encodeURIComponent(txt)}">${ic('mail', 16)} Apri l’email</a></div>`;
+};
+MODALS.pickup = () => `<h2 class="u" style="font-size:19px">Ritiro al banco</h2><p class="small mut" style="margin:4px 0 12px">Leggi il QR sul telefono del cliente con il lettore a pistola, oppure scrivi il codice.</p>
+  <input id="pk" class="inp" style="width:100%;font:600 18px var(--mono);text-transform:uppercase" placeholder="XXXX-XXXX" autofocus>
+  ${U.modal.err ? `<p class="small" style="color:var(--rosso);margin-top:8px">${esc(U.modal.err)}</p>` : ''}
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-dark" data-a="doPickup">Conferma ritiro</button></div>`;
+MODALS.prod = m => `<div class="row between"><span></span><button class="btn b-ghost b-sm" data-a="close" aria-label="Chiudi">${ic('x', 14)}</button></div>${prodDetail(R.products[m.c])}`;
+MODALS.imp = () => {
+  const I = U.imp; const F = ['ean', 'minsan', 'name', 'lot', 'exp', 'qty', 'price', 'cost', 'cat', 'fascia', 'supplier', 'date'];
+  const FL = { ean: 'EAN', minsan: 'Minsan / codice', name: 'Descrizione', lot: 'Lotto', exp: 'Scadenza', qty: 'Quantità', price: 'Prezzo vendita', cost: 'Costo', cat: 'Categoria', fascia: 'Fascia', supplier: 'Fornitore', date: 'Data vendita' };
+  const head = I.rows[I.h] || []; const body = I.rows.slice(I.h + 1);
+  const need = I.kind === 'vendite' ? ['date', 'qty'] : ['qty', 'exp'];
+  const miss = need.filter(f => I.map[f] == null).concat(I.map.ean == null && I.map.minsan == null ? ['ean'] : []);
+  return `<div class="row between"><h2 class="u" style="font-size:19px">${esc(I.name)}</h2><button class="btn b-ghost b-sm" data-a="close" aria-label="Chiudi">${ic('x', 14)}</button></div>
+   <p class="small mut" style="margin:4px 0 12px">${body.length} righe · intestazione alla riga ${I.h + 1}. Controlla le colonne: le ho riconosciute da sole.</p>
+   <div class="row wrap" style="margin-bottom:12px"><div class="field"><label>Che file è</label><div class="seg">${[['magazzino', 'Giacenze per lotto'], ['vendite', 'Storico vendite']].map(([k, t]) => `<button data-a="impKind" data-v="${k}" aria-pressed="${I.kind === k}">${t}</button>`).join('')}</div></div>
+   <div class="field"><label for="i-pre">Gestionale</label><select id="i-pre" class="inp" data-i="preset">${Object.entries(C.PRESETS).map(([k, v]) => `<option value="${k}" ${I.preset === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></div></div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${F.filter(f => I.kind === 'vendite' ? ['ean', 'minsan', 'name', 'date', 'qty', 'cat'].includes(f) : f !== 'date').map(f => `<div class="field"><label for="m-${f}">${FL[f]}${need.includes(f) ? ' *' : ''}</label><select id="m-${f}" class="inp" data-i="map" data-f="${f}"><option value="">—</option>${head.map((h, i) => `<option value="${i}" ${I.map[f] === i ? 'selected' : ''}>${esc(h || 'colonna ' + (i + 1))}</option>`).join('')}</select></div>`).join('')}</div>
+   <div class="tscroll" style="max-height:220px;margin-top:12px;border:1px solid var(--line);border-radius:12px"><table class="tbl"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.slice(0, 6).map(r => `<tr>${head.map((_, i) => `<td class="tiny">${esc(r[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+   ${miss.length ? `<p class="small" style="color:var(--rosso);margin-top:10px">Mancano: ${miss.map(f => FL[f]).join(', ')}.</p>` : ''}
+   <p class="tiny mut" style="margin-top:10px">${I.kind === 'magazzino' ? 'Le giacenze del file sostituiscono quelle in Clessi (il gestionale è la fonte). Lo storico vendite resta.' : 'Le settimane presenti nel file sostituiscono quelle già caricate, così non si contano due volte.'}${ST.sample ? ' I dati di esempio vengono tolti.' : ''}</p>
+   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-vi" data-a="doImp" ${miss.length ? 'disabled' : ''}>Importa</button></div>`;
+};
+
+/* ---------- azioni ---------- */
+const A = {};
+A.nav = el => { U.view = el.dataset.v; location.hash = U.view; window.scrollTo(0, 0); render(); };
+A.lev = el => { U.lev = el.dataset.v; render(); };
+A.mkTab = el => { U.mkTab = el.dataset.v; render(); };
+A.mkF = el => { U.mkF = el.dataset.v; render(); };
+A.close = () => { U.modal = null; render(); };
+A.scrim = (el, ev) => { if (ev.target === el) A.close(); };
+A.prod = el => { if (U.view === 'previsioni') { U.sel = el.dataset.c; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else { U.modal = { k: 'prod', c: el.dataset.c, wide: 1 }; render(); } };
+A.digest = () => { U.modal = { k: 'digest', wide: 1 }; render(); };
+A.copy = () => { const t = document.querySelector('.modal textarea'); navigator.clipboard ? navigator.clipboard.writeText(t.value).then(() => toast('Copiato')) : (t.select(), document.execCommand('copy'), toast('Copiato')); };
+A.plan = el => { ST.settings.plan = el.dataset.v; save(); recompute(); if (U.modal && U.modal.k !== 'pub') U.modal = null; toast('Piano ' + PLAN[ST.settings.plan]); };
+A.snooze = el => { ST.snooze[el.dataset.id] = C.addDays(TODAY, 7); save(); recompute(); toast('Te lo ricordo tra 7 giorni'); };
+A.act = el => {
+  const a = R.alerts.find(x => x.id === el.dataset.id); if (!a) return;
+  if (a.action === 'marketplace') { U.modal = { k: 'pub', id: a.lotId }; return render(); }
+  if (a.action === 'riordina') { ST.order[a.code] = a.qty; ST.done[a.id] = { t: TODAY, sig: sig(a) }; save(); recompute(); return toast('Aggiunto all’ordine'); }
+  if (['monitora', 'non_riordinare', 'completa'].includes(a.action)) { ST.done[a.id] = { t: TODAY, sig: sig(a) }; save(); recompute(); return toast('Segnato come visto'); }
+  U.modal = { k: 'done', id: a.id }; render();
+};
+A.doDone = el => {
+  const a = R.alerts.find(x => x.id === el.dataset.id); const l = a.lotId && lotById(a.lotId);
+  const qEl = document.getElementById('d-q'); const q = Math.max(0, Math.min(l ? l.qty : 0, +(qEl ? qEl.value : 0) || 0));
+  const p = a.product; let rec = 0;
+  if (a.action === 'reso') rec = q * (p.cost || 0);
+  if (a.action === 'sconto_banco') { const s = +(document.getElementById('d-s').value) / 100; l.promo = { discount: s, from: TODAY, qty: q }; rec = a.best ? a.best.recover : 0; }
+  if (['reso', 'donazione', 'smaltimento', 'assinde', 'richiamo'].includes(a.action) && l) l.qty -= q;
+  ST.done[a.id] = { t: TODAY, sig: sig(Object.assign({}, a)), action: a.action, qty: q };
+  ST.log.push({ t: TODAY, kind: a.action, code: a.code, lot: a.lot, qty: q, recovered: rec, name: p.name });
+  U.modal = null; save(); recompute(); toast('Fatto: ' + ACT[a.action].toLowerCase());
+};
+A.pub = el => { U.modal = { k: 'pub', id: el.dataset.id }; render(); };
+A.doPub = el => {
+  const id = el.dataset.id, l = lotById(id); const q = Math.max(1, Math.min(l.qty, Math.round(+document.getElementById('p-q').value || 0)));
+  const pr = C.round2(+document.getElementById('p-p').value || 0); if (!(pr > 0)) return toast('Scrivi un prezzo valido');
+  const o = ST.offers[id] && !ST.offers[id].removed ? ST.offers[id] : (ST.offers[id] = { sold: 0, at: TODAY, rev: (ST.offers[id] || {}).rev || 0 });
+  o.qty = q + (o.sold || 0); o.price = pr; o.paused = false; o.removed = false; bumpOffer(id);
+  U.modal = null; save(); recompute(); toast('In vetrina sul Marketplace: ' + q + ' pz a ' + eur(pr));
+};
+A.pause = el => { const o = ST.offers[el.dataset.id]; o.paused = !o.paused; bumpOffer(el.dataset.id); save(); recompute(); toast(o.paused ? 'Offerta in pausa' : 'Offerta di nuovo in vetrina'); };
+A.unpub = el => { const id = el.dataset.id; if (reserved(id)) return toast('Ci sono prenotazioni aperte: prima chiudile'); const o = ST.offers[id]; o.removed = true; o.paused = true; bumpOffer(id); save(); recompute(); toast('Ritirato dalla vetrina'); };
+A.refreshMk = () => { recompute(); render(); toast('Ordini aggiornati'); };
+function mkEdit(fn) {
+  const s = readMK() || { v: 3, fav: {}, orders: [], bizOrders: [], biz: { registered: false, approved: false, stripe: false, shop: 's1' }, logged: false, qty: {}, price: {}, paused: {}, extra: [], alerts: [], doneApp: [] };
+  fn(s); writeMK(s);
+}
+function setOrderState(id, st) {
+  let restore = null;
+  mkEdit(s => {
+    const b = (s.bizOrders || []).find(o => o.id === id); if (!b) return;
+    if (st === 'annullato') restore = b.items;
+    b.state = st; if (st === 'ritirato') { b.new = 1; b.until = 'oggi'; }
+    const c = (s.orders || []).find(o => o.id === id); if (c) { c.state = st; if (st === 'ritirato') c.until = 'oggi'; }
+    if (restore) restore.forEach(it => { const ex = (s.extra || []).find(x => x.id === it.o); if (ex) ex.qty += it.q; if (s.qty && s.qty[it.o] != null) s.qty[it.o] += it.q; });
+  });
+  if (restore) restore.forEach(it => { if (String(it.o).startsWith('sw-')) bumpOffer(String(it.o).slice(3)); });
+  save(); recompute();
+}
+A.oReady = el => { setOrderState(el.dataset.id, 'pronto'); toast('Il cliente riceve «Pronto per il ritiro»'); };
+A.oPick = el => { setOrderState(el.dataset.id, 'ritirato'); toast('Ritirato: addebito eseguito e giacenza aggiornata'); };
+A.oCancel = el => { setOrderState(el.dataset.id, 'annullato'); toast('Ordine annullato, importo sbloccato'); };
+A.pickup = () => { U.modal = { k: 'pickup' }; render(); setTimeout(() => { const i = document.getElementById('pk'); i && i.focus(); }, 30); };
+A.doPickup = () => {
+  const code = (document.getElementById('pk').value || '').trim().toUpperCase();
+  const o = mkOrders().find(x => (x.code || '').toUpperCase() === code && OPEN.includes(x.state));
+  if (!o) { U.modal = { k: 'pickup', err: 'Codice non valido o ordine già ritirato.' }; return render(); }
+  U.modal = null; setOrderState(o.id, 'ritirato'); toast('Ritiro confermato: ' + o.id + ' · ' + eur(o.total));
+};
+A.simOrder = () => {
+  const ids = Object.keys(ST.offers).filter(id => !ST.offers[id].removed && !ST.offers[id].paused && offerAvail(id) > 0);
+  if (!ids.length) return toast('Nessuna offerta disponibile');
+  const id = ids[Math.floor(Math.random() * ids.length)], o = ST.offers[id];
+  const code = Array.from({ length: 8 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('').replace(/^(.{4})/, '$1-');
+  const until = new Date(Date.now() + 48 * 36e5).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }) + ', 19:30';
+  mkEdit(s => {
+    const n = 2500 + (s.bizOrders || []).length + Math.floor(Math.random() * 400);
+    s.bizOrders = s.bizOrders || []; s.bizOrders.unshift({ id: 'C-' + n, code, cust: ['Sara M.', 'Luca B.', 'Giulia R.', 'Paolo T.'][n % 4] + ' (prova)', items: [{ o: 'sw-' + id, q: 1 }], state: 'prenotato', until, total: o.price, new: 1 });
+    const ex = (s.extra || []).find(x => x.id === 'sw-' + id); if (ex) ex.qty = Math.max(0, ex.qty - 1);
+  });
+  bumpOffer(id); save(); recompute(); U.mkF = 'aperti'; toast('Nuova prenotazione dal Marketplace');
+};
+A.addOrder = el => { ST.order[el.dataset.c] = +el.dataset.q; save(); render(); toast('Aggiunto all’ordine'); };
+A.notif = () => { Notification.requestPermission().then(p => { if (p === 'granted') { notify(true); } render(); }); };
+A.pickFile = () => { const f = document.getElementById('file'); f.value = ''; f.click(); };
+A.tpl = el => {
+  const k = el.dataset.k;
+  const txt = k === 'magazzino' ? 'Minsan;EAN;Descrizione;Categoria;Fornitore;Lotto;Scadenza;Giacenza;Prezzo vendita;Costo\n987654321;8033001000011;Crema solare SPF 50+ 200 ml;Dermocosmesi;Unifarm;L24C19;31/03/2027;4;24,90;14,20\n'
+    : 'Data;Minsan;EAN;Descrizione;Quantità\n02/12/2026;987654321;8033001000011;Crema solare SPF 50+ 200 ml;1\n';
+  dl('﻿' + txt, 'clessi-tracciato-' + k + '.csv', 'text/csv');
+};
+A.impKind = el => { U.imp.kind = el.dataset.v; render(); };
+A.doImp = () => {
+  const I = U.imp; const body = I.rows.slice(I.h + 1); const now = new Date();
+  if (I.kind === 'magazzino') {
+    const r = C.importInventory(body, I.map, { today: TODAY });
+    if (!r.lots.length) return toast('Nessuna giacenza letta: controlla le colonne');
+    replaceInventory(r, 'File: ' + I.name);
+    ST.syncs.push({ at: TODAY, time: now.toTimeString().slice(0, 5), what: 'Giacenze da file · ' + r.lots.length + ' lotti, ' + Object.keys(r.products).length + ' prodotti', note: r.warnings.slice(0, 3).join(' · ') + (r.warnings.length > 3 ? ' · +' + (r.warnings.length - 3) + ' avvisi' : '') });
+  } else {
+    const r = C.importSales(body, I.map);
+    if (!r.rows) return toast('Nessuna vendita letta: controlla le colonne');
+    mergeSales(r);
+    ST.syncs.push({ at: TODAY, time: now.toTimeString().slice(0, 5), what: 'Vendite da file · ' + r.rows + ' righe dal ' + fmtD(r.from) + ' al ' + fmtD(r.to), note: r.warnings.length ? r.warnings.length + ' righe scartate' : '' });
+  }
+  U.modal = null; U.imp = null; save(); recompute(); toast('Importato. Previsioni e avvisi ricalcolati.');
+};
+function replaceInventory(r, label) {
+  if (ST.sample) { const keep = { shop: ST.shop, settings: ST.settings, api: ST.api, syncs: [] }; ST = Object.assign({ v: 1, sample: false, products: {}, lots: [], sales: {}, offers: {}, mkDone: {} }, keep); ST.shop.name = ST.shop.name === 'Farmacia Verde Prati' ? 'Il mio negozio' : ST.shop.name; norm0(); }
+  Object.keys(r.products).forEach(c => { ST.products[c] = Object.assign({}, ST.products[c] || {}, r.products[c]); });
+  ST.lots = r.lots;
+  ST.source = { kind: 'file', at: TODAY, label };
+}
+function mergeSales(r) {
+  if (ST.sample) { replaceInventory({ products: {}, lots: [] }, 'Solo storico vendite'); }
+  Object.keys(r.sales).forEach(c => { ST.sales[c] = Object.assign(ST.sales[c] || {}, r.sales[c]); if (!ST.products[c] && r.products[c]) ST.products[c] = { code: c, ean: c, minsan: '', name: r.products[c].name || 'Prodotto ' + c, cat: r.products[c].cat || 'Integratori', price: 0, cost: 0 }; });
+}
+A.lettore = () => {
+  try { const s = JSON.parse(localStorage.getItem('clessi-lettore-v4')); const r = C.importFromLettore(s.D); replaceInventory(r, 'Lettore Clessi');
+    ST.syncs.push({ at: TODAY, time: new Date().toTimeString().slice(0, 5), what: 'Lotti dal Lettore · ' + r.lots.length }); save(); recompute(); toast('Lotti del Lettore importati'); } catch (e) { toast('Non riesco a leggere i dati del Lettore'); }
+};
+A.apiSync = async () => {
+  try { const r = await C.fetchFromApi({ url: ST.api.url, token: ST.api.token, since: C.addDays(TODAY, -730) });
+    replaceInventory(r.inventory, 'Collegamento diretto'); mergeSales(r.sales); ST.api.err = null;
+    ST.syncs.push({ at: TODAY, time: new Date().toTimeString().slice(0, 5), what: 'Collegamento diretto · ' + r.inventory.lots.length + ' lotti, ' + r.sales.rows + ' vendite' });
+    save(); recompute(); toast('Sincronizzato con il gestionale');
+  } catch (e) { ST.api.err = 'Sincronizzazione non riuscita: ' + e.message; save(); render(); }
+};
+A.sample = () => { if (!confirm('Sostituire i dati attuali con i dati di esempio?')) return; const keep = { settings: ST.settings }; ST = C.sampleData(TODAY); ST.settings = keep.settings; norm0(); save(); recompute(); toast('Dati di esempio caricati'); };
+A.backup = () => dl(JSON.stringify(ST), 'clessi-software-' + TODAY + '.json', 'application/json');
+A.exportInv = () => csv([['Codice', 'Prodotto', 'Categoria', 'Lotto', 'Scadenza', 'Giorni', 'Pezzi', 'Valore', 'Venduti previsti entro la data', 'A rischio', 'Rotazione']].concat(R.lots.map(r => [r.code, r.product.name, r.product.cat, r.lot.lot, r.lot.exp ? fmtD(r.lot.exp) : '', r.days ?? '', r.lot.qty, num(r.value), num(r.expectedSold), r.unsoldUnits, SPEED[R.products[r.code].speed][1]])), 'clessi-magazzino');
+A.exportAlerts = () => csv([['Livello', 'Prodotto', 'Lotto', 'Scadenza', 'Pezzi', 'Valore', 'Azione', 'Dettaglio']].concat(R.alerts.map(a => [a.level, a.product.name, a.lot || '', a.exp ? fmtD(a.exp) : '', a.qty || '', num(a.value || 0), ACT[a.action] || '', a.text])), 'clessi-avvisi');
+A.exportOrder = () => { const L = R.reorder.filter(r => ST.order[r.code] || true); csv([['Minsan', 'EAN', 'Prodotto', 'Fornitore', 'Quantità']].concat(L.map(r => [r.product.minsan || '', r.product.ean || '', r.product.name, r.product.supplier || '', ST.order[r.code] || r.qty])), 'clessi-ordine'); };
+const num = v => String(Math.round(v * 100) / 100).replace('.', ',');
+function csv(rows, name) { dl('﻿' + rows.map(r => r.map(x => { const s = String(x ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\n'), name + '-' + TODAY + '.csv', 'text/csv'); }
+function dl(content, name, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+/* ---------- lettura dei file ---------- */
+function loadXLSX() { return window.XLSX ? Promise.resolve() : new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => ko(new Error('Non riesco a caricare il lettore Excel: salva il file come CSV.')); document.head.appendChild(s); }); }
+document.getElementById('file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    let rows;
+    if (/\.xlsx?$/i.test(f.name)) { await loadXLSX(); const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true }); const ws = wb.Sheets[wb.SheetNames[0]]; rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' }).map(r => r.map(v => v instanceof Date ? v : String(v))); }
+    else { const buf = await f.arrayBuffer(); let t = new TextDecoder('utf-8').decode(buf); if (t.includes('�')) t = new TextDecoder('windows-1252').decode(buf); rows = C.parseCSV(t); }
+    if (!rows.length) return toast('Il file è vuoto');
+    const h = C.findHeaderRow(rows.map(r => r.map(String)));
+    const map = C.detectMapping(rows[h].map(String), 'auto');
+    U.imp = { name: f.name, rows, h, map, preset: 'auto', kind: C.detectKind(map) || 'magazzino' };
+    U.modal = { k: 'imp', wide: 1 }; render();
+  } catch (err) { toast(err.message || 'File non leggibile'); }
+});
+
+/* ---------- input ---------- */
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (f) { if (el.tagName === 'A') return; e.preventDefault(); f(el, e); } });
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset.i; if (!k) return;
+  if (k === 'q') { U.q = el.value; const pos = el.selectionStart; render(); const n = document.querySelector('[data-i="q"]'); n.focus(); n.setSelectionRange(pos, pos); }
+});
+document.addEventListener('change', e => {
+  const el = e.target, k = el.dataset.i; if (!k) return;
+  const S = ST.settings;
+  if (k === 'cat') { U.cat = el.value; render(); }
+  else if (k === 'sort') { U.sort = el.value; render(); }
+  else if (k === 'shopName') { ST.shop.name = el.value.trim() || 'Il mio negozio'; save(); render(); }
+  else if (k === 'email') { S.email = el.value.trim(); save(); }
+  else if (k === 'notifyLevel') { S.notifyLevel = el.value; save(); }
+  else if (k === 'set') { S[el.dataset.k] = Math.max(0, +el.value || 0); save(); recompute(); render(); }
+  else if (k === 'supRet') { const n = el.dataset.n; S.suppliers[n] = Object.assign({}, S.suppliers[n], { returns: el.checked }); save(); recompute(); render(); }
+  else if (k === 'supDays') { const n = el.dataset.n; S.suppliers[n] = Object.assign({}, S.suppliers[n], { returnMinDays: el.value === '' ? undefined : +el.value }); save(); recompute(); render(); }
+  else if (k === 'apiUrl') { ST.api.url = el.value.trim(); save(); render(); }
+  else if (k === 'apiToken') { ST.api.token = el.value; save(); }
+  else if (k === 'apiEvery') { ST.api.every = +el.value; save(); schedule(); }
+  else if (k === 'map') { U.imp.map[el.dataset.f] = el.value === '' ? undefined : +el.value; render(); }
+  else if (k === 'preset') { U.imp.preset = el.value; U.imp.map = C.detectMapping(U.imp.rows[U.imp.h].map(String), el.value); render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && U.modal) A.close(); if (e.key === 'Enter' && U.modal && U.modal.k === 'pickup') A.doPickup(); });
+/* il Marketplace aperto in un'altra scheda scrive ordini: aggiorno al volo */
+window.addEventListener('storage', e => { if (e.key === MK || e.key === 'clessi-lettore-v4') { recompute(); render(); notify(); } });
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS[v] && v !== U.view) { U.view = v; render(); } });
+
+/* ---------- notifiche mirate ---------- */
+function notify(force) {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  const lv = ST.settings.notifyLevel === 'critico' ? ['critico'] : ['critico', 'alto'];
+  const fresh = R.open.filter(a => lv.includes(a.level) && ST.notified[a.id] !== sig(a));
+  const newOrders = mkOrders().filter(o => o.state === 'prenotato' && !ST.notified['O-' + o.id]);
+  if (!fresh.length && !newOrders.length && !force) return;
+  if (fresh.length) new Notification('Clessi · ' + fresh.length + (fresh.length === 1 ? ' prodotto da gestire' : ' prodotti da gestire'), { body: fresh.slice(0, 3).map(a => a.title).join(' · '), icon: 'icon-192.png', tag: 'clessi-avvisi' });
+  newOrders.forEach(o => new Notification('Nuova prenotazione ' + o.id, { body: orderInfo(o).name + ' · ' + eur(o.total) + ' · ritiro entro ' + (o.until || ''), icon: 'icon-192.png', tag: 'clessi-' + o.id }));
+  if (force && !fresh.length && !newOrders.length) new Notification('Clessi', { body: 'Notifiche attive: ti avviso qui per lotti urgenti e nuove prenotazioni.', icon: 'icon-192.png' });
+  fresh.forEach(a => ST.notified[a.id] = sig(a)); newOrders.forEach(o => ST.notified['O-' + o.id] = 1); save();
+}
+let timer; function schedule() { clearInterval(timer); if (ST.api.url && ST.api.every > 0) timer = setInterval(A.apiSync, ST.api.every * 60e3); }
+
+recompute(); save(); render(); notify(); schedule();
+setInterval(() => { recompute(); if (!U.modal) render(); notify(); }, 60e3);
+</script>
+</body>
+</html>

@@ -234,6 +234,17 @@ try{const sv=JSON.parse(localStorage.getItem('clessi-mk')||'null');if(sv&&sv.v==
 function save(){try{const qty={},price={},paused={};OFFERS.forEach(o=>{qty[o.id]=o.qty;price[o.id]=o.price;paused[o.id]=o.paused});localStorage.setItem('clessi-mk',JSON.stringify({v:3,fav:S.fav,orders:S.orders,bizOrders:S.bizOrders,biz:S.biz,logged:S.logged,qty,price,paused,extra:OFFERS.filter(o=>o.extra),alerts:S.alerts,doneApp:S.doneApp||[]}))}catch(e){}}
 
 APP_OFFERS.forEach(o=>{if(!OFFERS.some(x=>x.id===o.id))OFFERS.push(o)});
+/* ---------- dal Software Clessi su questo dispositivo ----------
+   Il Software pubblica i lotti in scadenza in 'clessi-sw-offers'. Ogni modifica fatta lì cambia 'rev':
+   solo allora prezzo, pezzi e pausa sovrascrivono quelli salvati qui (le prenotazioni fatte qui restano valide). */
+try{const SW=JSON.parse(localStorage.getItem('clessi-sw-offers')||'null');if(SW&&Array.isArray(SW.offers)){
+ SW.offers.forEach(x=>{PROD[x.p]=PROD[x.p]||{n:x.prod.n,c:x.prod.c,img:null,info:x.prod.info};
+  const o=OFFERS.find(y=>y.id===x.id);
+  if(!o)OFFERS.push({id:x.id,p:x.p,s:x.s,data:x.data,full:x.full,price:x.price,qty:x.qty,lot:x.lot,extra:1,sw:1,rev:x.rev,paused:x.paused,prod:x.prod});
+  else if(o.rev!==x.rev){o.price=x.price;o.qty=x.qty;o.paused=x.paused;o.rev=x.rev}});
+ const ids=new Set(SW.offers.map(x=>x.id));
+ OFFERS.forEach(o=>{if(o.sw&&o.prod&&!PROD[o.p])PROD[o.p]={n:o.prod.n,c:o.prod.c,img:null,info:o.prod.info}});
+ OFFERS=OFFERS.filter(o=>!o.sw||ids.has(o.id)||S.bizOrders.some(b=>b.items[0].o===o.id))}}catch(e){}
 {const done=new Set((S.doneApp||[]).concat(OFFERS.map(o=>o.id)));APP_ALERTS.forEach(a=>{if(!done.has(a.id)&&!S.alerts.some(x=>x.id===a.id))S.alerts.unshift(a)})}
 
 /* ---------- util ---------- */

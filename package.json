@@ -1,0 +1,6 @@
+{
+  "name": "clessi",
+  "private": true,
+  "description": "Clessi: Lettore, Marketplace e Software per le attività",
+  "scripts": { "test": "node --test test/*.test.js" }
+}

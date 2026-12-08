@@ -1,11 +1,26 @@
-# Clessi – Lettore
+# Clessi
 
-App installabile (PWA) per farmacie, parafarmacie e negozi di integratori: legge EAN, DataMatrix GS1 e minsan con la fotocamera (o con il lettore a pistola), tiene il magazzino per lotti e suggerisce cosa fare dei prodotti in scadenza.
+Tre app installabili (PWA) per farmacie, parafarmacie e negozi di integratori, più il motore comune.
 
-- `index.html` – Lettore: Oggi, Magazzino, Scansiona (carico, controllo, ritiro), Report, ricevimento merce, confronto con il file del gestionale, esportazione Excel/CSV.
-- `marketplace.html` – Marketplace: legge i lotti del Lettore salvati sullo stesso dispositivo.
-- I dati restano nel browser (`localStorage`). Alla prima apertura il Lettore riprende i lotti salvati dalla versione precedente; altrimenti parte con dati di esempio, che si tolgono da «Inizia col tuo».
+- `software.html` – **Software Clessi** per le attività (B2B). Si collega al gestionale (file Excel/CSV, Lettore Clessi o collegamento diretto, vedi [`docs/CONNETTORE.md`](docs/CONNETTORE.md)), vede tutto il magazzino per lotto con le scadenze, **prevede la domanda** (storico vendite, stagionalità di prodotto e categoria, rotazione, trend) e manda **avvisi mirati** con l'azione più conveniente per ogni lotto: reso al fornitore, sconto al banco, Marketplace, donazione (L. 166/2016), smaltimento o Assinde. Pubblica i lotti sul Marketplace e gestisce gli ordini (pronto, ritiro con codice, annullamento); i ritiri scalano la giacenza. Piani Base / Plus / Pro come nel piano di business (riordino suggerito nel Pro).
+- `index.html` – **Lettore**: legge EAN, DataMatrix GS1 e minsan con la fotocamera (o con il lettore a pistola), tiene il magazzino per lotti, confronto con il file del gestionale, esportazione Excel/CSV.
+- `marketplace.html` – **Marketplace**: legge i lotti del Lettore e le offerte pubblicate dal Software salvati sullo stesso dispositivo.
+- `clessi-core.js` – motore senza interfaccia (lettura file, previsione, rischio per lotto, avvisi, riordino, ponte Marketplace). Funziona nel browser e in Node.
 
+## Come lavora la previsione
+
+1. Vendite aggregate per settimana (fino a 104 settimane).
+2. Indici stagionali mensili per categoria e per prodotto (questi ultimi solo con almeno un anno di vendite, mescolati con quelli di categoria).
+3. Livello e trend smorzato (Holt) sulla serie destagionalizzata; Croston-SBA per i prodotti che vendono a singhiozzo.
+4. La domanda prevista consuma prima i lotti che scadono prima (FEFO): per ogni lotto si stimano i pezzi venduti entro la data, quelli che restano e la probabilità che restino.
+5. Per i pezzi a rischio si confrontano le azioni possibili per valore recuperato e si sceglie la migliore. Niente farmaci sul Marketplace.
+
+L'affidabilità mostrata nell'app è misurata su dati già noti: si nascondono le ultime 8 settimane e si confronta la previsione con il venduto vero.
+
+## Sviluppo
+
+- Test del motore: `npm test`
+- I dati restano nel browser (`localStorage`: `clessi-software-v1`, `clessi-sw-offers`, `clessi-mk`, `clessi-lettore-v4`). Alla prima apertura il Software parte con dati di esempio, tolti al primo file caricato.
 - Pubblicata con GitHub Pages dalla radice del branch `main`.
 - A ogni nuova versione aggiornare `VERSION` in `sw.js`, così i telefoni scaricano l'aggiornamento.
 - La chiave API per la lettura di lotto e scadenza si inserisce nell'app (Impostazioni) e resta sul dispositivo: non va mai messa in questo repository.
