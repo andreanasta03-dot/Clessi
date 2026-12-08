@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clessi Software</title>
+<meta name="claude:search" content="Gestionale delle scadenze per farmacie e parafarmacie: legge il magazzino per lotto, prevede la domanda e suggerisce cosa fare dei prodotti vicini alla scadenza. Dashboard con avvisi, previsioni, grafici e gestione degli ordini di un marketplace. Software di inventario e antispreco.">
 <meta name="description" content="Software Clessi per farmacie e parafarmacie: si collega al gestionale, legge magazzino e scadenze, prevede la domanda e manda avvisi mirati con l'azione più conveniente per ogni lotto. Collegato al Marketplace Clessi.">
 <meta name="theme-color" content="#0B3B26">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
@@ -533,6 +534,8 @@ MODALS.pickup = () => `<h2 class="u" style="font-size:19px">Ritiro al banco</h2>
   <input id="pk" class="inp" style="width:100%;font:600 18px var(--mono);text-transform:uppercase" placeholder="XXXX-XXXX" autofocus>
   ${U.modal.err ? `<p class="small" style="color:var(--rosso);margin-top:8px">${esc(U.modal.err)}</p>` : ''}
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-dark" data-a="doPickup">Conferma ritiro</button></div>`;
+MODALS.confirm = m => `<h2 class="u" style="font-size:19px">Confermi?</h2><p class="small" style="margin:8px 0 16px">${esc(m.text)}</p><div class="row" style="justify-content:flex-end"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-red" data-a="${m.go}">Conferma</button></div>`;
+MODALS.export = m => `<h2 class="u" style="font-size:19px">${esc(m.name)}</h2><p class="small mut" style="margin:4px 0 10px">In questa anteprima il download è bloccato: copia il contenuto e incollalo in un file o in Excel.</p><textarea class="inp" style="width:100%;height:300px;font:12px/1.5 var(--mono)" readonly>${esc(m.content)}</textarea><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn b-ghost" data-a="close">Chiudi</button><button class="btn b-dark" data-a="copy">Copia</button></div>`;
 MODALS.prod = m => `<div class="row between"><span></span><button class="btn b-ghost b-sm" data-a="close" aria-label="Chiudi">${ic('x', 14)}</button></div>${prodDetail(R.products[m.c])}`;
 MODALS.imp = () => {
   const I = U.imp; const F = ['ean', 'minsan', 'name', 'lot', 'exp', 'qty', 'price', 'cost', 'cat', 'fascia', 'supplier', 'date'];
@@ -561,7 +564,7 @@ A.close = () => { U.modal = null; render(); };
 A.scrim = (el, ev) => { if (ev.target === el) A.close(); };
 A.prod = el => { if (U.view === 'previsioni') { U.sel = el.dataset.c; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else { U.modal = { k: 'prod', c: el.dataset.c, wide: 1 }; render(); } };
 A.digest = () => { U.modal = { k: 'digest', wide: 1 }; render(); };
-A.copy = () => { const t = document.querySelector('.modal textarea'); navigator.clipboard ? navigator.clipboard.writeText(t.value).then(() => toast('Copiato')) : (t.select(), document.execCommand('copy'), toast('Copiato')); };
+A.copy = () => { const t = document.querySelector('.modal textarea'); const old = () => { t.select(); try { document.execCommand('copy'); toast('Copiato'); } catch (e) { toast('Seleziona il testo e copialo a mano'); } }; try { navigator.clipboard.writeText(t.value).then(() => toast('Copiato'), old); } catch (e) { old(); } };
 A.plan = el => { ST.settings.plan = el.dataset.v; save(); recompute(); if (U.modal && U.modal.k !== 'pub') U.modal = null; toast('Piano ' + PLAN[ST.settings.plan]); };
 A.snooze = el => { ST.snooze[el.dataset.id] = C.addDays(TODAY, 7); save(); recompute(); toast('Te lo ricordo tra 7 giorni'); };
 A.act = el => {
@@ -633,7 +636,7 @@ A.simOrder = () => {
   bumpOffer(id); save(); recompute(); U.mkF = 'aperti'; toast('Nuova prenotazione dal Marketplace');
 };
 A.addOrder = el => { ST.order[el.dataset.c] = +el.dataset.q; save(); render(); toast('Aggiunto all’ordine'); };
-A.notif = () => { Notification.requestPermission().then(p => { if (p === 'granted') { notify(true); } render(); }); };
+A.notif = () => { try { Promise.resolve(Notification.requestPermission()).then(p => { if (p === 'granted') { notify(true); } else toast('Notifiche non consentite in questa finestra'); render(); }).catch(() => toast('Notifiche non disponibili in questa finestra')); } catch (e) { toast('Notifiche non disponibili in questa finestra'); } };
 A.pickFile = () => { const f = document.getElementById('file'); f.value = ''; f.click(); };
 A.tpl = el => {
   const k = el.dataset.k;
@@ -678,14 +681,17 @@ A.apiSync = async () => {
     save(); recompute(); toast('Sincronizzato con il gestionale');
   } catch (e) { ST.api.err = 'Sincronizzazione non riuscita: ' + e.message; save(); render(); }
 };
-A.sample = () => { if (!confirm('Sostituire i dati attuali con i dati di esempio?')) return; const keep = { settings: ST.settings }; ST = C.sampleData(TODAY); ST.settings = keep.settings; norm0(); save(); recompute(); toast('Dati di esempio caricati'); };
+A.sample = () => { U.modal = { k: 'confirm', text: 'Sostituire i dati attuali con i dati di esempio? I dati caricati dal gestionale vengono tolti.', go: 'doSample' }; render(); };
+A.doSample = () => { U.modal = null; const keep = { settings: ST.settings }; ST = C.sampleData(TODAY); ST.settings = keep.settings; norm0(); save(); recompute(); toast('Dati di esempio caricati'); };
 A.backup = () => dl(JSON.stringify(ST), 'clessi-software-' + TODAY + '.json', 'application/json');
 A.exportInv = () => csv([['Codice', 'Prodotto', 'Categoria', 'Lotto', 'Scadenza', 'Giorni', 'Pezzi', 'Valore', 'Venduti previsti entro la data', 'A rischio', 'Rotazione']].concat(R.lots.map(r => [r.code, r.product.name, r.product.cat, r.lot.lot, r.lot.exp ? fmtD(r.lot.exp) : '', r.days ?? '', r.lot.qty, num(r.value), num(r.expectedSold), r.unsoldUnits, SPEED[R.products[r.code].speed][1]])), 'clessi-magazzino');
 A.exportAlerts = () => csv([['Livello', 'Prodotto', 'Lotto', 'Scadenza', 'Pezzi', 'Valore', 'Azione', 'Dettaglio']].concat(R.alerts.map(a => [a.level, a.product.name, a.lot || '', a.exp ? fmtD(a.exp) : '', a.qty || '', num(a.value || 0), ACT[a.action] || '', a.text])), 'clessi-avvisi');
 A.exportOrder = () => { const L = R.reorder.filter(r => ST.order[r.code] || true); csv([['Minsan', 'EAN', 'Prodotto', 'Fornitore', 'Quantità']].concat(L.map(r => [r.product.minsan || '', r.product.ean || '', r.product.name, r.product.supplier || '', ST.order[r.code] || r.qty])), 'clessi-ordine'); };
 const num = v => String(Math.round(v * 100) / 100).replace('.', ',');
 function csv(rows, name) { dl('﻿' + rows.map(r => r.map(x => { const s = String(x ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\n'), name + '-' + TODAY + '.csv', 'text/csv'); }
-function dl(content, name, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+/* nelle anteprime incorporate (iframe) i download sono bloccati: il contenuto si copia */
+const FRAMED = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+function dl(content, name, type) { if (FRAMED) { U.modal = { k: 'export', name, content: content.replace(/^\uFEFF/, ''), wide: 1 }; return render(); } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 
 /* ---------- lettura dei file ---------- */
 function loadXLSX() { return window.XLSX ? Promise.resolve() : new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => ko(new Error('Non riesco a caricare il lettore Excel: salva il file come CSV.')); document.head.appendChild(s); }); }
@@ -694,7 +700,7 @@ document.getElementById('file').addEventListener('change', async e => {
   try {
     let rows;
     if (/\.xlsx?$/i.test(f.name)) { await loadXLSX(); const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true }); const ws = wb.Sheets[wb.SheetNames[0]]; rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' }).map(r => r.map(v => v instanceof Date ? v : String(v))); }
-    else { const buf = await f.arrayBuffer(); let t = new TextDecoder('utf-8').decode(buf); if (t.includes('�')) t = new TextDecoder('windows-1252').decode(buf); rows = C.parseCSV(t); }
+    else { const buf = await f.arrayBuffer(); let t = new TextDecoder('utf-8').decode(buf); if (t.includes('\uFFFD')) t = new TextDecoder('windows-1252').decode(buf); rows = C.parseCSV(t); }
     if (!rows.length) return toast('Il file è vuoto');
     const h = C.findHeaderRow(rows.map(r => r.map(String)));
     const map = C.detectMapping(rows[h].map(String), 'auto');
