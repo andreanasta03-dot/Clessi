@@ -15,7 +15,18 @@ Tre app installabili (PWA) per farmacie, parafarmacie e negozi di integratori, p
 4. La domanda prevista consuma prima i lotti che scadono prima (FEFO): per ogni lotto si stimano i pezzi venduti entro la data, quelli che restano e la probabilità che restino.
 5. Per i pezzi a rischio si confrontano le azioni possibili per valore recuperato e si sceglie la migliore. Niente farmaci sul Marketplace.
 
-L'affidabilità mostrata nell'app è misurata su dati già noti: si nascondono le ultime 8 settimane e si confronta la previsione con il venduto vero.
+L'accuratezza mostrata nell'app è misurata su dati già noti: si nascondono 8 settimane alla volta (4 finestre) e si confronta la previsione con il venduto vero, per singolo prodotto, per categoria e sul totale della farmacia. Accanto c'è il **massimo possibile**: l'accuratezza che si avrebbe conoscendo la domanda vera, perché i singoli acquisti hanno una parte di caso che nessun modello può prevedere.
+
+Prove su domanda nota (`test/accuratezza.test.js`), volumi tipici di farmacia (da 0,35 a 6 pezzi a settimana):
+
+| Cosa si prevede | Clessi | Massimo possibile |
+|---|---|---|
+| Pezzi per prodotto, 8 settimane | ~79% | ~82% |
+| Pezzi per prodotto, 26 settimane | ~87% | ~90% |
+| Lotto che avanzerà sì/no | ~89% | ~91% |
+| Per categoria / totale farmacia (dati di esempio) | ~90% / ~97% | — |
+
+Il 90% per singolo prodotto si supera solo con prodotti che vendono parecchi pezzi a settimana, oppure con orizzonti lunghi.
 
 ## Sviluppo
 

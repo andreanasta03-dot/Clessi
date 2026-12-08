@@ -265,7 +265,7 @@ VIEWS.panoramica = () => {
   </div>
   <div class="grid g2e" style="margin-top:14px">
    <div class="card"><div class="h3">Previsione della domanda</div><p class="small mut" style="margin:4px 0 12px">Calcolata su vendite delle ultime 104 settimane, stagionalità di prodotto e categoria, rotazione.</p>
-    <div class="row" style="gap:24px"><div><div class="u" style="font-size:26px">${s.forecastAccuracy == null ? '—' : Math.round(s.forecastAccuracy * 100) + '%'}</div><div class="tiny mut">affidabilità sulle 8 settimane<br>(prova su dati già noti)</div></div>
+    <div class="row" style="gap:24px;align-items:flex-start"><div>${accMini()}</div>
     <div class="grow">${speedBars()}</div></div></div>
    <div class="card"><div class="h3">Marketplace Clessi</div>${mkMini()}</div>
   </div>`;
@@ -376,8 +376,9 @@ VIEWS.previsioni = () => {
   const P = Object.values(R.products).filter(p => p.stock > 0 || p.annual > 0).sort((a, b) => b.annual * (b.product.price || 0) - a.annual * (a.product.price || 0));
   const sel = U.sel && R.products[U.sel] ? R.products[U.sel] : P[0];
   const cats = Object.keys(R.summary.catSeason).filter(k => R.summary.catSeason[k]).sort((a, b) => (R.summary.byCatValue[b] || 0) - (R.summary.byCatValue[a] || 0)).slice(0, 6);
-  return `<div class="top"><div><h1 class="u">Previsione della domanda</h1><p class="mut" style="margin-top:4px">Per ogni prodotto: storico settimanale, stagionalità (del prodotto e della sua categoria), rotazione e trend recente. Affidabilità media ${R.summary.forecastAccuracy == null ? '—' : Math.round(R.summary.forecastAccuracy * 100) + '%'} sul totale delle 8 settimane.</p></div></div>
-  ${sel ? `<div class="card">${prodDetail(sel)}</div>` : ''}
+  return `<div class="top"><div><h1 class="u">Previsione della domanda</h1><p class="mut" style="margin-top:4px">Per ogni prodotto: storico settimanale, stagionalità (del prodotto e della sua categoria), rotazione e trend recente. Accuratezza misurata ogni giorno sulle vendite già note, qui sotto.</p></div></div>
+  ${accCard()}
+  ${sel ? `<div class="card" style="margin-top:14px">${prodDetail(sel)}</div>` : ''}
   <div class="grid g2" style="margin-top:14px;align-items:start">
    <div class="card" style="padding:0"><div class="h3" style="padding:14px 16px 4px">Tutti i prodotti</div><div class="tscroll" style="max-height:520px"><table class="tbl"><thead><tr><th>Prodotto</th><th class="num">Venduti 12 mesi</th><th class="num">Prossime 4 sett.</th><th class="num">Giacenza</th><th>Rotazione</th><th>Modello</th></tr></thead><tbody>
    ${P.map(p => `<tr ${sel && sel.code === p.code ? 'style="background:var(--lavx)"' : ''}><td><button style="text-align:left" data-a="prod" data-c="${esc(p.code)}"><b>${esc(p.product.name)}</b></button><div class="tiny mut">${esc(p.product.cat)}</div></td>
@@ -388,6 +389,22 @@ VIEWS.previsioni = () => {
     ${reorderCard()}
    </div></div>`;
 };
+const pc = x => x == null ? '—' : Math.round(x * 100) + '%';
+function accMini() {
+  const d = R.summary.accuracyDetail; if (!d) return '<div class="tiny mut">Serve almeno mezzo anno di vendite<br>per misurare l’accuratezza.</div>';
+  return `<div class="stack" style="gap:8px">${[['Totale farmacia', d.total], ['Per categoria', d.category], ['Per prodotto', d.product.accuracy]].map(([t, v]) => `<div><div style="font-weight:700;font-size:22px;line-height:1">${pc(v)}</div><div class="tiny mut">${t}</div></div>`).join('')}<div class="tiny mut">su 8 settimane, prova su vendite già note</div></div>`;
+}
+function accCard() {
+  const d = R.summary.accuracyDetail; if (!d) return '';
+  const BL = { alta: 'Alta rotazione (3 o più pezzi a settimana)', media: 'Media rotazione (1–3 a settimana)', bassa: 'Bassa rotazione (meno di 1 a settimana)' };
+  const bar = (v, max) => `<div class="bar-bg" style="position:relative;height:10px"><div class="bar-fg" style="width:${Math.round(v * 100)}%"></div>${max != null ? `<span title="massimo possibile" style="position:absolute;top:-3px;left:calc(${Math.round(max * 100)}% - 1px);width:2px;height:16px;background:var(--bosco)"></span>` : ''}</div>`;
+  return `<div class="card"><div class="row between wrap"><div class="h3">Accuratezza della previsione</div><span class="tiny mut">Ultime ${d.windows * d.weeks} settimane: si nascondono 8 settimane alla volta, si prevedono e si confrontano con il venduto vero</span></div>
+   <div class="grid g2e" style="margin-top:12px;gap:22px">
+    <div class="stack" style="gap:12px">${[['Totale della farmacia', d.total, 'quanto venderai in tutto: serve per budget e ordini'], ['Per categoria', d.category, 'integratori, dermocosmesi, infanzia…'], ['Per singolo prodotto', d.product.accuracy, 'quella che usano gli avvisi sui lotti', d.product.ceiling]].map(([t, v, sub, max]) => `<div><div class="row between"><span><b>${t}</b> <span class="tiny mut">· ${sub}</span></span><b style="font-size:18px">${pc(v)}</b></div>${bar(v, max)}${max != null ? `<div class="tiny mut" style="margin-top:3px">Massimo possibile con questi volumi: ${pc(max)} (tacca scura)</div>` : ''}</div>`).join('')}</div>
+    <div class="stack" style="gap:10px"><div class="small"><b>Per prodotto, secondo la rotazione</b></div>${Object.entries(d.byBand).map(([k, v]) => `<div><div class="row between small"><span>${BL[k]} <span class="mut">· ${v.products}</span></span><b>${pc(v.accuracy)}</b></div>${bar(v.accuracy, v.ceiling)}</div>`).join('')}
+     <p class="tiny mut">Un prodotto che vende 2 pezzi a settimana ne vende 16 in 8 settimane, ma per puro caso possono essere 11 o 21: questo limite vale per qualsiasi previsione. La tacca scura indica quanto si otterrebbe conoscendo la domanda vera; per i lotti in scadenza conta indovinare se avanzeranno, e nelle prove su dati simulati Clessi lo indovina circa 9 volte su 10.</p></div>
+   </div></div>`;
+}
 function prodDetail(P) {
   const p = P.product; const past = P.past; const fut = P.next12;
   const band = fut.map(v => 1.28 * Math.sqrt(v + P.fit.sigma * P.fit.sigma));

@@ -348,11 +348,12 @@
     else if (zeros > 0.45) { const c = crostonSBA(ds); model = 'intermittente'; rate = c.rate; mse = c.mse; }
     else {
       const h = holtDamped(ds); model = season ? 'stagionale' : 'regolare'; trend = h.t; phi = h.phi; mse = h.mse;
-      // livello: metà dal modello, metà dal rapporto vendite/stagione delle ultime 26 settimane
-      // (pesa di più le settimane di alta stagione, meno rumorose)
-      const k = Math.min(26, n); let sy = 0, ss = 0;
+      // livello: 80% dal rapporto vendite/stagione dell'ultimo anno (stabile, pesa di più le settimane
+      // di alta stagione, meno rumorose), 20% dal modello di Holt (segue i cambiamenti recenti).
+      // Scelto sulla prova di accuratezza: vedi test/accuratezza.test.js
+      const k = Math.min(52, n); let sy = 0, ss = 0;
       for (let i = n - k; i < n; i++) { sy += y[i]; ss += S(weekMonth(weeks[i])); }
-      rate = ss > 0 ? 0.5 * h.l + 0.5 * sy / ss : h.l;
+      rate = ss > 0 ? 0.2 * h.l + 0.8 * sy / ss : h.l;
     }
     // il trend smorzato non porta la domanda sotto zero
     const sigma = Math.sqrt(Math.max(mse || 0, 0));
@@ -382,14 +383,28 @@
   }
 
   /* backtest: ultime 'hold' settimane fuori, WAPE su quelle */
-  function backtest(y, weeks, catIdx, hold) {
-    hold = hold || 8;
-    if (y.length < hold + 16) return null;
-    const fit = fitProduct(y.slice(0, -hold), weeks.slice(0, -hold), catIdx);
-    let err = 0, act = 0, fc = 0;
-    for (let h = 1; h <= hold; h++) { const a = y[y.length - hold + h - 1], f = fit.weekly(h); err += Math.abs(a - f); act += a; fc += f; }
-    // wape: errore settimana per settimana; cumErr: errore sul totale del periodo (quello che conta per le scadenze)
-    return act > 0 ? { wape: err / act, cumErr: Math.abs(fc - act) / act } : null;
+  /* origins: quante finestre successive di 'hold' settimane provare (più finestre = misura più stabile) */
+  function backtest(y, weeks, catIdx, hold, origins) {
+    hold = hold || 8; origins = origins || 1;
+    let err = 0, act = 0, fc = 0, absErr = 0, noise = 0, done = 0; const wf = [], wa = [];
+    for (let o = 0; o < origins; o++) {
+      const cut = y.length - hold - o * hold;
+      if (cut < 16) break;
+      const fit = fitProduct(y.slice(0, cut), weeks.slice(0, cut), catIdx);
+      let a8 = 0, f8 = 0;
+      for (let h = 1; h <= hold; h++) { const a = y[cut + h - 1], f = fit.weekly(h); err += Math.abs(a - f); a8 += a; f8 += f; }
+      act += a8; fc += f8; absErr += Math.abs(f8 - a8); noise += poissonMAD(f8); done++; wf.push(f8); wa.push(a8);
+    }
+    if (!done || act <= 0) return null;
+    return { wape: err / act, cumErr: absErr / act, fc, act, absErr, noise, windows: done, wf, wa };
+  }
+
+  /* E|X - mu| per X ~ Poisson(mu): 2 e^-mu mu^(k+1) / k!, k = floor(mu) */
+  function poissonMAD(mu) {
+    if (!(mu > 0)) return 0;
+    if (mu > 200) return Math.sqrt(2 * mu / Math.PI);
+    const k = Math.floor(mu); let lf = 0; for (let i = 2; i <= k; i++) lf += Math.log(i);
+    return 2 * Math.exp(-mu + (k + 1) * Math.log(mu) - lf);
   }
 
   const normalCdf = x => { // Abramowitz-Stegun
@@ -450,9 +465,9 @@
       else if (coverDays <= 30) speed = 'veloce';
       else if (coverDays <= 90) speed = 'media';
       else speed = 'lenta';
-      const bt = hw >= 30 ? backtest(y, weeks, catIdx[p.cat] || null, 8) : null;
-      const wape = bt ? bt.wape : null, cumErr = bt ? bt.cumErr : null;
-      prodOut[c] = { code: c, product: p, fit, stock, annual, daily, coverDays, rotation, speed, lastSale, historyWeeks: hw, wape, cumErr,
+      const bt = hw >= 30 ? backtest(y, weeks, catIdx[p.cat] || null, 8, 4) : null;
+      const wape = bt ? bt.wape : null, cumErr = bt ? bt.cumErr : null; const backt = bt;
+      prodOut[c] = { code: c, product: p, fit, stock, annual, daily, coverDays, rotation, speed, lastSale, historyWeeks: hw, wape, cumErr, bt: backt,
         next12: Array.from({ length: 12 }, (_, i) => fit.weekly(Math.round(diffDays(weeks[weeks.length - 1], addDays(endWeek, 7 * i)) / 7))),
         past: { y: series[c].y.slice(-52), weeks: series[c].weeks.slice(-52) } };
     });
@@ -497,17 +512,30 @@
     const byMonth = {}; // valore che raggiunge la scadenza, mese per mese (prossimi 12)
     lotOut.forEach(r => { if (!r.lot.exp) return; const k = r.lot.exp.slice(0, 7); if (r.days < 0 || r.days > 366) return; byMonth[k] = (byMonth[k] || 0) + r.value; });
     const byCatValue = {}; lotOut.forEach(r => { byCatValue[r.product.cat] = (byCatValue[r.product.cat] || 0) + r.value; });
-    const accs = Object.values(prodOut).filter(p => p.cumErr != null && p.annual >= 12);
-    const wsum = accs.reduce((s, p) => s + p.annual, 0);
-    const wapeAvg = accs.length ? accs.reduce((s, p) => s + Math.min(1, p.cumErr) * p.annual, 0) / wsum : null;
-    const weeklyWape = accs.length ? accs.reduce((s, p) => s + Math.min(1.5, p.wape) * p.annual, 0) / wsum : null;
+    /* Accuratezza misurata su dati già noti: si nascondono le ultime 8 settimane, si prevede e si confronta.
+       Prodotto per prodotto (quello che usano gli avvisi), per fascia di rotazione e sul totale della farmacia.
+       "Massimo possibile": quella che si avrebbe conoscendo la domanda vera; il resto è casualità dei singoli acquisti. */
+    const accs = Object.values(prodOut).filter(p => p.bt && p.annual >= 12);
+    const acc = list => { const a = list.reduce((s, p) => s + p.bt.act, 0); if (!a) return null;
+      const e = list.reduce((s, p) => s + p.bt.absErr, 0), nz = list.reduce((s, p) => s + p.bt.noise, 0);
+      return { accuracy: Math.max(0, 1 - e / a), ceiling: Math.max(0, 1 - nz / a), products: list.length, units: a }; };
+    const accAll = acc(accs);
+    const band = p => p.annual / 52 >= 3 ? 'alta' : p.annual / 52 >= 1 ? 'media' : 'bassa';
+    const accByBand = {}; ['alta', 'media', 'bassa'].forEach(b => { const r = acc(accs.filter(p => band(p) === b)); if (r) accByBand[b] = r; });
+    // categoria e totale: somma per finestra, così gli errori di finestre diverse non si compensano
+    const totA = accs.reduce((s, p) => s + p.bt.act, 0);
+    const groupAcc = keyOf => { const g = {}; accs.forEach(p => p.bt.wa.forEach((a, w) => { const k = keyOf(p) + '|' + w; g[k] = g[k] || { a: 0, f: 0 }; g[k].a += a; g[k].f += p.bt.wf[w]; }));
+      const e = Object.values(g).reduce((s, c) => s + Math.abs(c.f - c.a), 0); return totA ? Math.max(0, 1 - e / totA) : null; };
+    const accuracyDetail = accAll && { product: accAll, byBand: accByBand, category: groupAcc(p => p.product.cat), total: groupAcc(() => 'tutto'), windows: 4, weeks: 8 };
+    const wapeAvg = accAll ? 1 - accAll.accuracy : null;
+    const weeklyWape = accs.length ? accs.reduce((s, p) => s + Math.min(1.5, p.wape) * p.annual, 0) / accs.reduce((s, p) => s + p.annual, 0) : null;
     const summary = {
       today, totalValue, units: lotOut.reduce((s, r) => s + r.lot.qty, 0), lots: lotOut.length, products: Object.values(prodOut).filter(p => p.stock > 0).length,
       at30: within(30), at90: within(90), at180: within(180),
       expiredValue: expired.reduce((s, r) => s + r.value, 0), expiredUnits: expired.reduce((s, r) => s + r.lot.qty, 0),
       riskValue: lotOut.filter(r => r.days != null && r.days <= cfg.horizonDays).reduce((s, r) => s + r.riskValue, 0),
       recoverable: alerts.reduce((s, a) => s + (a.recover || 0), 0),
-      byMonth, byCatValue, forecastAccuracy: wapeAvg == null ? null : Math.max(0, 1 - wapeAvg), weeklyWape, catSeason: catIdx
+      byMonth, byCatValue, forecastAccuracy: wapeAvg == null ? null : Math.max(0, 1 - wapeAvg), accuracyDetail, weeklyWape, catSeason: catIdx
     };
     return { cfg, today, products: prodOut, lots: lotOut, alerts, reorder, summary };
   }
