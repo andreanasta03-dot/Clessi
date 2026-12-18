@@ -32,7 +32,7 @@ create type public.expiry_precision as enum ('day','month');
 -- ---------------------------------------------------------------------
 create table public.settings (
   id boolean primary key default true check (id),
-  commission_bps int not null default 1200 check (commission_bps between 0 and 5000),  -- 1200 = 12%
+  commission_bps int not null default 1500 check (commission_bps between 0 and 5000),  -- 1500 = 15%
   window_min_days int not null default 30,
   window_max_days int not null default 182,
   hold_hours int not null default 48,

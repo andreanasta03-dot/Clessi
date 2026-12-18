@@ -34,7 +34,7 @@ Segui i passi in ordine. Dove serve una scelta tua (nomi, prezzi, dati societari
 - Prezzo Clessi sempre **sotto il prezzo pieno**; storico prezzi e prezzo più basso a 30 giorni (direttiva Omnibus).
 - **Mai venduti più pezzi di quelli liberi**: i pezzi prenotati restano riservati anche se una nuova importazione dal gestionale ne segna di meno (con avviso al negozio).
 - Pagamento: carta **bloccata** alla prenotazione, **addebitata solo al ritiro**; se non ritira entro **48 ore** l'importo viene sbloccato in automatico. Pagamento da completare entro 30 minuti. Massimo 5 prenotazioni aperte per cliente.
-- Commissione Clessi **12%** (modificabile dal Pannello Clessi → Regole, anche per singolo negozio).
+- Commissione Clessi **15%** (modificabile dal Pannello Clessi → Regole, anche per singolo negozio).
 
 ---
 
@@ -233,7 +233,7 @@ Prodotti fisici ritirati in negozio: Apple e Google **consentono** il pagamento 
 - [ ] Pubblicazione di 3–4 prodotti in vetrina.
 - [ ] Da app: registrazione cliente, ricerca, prenotazione con carta `4242…` → l'ordine passa a "Prenotato" in pochi secondi (webhook ok).
 - [ ] Farmacia: "Pronto per il ritiro" → arriva la notifica sul telefono.
-- [ ] Ritiro con QR → in Stripe il pagamento risulta catturato, commissione 12% sulla piattaforma, il resto sul conto del negozio.
+- [ ] Ritiro con QR → in Stripe il pagamento risulta catturato, commissione 15% sulla piattaforma, il resto sul conto del negozio.
 - [ ] Prenotazione annullata dal cliente → in Stripe il pagamento risulta "Canceled".
 - [ ] Prenotazione lasciata scadere (per la prova abbassa "Ore per il ritiro" a 1 dal Pannello → Regole) → stato "Scaduto" e importo sbloccato.
 - [ ] Carta rifiutata `4000 0000 0000 0002` → nessun ordine bloccato.

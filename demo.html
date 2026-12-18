@@ -207,10 +207,10 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--t2)}
     <p class="intro">Si parte gratis con il piano Base. Plus e Pro hanno un prezzo mensile per punto vendita, senza vincoli.</p>
     <div class="plans">
       <div class="plan"><span class="tag" style="background:var(--pesca)">Base · Monitora</span><div class="pr">0 € <small>nessun canone</small></div><ul><li>Valore del magazzino e valore a rischio a 30, 90 e 180 giorni</li><li>Avvisi su scadenze e lotti richiamati</li><li>Report mensile</li></ul></div>
-      <div class="plan"><span class="tag" style="background:var(--menta)">Plus · Agisci</span><div class="pr">49 € <small>al mese</small></div><ul><li>Tutto il Base</li><li>L’azione più conveniente per ogni lotto</li><li>Marketplace in un clic, commissione al 12%</li><li>Promemoria dei resi ancora possibili</li></ul></div>
+      <div class="plan"><span class="tag" style="background:var(--menta)">Plus · Agisci</span><div class="pr">49 € <small>al mese</small></div><ul><li>Tutto il Base</li><li>L’azione più conveniente per ogni lotto</li><li>Marketplace in un clic</li><li>Promemoria dei resi ancora possibili</li></ul></div>
       <div class="plan pro"><span class="tag" style="background:var(--viola);color:#fff">Pro · Previeni</span><div class="pr">59 € <small>al mese</small></div><ul><li>Tutto il Plus</li><li>Riordino suggerito, senza creare nuove scadenze</li><li>Donazioni (Legge 166/2016) e smaltimento</li><li>Integrazioni avanzate</li></ul></div>
     </div>
-    <div class="mkband"><div class="pr">15%</div><p style="flex:1;min-width:240px"><b>Marketplace Clessi.</b> Commissione del 15% su ciò che vendete nell’app (12% con Plus o Pro), nessun canone. Il cliente prenota, paga in app e ritira al banco.</p></div>
+    <div class="mkband"><div class="pr">15%</div><p style="flex:1;min-width:240px"><b>Marketplace Clessi.</b> Commissione del 15% su ciò che vendete nell’app, con ogni piano, nessun canone. Il cliente prenota, paga in app e ritira al banco.</p></div>
     <p class="srcline">Prezzi del piano di lancio, da confermare con le farmacie del pilot.</p>
   </div>
 </section>
@@ -278,8 +278,8 @@ Object.values(PRODS).forEach(p => {
 
 const SOL = PRODS.solare, MAG = PRODS.magn;
 const r1 = v => Math.round(v * 10) / 10;
-SOL.mk = r1(SOL.left * 14.9 * 0.88 * 0.85); SOL.banco = r1(SOL.left * 0.3 * 24.9 * 0.7); /* d'inverno lo sconto al banco ne smuove pochi */
-MAG.banco = r1(MAG.left * 18.9 * 0.8 * 0.9); MAG.mk = r1(MAG.left * 0.6 * 11.5 * 0.88);
+SOL.mk = r1(SOL.left * 14.9 * 0.85 * 0.85); SOL.banco = r1(SOL.left * 0.3 * 24.9 * 0.7); /* d'inverno lo sconto al banco ne smuove pochi */
+MAG.banco = r1(MAG.left * 18.9 * 0.8 * 0.9); MAG.mk = r1(MAG.left * 0.6 * 11.5 * 0.85);
 S.stock = SOL.left;
 const ALERTS = [
   { id: 'a1', lev: 'alto', n: 'Crema solare SPF 50+ 200 ml', lot: 'L24C19', qty: SOL.qty, days: SOL.days, text: () => `In inverno ne vendete circa ${Math.max(1, Math.round(SOL.sold))} prima della data: ${SOL.left} pezzi resterebbero sullo scaffale. Il reso non è più accettato.`, opts: [[`Marketplace a 14,90 € (−40%)`, SOL.mk], ['Sconto al banco', SOL.banco]], act: 'Metti sul Marketplace', cls: 'b-verde', rec: SOL.mk },
@@ -342,13 +342,13 @@ const PANES = [
    ${Object.keys(S.done).length === 4 ? `<div class="card row between wrapf" style="background:var(--menta);border-color:#C3EAD1"><b>Lista di oggi completata. Recuperati ${eur(ALERTS.reduce((s, a) => s + a.rec, 0))} su questi quattro lotti.</b><button class="btn b-dark sm" data-go="4">Segui la crema sul Marketplace</button></div>` : ''}`,
 
   () => { const o = S.order;
-    return `${head('Marketplace Clessi', '<span class="tiny mut">Commissione 12% con il piano Plus</span>')}
+    return `${head('Marketplace Clessi', '<span class="tiny mut">Commissione Clessi 15%</span>')}
    <div class="mk"><div style="display:flex;flex-direction:column;gap:12px">
     <div class="card"><b style="font-size:14px">In vetrina dalla vostra farmacia</b><table class="tbl" style="margin-top:6px"><tbody><tr><td><b>Crema solare SPF 50+ 200 ml</b><div class="tiny mut">lotto L24C19 · data ${fmt(addD(PRODS.solare.days))}</div></td><td class="num"><b>14,90 €</b><div class="tiny mut" style="text-decoration:line-through">24,90 €</div></td><td class="num">${S.stock} pz</td></tr></tbody></table></div>
     <div class="card"><b style="font-size:14px">Ordini</b>
      ${!o ? `<p class="small mut" style="margin:8px 0">Nessun ordine per ora. Fate voi il cliente: prenotate dal telefono qui accanto.</p>`
       : `<table class="tbl" style="margin-top:6px"><tbody><tr><td><b>C-2482 · Sara M.</b><div class="tiny mut">Crema solare × 1 · codice ${o.code}</div></td><td class="num">14,90 €</td><td><span class="pill ${o.st === 'prenotato' ? 'p-medio' : o.st === 'pronto' ? 'p-dark' : 'p-ok'}">${{ prenotato: 'Da preparare', pronto: 'Pronto', ritirato: 'Ritirato' }[o.st]}</span></td></tr></tbody></table>
-        <div class="row wrapf" style="margin-top:10px">${o.st === 'prenotato' ? '<button class="btn b-dark sm" data-mk="pronto">Segna come pronto</button>' : o.st === 'pronto' ? '<button class="btn b-dark sm" data-mk="ritira">Leggi il QR del cliente</button>' : `<span class="small"><b>Incassati ${eur(14.9 * .88)}</b> al netto della commissione. Giacenza del lotto: ${S.stock} pz.</span>`}</div>`}</div>
+        <div class="row wrapf" style="margin-top:10px">${o.st === 'prenotato' ? '<button class="btn b-dark sm" data-mk="pronto">Segna come pronto</button>' : o.st === 'pronto' ? '<button class="btn b-dark sm" data-mk="ritira">Leggi il QR del cliente</button>' : `<span class="small"><b>Incassati ${eur(14.9 * .85)}</b> al netto della commissione. Giacenza del lotto: ${S.stock} pz.</span>`}</div>`}</div>
    </div>
    <div class="phone" aria-label="App del cliente"><div class="in">
     <div class="row between"><b style="font-size:12px">Roma · Prati</b><span style="font-family:var(--disp);font-weight:800;font-size:13px">clessi</span></div>
@@ -395,7 +395,7 @@ document.addEventListener('click', e => {
   if (d.act) { const a = ALERTS.find(x => x.id === d.act); S.done[a.id] = 1; S.recovered += a.rec; if (a.id === 'a1') S.published = true; render(); toast(a.id === 'a1' ? `Pubblicato sul Marketplace: ${SOL.left} pezzi a 14,90 €` : a.rec ? 'Registrato: recuperi circa ' + eur(a.rec) : 'Registrato'); return; }
   if (d.mk === 'prenota') { S.order = { code: 'K7QM-4R2T', st: 'prenotato' }; S.stock -= 1; render(); toast('Nuova prenotazione: Sara M., crema solare × 1'); return; }
   if (d.mk === 'pronto') { S.order.st = 'pronto'; render(); toast('Il cliente riceve «Pronto per il ritiro»'); return; }
-  if (d.mk === 'ritira') { S.order.st = 'ritirato'; S.recovered += 14.9 * .88; render(); toast('Ritiro confermato: addebito eseguito, giacenza aggiornata'); return; }
+  if (d.mk === 'ritira') { S.order.st = 'ritirato'; S.recovered += 14.9 * .85; render(); toast('Ritiro confermato: addebito eseguito, giacenza aggiornata'); return; }
 });
 document.addEventListener('keydown', e => { if (!e.target.closest || !e.target.closest('#steps')) return; if (e.key === 'ArrowRight' && S.step < 4) { go(S.step + 1); $('t' + S.step).focus(); } if (e.key === 'ArrowLeft' && S.step > 0) { go(S.step - 1); $('t' + S.step).focus(); } });
 render();

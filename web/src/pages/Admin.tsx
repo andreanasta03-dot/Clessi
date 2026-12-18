@@ -197,7 +197,7 @@ function Regole() {
   return (
     <Card>
       <div className="form-grid">
-        <label>Commissione (centesimi di punto: 1200 = 12%)<input type="number" value={v.commission_bps} onChange={set("commission_bps")} /></label>
+        <label>Commissione (centesimi di punto: 1500 = 15%)<input type="number" value={v.commission_bps} onChange={set("commission_bps")} /></label>
         <label>Ore per il ritiro<input type="number" value={v.hold_hours} onChange={set("hold_hours")} /></label>
         <label>Vetrina: giorni minimi alla scadenza<input type="number" value={v.window_min_days} onChange={set("window_min_days")} /></label>
         <label>Vetrina: giorni massimi alla scadenza<input type="number" value={v.window_max_days} onChange={set("window_max_days")} /></label>
