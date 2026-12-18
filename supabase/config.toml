@@ -1,0 +1,22 @@
+# Configurazione del progetto Supabase di Clessi (usata da `supabase` CLI).
+project_id = "clessi"
+
+[api]
+schemas = ["public"]
+max_rows = 1000
+
+[auth]
+site_url = "https://andreanasta03-dot.github.io/Clessi/"
+additional_redirect_urls = ["clessi://auth", "http://localhost:5173"]
+enable_signup = true
+
+[auth.email]
+enable_confirmations = true
+
+# Le funzioni chiamate da Stripe e dalla pianificazione non hanno un utente:
+# si proteggono da sole (firma Stripe / CRON_SECRET).
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.expire-orders]
+verify_jwt = false
