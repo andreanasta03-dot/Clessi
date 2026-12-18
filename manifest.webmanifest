@@ -1,16 +1,15 @@
 {
-  "name": "Clessi – Lettore",
+  "name": "Clessi",
   "short_name": "Clessi",
-  "description": "Legge EAN, lotto e scadenza con la fotocamera e suggerisce cosa fare dei prodotti in scadenza.",
+  "description": "Software Clessi per farmacie e parafarmacie: magazzino e scadenze dal gestionale, previsione della domanda, avvisi con l’azione consigliata e ordini del Marketplace. Con il Lettore per lotti e scadenze.",
   "lang": "it",
   "dir": "ltr",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#9BD9B0",
-  "theme_color": "#FFFFFF",
+  "background_color": "#0B3B26",
+  "theme_color": "#0B3B26",
   "categories": [
     "business",
     "productivity"
@@ -39,6 +38,31 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Lettore",
+      "short_name": "Lettore",
+      "description": "Leggi EAN, lotto e scadenza con la fotocamera",
+      "url": "./lettore.html",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Marketplace",
+      "short_name": "Marketplace",
+      "url": "./marketplace.html",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

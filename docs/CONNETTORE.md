@@ -6,7 +6,7 @@ Ci sono tre strade, dalla più semplice alla più automatica.
 | Strada | Come funziona | Quando |
 |---|---|---|
 | **File esportato** | Esportazione Excel/CSV dal gestionale, caricata in *Gestionale → Carica file*. Colonne riconosciute da sole (anche con righe di titolo sopra l'intestazione). | Subito, pilot 2027 |
-| **Lettore Clessi** | Lotti e scadenze letti con la fotocamera (`index.html`) sullo stesso dispositivo. | Dove il gestionale non registra lotto e scadenza |
+| **Lettore Clessi** | Lotti e scadenze letti con la fotocamera (`lettore.html`) sullo stesso dispositivo. | Dove il gestionale non registra lotto e scadenza |
 | **Collegamento diretto** | API REST qui sotto, esposta dalla software house o da un piccolo "ponte" installato sul server della farmacia, che legge il database del gestionale. Sincronizzazione automatica. | Dal 2028, con le software house |
 
 ## Tracciati dei file

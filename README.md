@@ -1,12 +1,13 @@
 # Clessi
 
-Tre app installabili (PWA) per farmacie, parafarmacie e negozi di integratori, più il motore comune.
+Web app installabile (PWA) per farmacie, parafarmacie e negozi di integratori. Si apre sul **Software Clessi**; dalla barra laterale si passa al **Lettore** e al **Marketplace**.
 
-- `software.html` – **Software Clessi** per le attività (B2B). Si collega al gestionale (file Excel/CSV, Lettore Clessi o collegamento diretto, vedi [`docs/CONNETTORE.md`](docs/CONNETTORE.md)), vede tutto il magazzino per lotto con le scadenze, **prevede la domanda** (storico vendite, stagionalità di prodotto e categoria, rotazione, trend) e manda **avvisi mirati** con l'azione più conveniente per ogni lotto: reso al fornitore, sconto al banco, Marketplace, donazione (L. 166/2016), smaltimento o Assinde. Pubblica i lotti sul Marketplace e gestisce gli ordini (pronto, ritiro con codice, annullamento); i ritiri scalano la giacenza. Piani Base / Plus / Pro come nel piano di business (riordino suggerito nel Pro).
-- `index.html` – **Lettore**: legge EAN, DataMatrix GS1 e minsan con la fotocamera (o con il lettore a pistola), tiene il magazzino per lotti, confronto con il file del gestionale, esportazione Excel/CSV.
+- `index.html` – **Software Clessi** per le attività (B2B), la pagina principale. Si collega al gestionale (file Excel/CSV, Lettore Clessi o collegamento diretto, vedi [`docs/CONNETTORE.md`](docs/CONNETTORE.md)), vede tutto il magazzino per lotto con le scadenze, **prevede la domanda** (storico vendite, stagionalità di prodotto e categoria, rotazione, trend) e manda **avvisi mirati** con l'azione più conveniente per ogni lotto: reso al fornitore, sconto al banco, Marketplace, donazione (L. 166/2016), smaltimento o Assinde. Pubblica i lotti sul Marketplace e gestisce gli ordini (pronto, ritiro con codice, annullamento); i ritiri scalano la giacenza. Piani Base (gratuito) / Plus / Pro, riordino suggerito nel Pro.
+- `lettore.html` – **Lettore**: legge EAN, DataMatrix GS1 e minsan con la fotocamera (o con il lettore a pistola), tiene il magazzino per lotti, confronto con il file del gestionale, esportazione Excel/CSV. Il Software ne importa i lotti.
 - `marketplace.html` – **Marketplace**: legge i lotti del Lettore e le offerte pubblicate dal Software salvati sullo stesso dispositivo.
-- `software-demo.html` – **Software Clessi da mostrare alle farmacie**: la stessa dashboard di `software.html` con una farmacia d'esempio grande (116 prodotti), data fissa al 4 dicembre, ordini del Marketplace già in corso e il pulsante «Ricomincia la demo». Non salva nulla nel browser. Si rigenera con `node scripts/build-software-demo.js` dopo ogni modifica a `software.html`.
-- `demo.html` – **Demo per le farmacie**: pagina da mostrare in farmacia, con una demo interattiva in 5 passi (collegamento al gestionale, magazzino, previsione, avvisi, ordini dal Marketplace), numeri del questionario, piani e invito al pilot. Dati di esempio, data fissa al 4 dicembre.
+- `software-demo.html` – **Software Clessi da mostrare alle farmacie**: la stessa dashboard con una farmacia d'esempio grande (116 prodotti), data fissa al 4 dicembre, ordini del Marketplace già in corso e il pulsante «Ricomincia la demo». Non salva nulla nel browser. Si rigenera con `node scripts/build-software-demo.js` dopo ogni modifica a `index.html`.
+- `demo.html` – **Pagina per le farmacie**: demo guidata in 5 passi, numeri del questionario, piani e invito al pilot.
+- `software.html` – vecchio indirizzo del Software: porta a `index.html`.
 - `clessi-core.js` – motore senza interfaccia (lettura file, previsione, rischio per lotto, avvisi, riordino, ponte Marketplace). Funziona nel browser e in Node.
 
 ## Come lavora la previsione

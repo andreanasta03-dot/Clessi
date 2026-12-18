@@ -465,7 +465,7 @@ function vIncassi(){const rows=[['Novembre 2026',486.20,14],['Ottobre 2026',312.
 function vBProfile(){const sh=bizShop();return `${topbar('Profilo attività')}<div class="scroll pad fade" style="padding-bottom:24px">
  <div class="card"><b>${sh.n}</b><div class="small mut">${sh.t}</div><div class="kv" style="margin-top:8px"><span>Indirizzo</span><span style="text-align:right">${sh.addr}</span></div><div class="kv"><span>Orari di ritiro</span><span>${sh.orari}</span></div><div class="kv"><span>Verifica Clessi</span><span>${S.biz.approved?'Approvata':'In attesa'}</span></div><div class="kv"><span>Pagamenti</span><span>${S.biz.stripe?'Attivi (prova)':'Da attivare'}</span></div></div>
  <div class="card" style="margin-top:12px;padding:4px 16px"><button class="kv" style="width:100%" data-a="onb"><span style="color:var(--bosco)">Passi di attivazione</span>${ic('chev',16)}</button><button class="kv" style="width:100%" data-a="legal" data-t="Condizioni per le attività"><span style="color:var(--bosco)">Condizioni per le attività</span>${ic('chev',16)}</button><button class="kv" style="width:100%" data-a="notes"><span style="color:var(--bosco)">Note del prototipo</span>${ic('info',18)}</button></div>
- <a class="btn b-dark" style="margin-top:14px;text-decoration:none" href="./">${ic('scan',20)} Apri il Lettore</a>
+ <a class="btn b-dark" style="margin-top:14px;text-decoration:none" href="lettore.html">${ic('scan',20)} Apri il Lettore</a>
  <button class="btn b-lav" style="margin-top:10px" data-a="switch" data-m="cliente">${ic('swap',20)} Passa alla vista cliente</button>
  <button class="btn b-ghost" style="margin-top:10px" data-a="reset">Ricomincia la demo</button></div>`}
 

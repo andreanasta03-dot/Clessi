@@ -10,6 +10,9 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clessi">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@500&display=swap">
 <script>window.CLESSI_DEMO = true;</script>
@@ -48,6 +51,7 @@ a.btn{text-decoration:none}
 .nav svg{display:none}
 .shopbox{margin-top:auto;background:var(--bosco2);border-radius:14px;padding:12px 14px;font-size:12px;color:#DDF5E6}
 .shopbox b{color:#fff;font-size:13px;display:block}
+.side .applinks{display:flex;gap:6px;margin-top:10px}.applinks a{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;color:#DDF5E6;border:1px solid rgba(221,245,230,.25);border-radius:10px;padding:7px 4px;font-size:12px;font-weight:700;text-decoration:none}.applinks a:hover{background:rgba(255,255,255,.06)}
 .main{padding:26px 30px 60px;min-width:0}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
 .top h1{font-size:26px}
@@ -118,7 +122,7 @@ svg text{font-family:var(--txt)}
   .side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;align-items:center}
   .brand{padding:0 8px 0 4px}.brand b{font-size:18px}
   .nav{width:auto;white-space:nowrap;padding:8px 10px}
-  .shopbox{display:none}
+  .shopbox{display:none}.side .applinks{margin:0 0 0 6px}.applinks a{flex:none;padding:6px 8px}
   .main{padding:18px 14px 50px}.g2e{grid-template-columns:1fr}
   .alert{grid-template-columns:auto 1fr}.alert .act{grid-column:2}
 }
@@ -167,7 +171,7 @@ const LOGOFULL = (h = 30, dark = false) => `<span class="row" style="gap:${h * .
 /* ---------- stato ---------- */
 function load() { if (DEMO) return null; try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) return s; } catch (e) {} return null; }
 let MEMMK = null;
-let ST = load() || (DEMO ? demoData() : C.sampleData(TODAY));
+let ST = load() || (DEMO ? demoData() : C.sampleData(TODAY, { large: true }));
 function norm0() {
   ST.settings = Object.assign({}, SET0, ST.settings || {});
   ST.offers = ST.offers || {}; ST.done = ST.done || {}; ST.snooze = ST.snooze || {}; ST.log = ST.log || []; ST.mkDone = ST.mkDone || {};
@@ -263,6 +267,7 @@ function render() {
     <div class="brand">${LOGOFULL(26, true)}</div>
     ${NAV.map(([k, i, t]) => `<button class="nav" data-a="nav" data-v="${k}" ${U.view === k ? 'aria-current="page"' : ''}>${ic(i)}${t}${k === 'avvisi' && crit ? `<span class="cnt">${crit}</span>` : ''}${k === 'marketplace' && openMk ? `<span class="cnt">${openMk}</span>` : ''}</button>`).join('')}
     <div class="shopbox"><b>${esc(ST.shop.name)}</b>${src.label ? (src.kind === 'esempio' ? 'Dati di esempio' : 'Collegato: ' + esc(src.label)) : 'Nessun gestionale collegato'}<br>${src.at ? 'Ultimo aggiornamento ' + fmtD(src.at) : ''}<br>Piano ${esc(PLAN[ST.settings.plan])}${DEMO ? `<button data-a="restart" style="display:block;margin-top:8px;color:#9BD9B0;font-weight:700;font-size:12px">↺ Ricomincia la demo</button>` : ''}</div>
+    ${DEMO ? '' : `<div class="applinks"><a href="lettore.html">${ic('scan', 15)} Lettore</a><a href="marketplace.html">${ic('shop', 15)} Marketplace</a></div>`}
   </nav>
   <main class="main">${VIEWS[U.view] ? VIEWS[U.view]() : VIEWS.panoramica()}</main></div>
   ${U.modal ? `<div class="scrim" data-a="scrim"><div class="modal ${U.modal.wide ? 'wide' : ''}" role="dialog" aria-modal="true">${MODALS[U.modal.k](U.modal)}</div></div>` : ''}
@@ -529,7 +534,7 @@ VIEWS.collegamenti = () => {
     ${a.err ? `<p class="small" style="color:var(--rosso);margin-top:6px">${esc(a.err)}</p>` : ''}</div><button class="btn b-dark" data-a="apiSync" ${a.url ? '' : 'disabled'}>${ic('refresh', 16)} Sincronizza</button></div>`}
    <div class="card src"><div class="ico" style="background:var(--lavc);color:var(--viola)">${ic('file', 22)}</div><div><div class="h3">File esportato dal gestionale</div><p class="small mut">Carica l’esportazione Excel o CSV di <b>giacenze per lotto</b> e, se puoi, dello <b>storico vendite</b> (anche 24 mesi). Le colonne si riconoscono da sole; tracciati pronti per CGM Wingesfar e Winfarm Evolution${DEMO ? '' : ', da verificare sui file del pilot'}.</p>
     <div class="row wrap" style="margin-top:8px"><button class="btn b-ghost b-sm" data-a="tpl" data-k="magazzino">${ic('down', 14)} Tracciato giacenze</button><button class="btn b-ghost b-sm" data-a="tpl" data-k="vendite">${ic('down', 14)} Tracciato vendite</button></div></div><button class="btn b-vi" data-a="pickFile">${ic('file', 16)} Carica file</button></div>
-   <div class="card src"><div class="ico" style="background:var(--pesca);color:var(--ambra)">${ic('scan', 22)}</div><div><div class="h3">Lettore Clessi</div><p class="small mut">${lett ? `Su questo dispositivo ci sono ${lett.lots.filter(l => l.q > 0).length} lotti letti con la fotocamera.` : 'I lotti letti con il Lettore (fotocamera o pistola) su questo dispositivo.'} Utile dove il gestionale non registra lotto e scadenza.</p></div>${lett ? `<button class="btn b-ghost" data-a="lettore">Importa i lotti</button>` : `<a class="btn b-ghost" href="${DEMO ? 'https://claude.ai/artifact/Q6coxWrPsR3FpT1QAce8fE' : 'index.html'}" ${DEMO ? 'target="_blank" rel="noopener"' : ''}>Apri il Lettore</a>`}</div>
+   <div class="card src"><div class="ico" style="background:var(--pesca);color:var(--ambra)">${ic('scan', 22)}</div><div><div class="h3">Lettore Clessi</div><p class="small mut">${lett ? `Su questo dispositivo ci sono ${lett.lots.filter(l => l.q > 0).length} lotti letti con la fotocamera.` : 'I lotti letti con il Lettore (fotocamera o pistola) su questo dispositivo.'} Utile dove il gestionale non registra lotto e scadenza.</p></div>${lett ? `<button class="btn b-ghost" data-a="lettore">Importa i lotti</button>` : `<a class="btn b-ghost" href="${DEMO ? 'https://claude.ai/artifact/Q6coxWrPsR3FpT1QAce8fE' : 'lettore.html'}" ${DEMO ? 'target="_blank" rel="noopener"' : ''}>Apri il Lettore</a>`}</div>
   </div>
   <div class="card" style="margin-top:14px"><div class="row between"><div class="h3">Ultime sincronizzazioni</div>${ST.sample ? '' : '<button class="btn b-ghost b-sm" data-a="sample">Torna ai dati di esempio</button>'}</div>
    <table class="tbl" style="margin-top:6px"><tbody>${ST.syncs.slice(-8).reverse().map(s => `<tr><td>${fmtD(s.at)} ${esc(s.time || '')}</td><td>${esc(s.what)}</td><td class="tiny mut">${esc(s.note || '')}</td></tr>`).join('') || `<tr><td class="mut">${ST.sample ? 'Stai guardando dati di esempio: carica il primo file del gestionale per partire con i tuoi.' : 'Nessuna sincronizzazione.'}</td></tr>`}</tbody></table></div>
@@ -816,6 +821,7 @@ function notify(force) {
 let timer; function schedule() { clearInterval(timer); if (ST.api.url && ST.api.every > 0) timer = setInterval(A.apiSync, ST.api.every * 60e3); }
 
 recompute(); save(); render(); notify(); schedule();
+if (!DEMO && 'serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 setInterval(() => { recompute(); if (!U.modal) render(); notify(); }, 60e3);
 </script>
 </body>
