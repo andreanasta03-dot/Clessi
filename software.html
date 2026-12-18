@@ -131,7 +131,10 @@ svg text{font-family:var(--txt)}
 'use strict';
 const C = window.ClessiCore;
 const KEY = 'clessi-software-v1', MK = 'clessi-mk', SWO = 'clessi-sw-offers';
-const TODAY = C.todayISO();
+/* Modalità presentazione (software-demo.html): farmacia d'esempio grande, data fissa, niente salvato nel browser */
+const DEMO = !!window.CLESSI_DEMO;
+const TODAY = DEMO ? '2026-12-04' : C.todayISO();
+const MK_APP = 'https://claude.ai/artifact/AC6kQwEcKk1Bh2nhM6JBaB';
 const eur = C.eur, esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtD = C.fmtIT, n1 = C.fmtN;
 const SET0 = { plan: 'pro', horizonDays: 180, returnMinDays: 90, leadTimeDays: 2, reviewDays: 7, notifyLevel: 'alto', email: '', suppliers: {} };
@@ -161,8 +164,9 @@ const LOGO = (h = 26, dark = false) => `<svg height="${h}" width="${h * 608 / 15
 const LOGOFULL = (h = 30, dark = false) => `<span class="row" style="gap:${h * .28}px">${HG(h * 1.15, dark)}${LOGO(h * .78, dark)}</span>`;
 
 /* ---------- stato ---------- */
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) return s; } catch (e) {} return null; }
-let ST = load() || C.sampleData(TODAY);
+function load() { if (DEMO) return null; try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) return s; } catch (e) {} return null; }
+let MEMMK = null;
+let ST = load() || (DEMO ? demoData() : C.sampleData(TODAY));
 function norm0() {
   ST.settings = Object.assign({}, SET0, ST.settings || {});
   ST.offers = ST.offers || {}; ST.done = ST.done || {}; ST.snooze = ST.snooze || {}; ST.log = ST.log || []; ST.mkDone = ST.mkDone || {};
@@ -173,11 +177,40 @@ norm0();
 let R = null;
 const U = { view: location.hash.slice(1) || 'panoramica', q: '', cat: '', lev: 'tutti', sel: null, modal: null, toast: null, mkTab: 'ordini', mkF: 'aperti', imp: null, sort: 'giorni' };
 
-function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { toast('Spazio del browser pieno: esporta i dati.'); } writeOffers(); }
+function save() { if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { toast('Spazio del browser pieno: esporta i dati.'); } writeOffers(); }
+
+/* ---------- dati della presentazione ---------- */
+function demoData() {
+  const st = C.sampleData(TODAY, { large: true });
+  st.source = { kind: 'gestionale', at: TODAY, label: 'CGM Wingesfar' };
+  st.settings = { plan: 'plus' };
+  const t = (d, h) => ({ at: C.addDays(TODAY, -d), time: h });
+  st.syncs = [Object.assign(t(2, '02:10'), { what: 'Sincronizzazione notturna · 1.874 righe di giacenza, 312 vendite' }), Object.assign(t(1, '02:10'), { what: 'Sincronizzazione notturna · 1.879 righe di giacenza, 298 vendite' }), Object.assign(t(0, '02:10'), { what: 'Sincronizzazione notturna · 1.881 righe di giacenza, 305 vendite' })];
+  // azioni già fatte nei giorni scorsi: il «recuperato del mese» parte da qui
+  st.log = [
+    { t: C.addDays(TODAY, -3), kind: 'reso', name: 'Doposole lenitivo Velia 150 ml', qty: 8, recovered: 64.8 },
+    { t: C.addDays(TODAY, -2), kind: 'sconto_banco', name: 'Collutorio clorexidina 0,2% 200 ml', qty: 6, recovered: 38.4 },
+    { t: C.addDays(TODAY, -1), kind: 'marketplace', name: 'Omega 3 Velia 60 perle', qty: 2, recovered: 34.3 },
+    { t: '2026-11-28', kind: 'marketplace', name: 'Proteine whey cacao 900 g', qty: 3, recovered: 88.4 },
+    { t: '2026-11-21', kind: 'marketplace', name: 'Crema viso idratante Velia 50 ml', qty: 4, recovered: 66.9 },
+    { t: '2026-11-12', kind: 'marketplace', name: 'Magnesio + B6 Velia 60 compresse', qty: 5, recovered: 61.7 },
+    { t: '2026-10-30', kind: 'marketplace', name: 'Fermenti lattici Velia 10 flaconcini', qty: 3, recovered: 44.6 },
+    { t: '2026-10-17', kind: 'marketplace', name: 'Latte di crescita Velia 2 800 g', qty: 2, recovered: 38.5 }];
+  // due lotti già in vetrina sul Marketplace, con un ordine da preparare e uno pronto
+  const res = C.analyze(st, { today: TODAY, plan: 'plus' });
+  const pubs = res.alerts.filter(a => a.action === 'marketplace' && a.best).slice(1, 3);
+  const orders = [];
+  pubs.forEach((a, i) => {
+    st.offers[a.lotId] = { qty: a.unsold, price: a.best.price, sold: 0, at: C.addDays(TODAY, -2), rev: 1 };
+    orders.push({ id: 'C-' + (2481 - i), code: ['P3XZ-8LDA', 'H2WE-6NQB'][i], cust: ['Sara M.', 'Luca B.'][i], items: [{ o: 'sw-' + a.lotId, q: 1 }], state: i ? 'pronto' : 'prenotato', until: i ? 'sab 5 dic, 19:30' : 'dom 6 dic, 19:30', total: a.best.price });
+  });
+  MEMMK = { v: 3, fav: {}, orders: [], bizOrders: orders, biz: { registered: true, approved: true, stripe: true, shop: 's1' }, logged: false, qty: {}, price: {}, paused: {}, extra: [], alerts: [], doneApp: [] };
+  return st;
+}
 
 /* ---------- ponte con il Marketplace (stesso dispositivo) ---------- */
-function readMK() { try { const s = JSON.parse(localStorage.getItem(MK) || 'null'); return s && s.v === 3 ? s : null; } catch (e) { return null; } }
-function writeMK(s) { try { localStorage.setItem(MK, JSON.stringify(s)); } catch (e) {} }
+function readMK() { if (DEMO) return MEMMK; try { const s = JSON.parse(localStorage.getItem(MK) || 'null'); return s && s.v === 3 ? s : null; } catch (e) { return null; } }
+function writeMK(s) { if (DEMO) { MEMMK = s; return; } try { localStorage.setItem(MK, JSON.stringify(s)); } catch (e) {} }
 function mkOrders() { const s = readMK(); return s ? (s.bizOrders || []) : []; }
 const OPEN = ['prenotato', 'pronto'];
 function reserved(lotId) { return mkOrders().filter(o => OPEN.includes(o.state)).reduce((t, o) => t + (o.items || []).filter(i => i.o === 'sw-' + lotId).reduce((a, i) => a + i.q, 0), 0); }
@@ -228,7 +261,7 @@ function render() {
   <nav class="side" aria-label="Sezioni">
     <div class="brand">${LOGOFULL(26, true)}</div>
     ${NAV.map(([k, i, t]) => `<button class="nav" data-a="nav" data-v="${k}" ${U.view === k ? 'aria-current="page"' : ''}>${ic(i)}${t}${k === 'avvisi' && crit ? `<span class="cnt">${crit}</span>` : ''}${k === 'marketplace' && openMk ? `<span class="cnt">${openMk}</span>` : ''}</button>`).join('')}
-    <div class="shopbox"><b>${esc(ST.shop.name)}</b>${src.label ? (src.kind === 'esempio' ? 'Dati di esempio' : 'Collegato: ' + esc(src.label)) : 'Nessun gestionale collegato'}<br>${src.at ? 'Ultimo aggiornamento ' + fmtD(src.at) : ''}<br>Piano ${esc(PLAN[ST.settings.plan])}</div>
+    <div class="shopbox"><b>${esc(ST.shop.name)}</b>${src.label ? (src.kind === 'esempio' ? 'Dati di esempio' : 'Collegato: ' + esc(src.label)) : 'Nessun gestionale collegato'}<br>${src.at ? 'Ultimo aggiornamento ' + fmtD(src.at) : ''}<br>Piano ${esc(PLAN[ST.settings.plan])}${DEMO ? `<button data-a="restart" style="display:block;margin-top:8px;color:#9BD9B0;font-weight:700;font-size:12px">↺ Ricomincia la demo</button>` : ''}</div>
   </nav>
   <main class="main">${VIEWS[U.view] ? VIEWS[U.view]() : VIEWS.panoramica()}</main></div>
   ${U.modal ? `<div class="scrim" data-a="scrim"><div class="modal ${U.modal.wide ? 'wide' : ''}" role="dialog" aria-modal="true">${MODALS[U.modal.k](U.modal)}</div></div>` : ''}
@@ -236,7 +269,7 @@ function render() {
 }
 let tt; function toast(t) { U.toast = t; render(); clearTimeout(tt); tt = setTimeout(() => { U.toast = null; render(); }, 3200); }
 function hello() { const h = new Date().getHours(); return h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'; }
-const longDate = () => new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+const longDate = () => new Date(TODAY + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
 const levelPill = l => `<span class="pill p-${l === 'critico' ? 'crit' : l}">${{ critico: 'Urgente', alto: 'Entro 90 gg', medio: 'Da tenere d’occhio', info: 'Info' }[l]}</span>`;
 const daysPill = d => d == null ? '<span class="pill p-info">senza data</span>' : d < 0 ? '<span class="pill p-crit">Scaduto</span>' : `<span class="pill ${d <= 30 ? 'p-crit' : d <= 90 ? 'p-alto' : d <= 180 ? 'p-medio' : 'p-ok'}">${d} giorni</span>`;
 const ACT = { reso: 'Reso al fornitore', marketplace: 'Metti sul Marketplace', sconto_banco: 'Sconto al banco', donazione: 'Dona', smaltimento: 'Smaltisci con certificato', assinde: 'Ritiro Assinde', richiamo: 'Togli dalla vendita', monitora: 'Ho visto', non_riordinare: 'Ho visto', riordina: 'Aggiungi all’ordine', completa: 'Ho visto' };
@@ -248,7 +281,7 @@ const VIEWS = {};
 VIEWS.panoramica = () => {
   const s = R.summary;
   return `<div class="top"><div><h1 class="u">${hello()}, ${esc(ST.shop.name)}</h1><p class="mut" style="margin-top:4px">${longDate()} · ecco cosa conviene fare oggi</p></div>
-   <div class="row wrap">${ST.sample ? '<span class="pill p-lav">Dati di esempio</span>' : ''}<span class="pill p-ok">● Magazzino aggiornato ${ST.source ? fmtD(ST.source.at) : ''}</span><button class="btn b-dark" data-a="digest">${ic('mail', 16)} Riepilogo avvisi</button></div></div>
+   <div class="row wrap">${DEMO ? '<span class="pill p-lav">Demo · dati di esempio</span>' : ST.sample ? '<span class="pill p-lav">Dati di esempio</span>' : ''}<span class="pill p-ok">● Magazzino aggiornato ${ST.source ? fmtD(ST.source.at) : ''}</span><button class="btn b-dark" data-a="digest">${ic('mail', 16)} Riepilogo avvisi</button></div></div>
   <div class="grid k4">
    <div class="card kpi"><div class="lbl">Valore del magazzino</div><div class="val">${eur(s.totalValue)}</div><div class="tiny mut">${s.units} confezioni · ${s.products} prodotti · a costo d’acquisto</div></div>
    <div class="card kpi warn"><div class="lbl">A rischio entro 90 giorni</div><div class="val">${eur(s.at90)}</div><div class="tiny mut">entro 30 gg ${eur(s.at30)} · entro 180 gg ${eur(s.at180)}</div></div>
@@ -305,7 +338,7 @@ function mkMini() {
    <div><div class="u" style="font-size:22px">${offs.length}</div><div class="tiny mut">lotti in vetrina</div></div>
    <div><div class="u" style="font-size:22px">${ord.filter(o => OPEN.includes(o.state)).length}</div><div class="tiny mut">ordini da preparare o ritirare</div></div>
    <div><div class="u" style="font-size:22px">${eur(sold)}</div><div class="tiny mut">incassato, al netto della commissione</div></div></div>
-   <div class="row"><button class="btn b-gr b-sm" data-a="nav" data-v="marketplace">Gestisci ordini</button><a class="btn b-ghost b-sm" href="marketplace.html" target="_blank" rel="noopener">${ic('ext', 14)} Apri il Marketplace</a></div>`;
+   <div class="row"><button class="btn b-gr b-sm" data-a="nav" data-v="marketplace">Gestisci ordini</button><a class="btn b-ghost b-sm" href="${DEMO ? MK_APP : 'marketplace.html'}" target="_blank" rel="noopener">${ic('ext', 14)} ${DEMO ? 'Vedi l’app dei clienti' : 'Apri il Marketplace'}</a></div>`;
 }
 function alertsTable(list) {
   if (!list.length) return `<div class="empty">Niente di urgente: tutti i lotti si vendono in tempo secondo la previsione.</div>`;
@@ -451,7 +484,7 @@ VIEWS.marketplace = () => {
   const f = U.mkF; const fl = orders.filter(o => f === 'aperti' ? OPEN.includes(o.state) : !OPEN.includes(o.state));
   const offs = Object.keys(ST.offers).filter(id => !ST.offers[id].removed && lotById(id));
   return `<div class="top"><div><h1 class="u">Marketplace Clessi</h1><p class="mut" style="margin-top:4px">Le offerte partono dal magazzino; gli ordini ritirati al banco scalano da soli la giacenza del lotto. Commissione ${Math.round(commission() * 100)}% con il piano ${ST.settings.plan === 'base' ? 'Base' : ST.settings.plan === 'plus' ? 'Plus' : 'Pro'}.</p></div>
-   <div class="row wrap"><button class="btn b-ghost" data-a="refreshMk">${ic('refresh', 16)} Aggiorna</button><a class="btn b-gr" href="marketplace.html" target="_blank" rel="noopener">${ic('ext', 16)} Apri il Marketplace</a></div></div>
+   <div class="row wrap"><button class="btn b-ghost" data-a="refreshMk">${ic('refresh', 16)} Aggiorna</button><a class="btn b-gr" href="${DEMO ? MK_APP : 'marketplace.html'}" target="_blank" rel="noopener">${ic('ext', 16)} ${DEMO ? 'Vedi l’app dei clienti' : 'Apri il Marketplace'}</a></div></div>
   <div class="row" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Sezione">${[['ordini', 'Ordini · ' + orders.filter(o => OPEN.includes(o.state)).length], ['offerte', 'In vetrina · ' + offs.length], ['incassi', 'Incassi']].map(([k, t]) => `<button data-a="mkTab" data-v="${k}" aria-pressed="${U.mkTab === k}">${t}</button>`).join('')}</div></div>
   ${U.mkTab === 'ordini' ? `${!mk ? `<div class="note" style="margin-bottom:12px">Il Marketplace non è ancora stato aperto su questo dispositivo: gli ordini dei clienti compariranno qui. Puoi provare il flusso con un ordine simulato.</div>` : ''}
    <div class="card" style="padding:0"><div class="row between" style="padding:12px 16px"><div class="seg">${[['aperti', 'Da preparare e ritirare'], ['chiusi', 'Ritirati e annullati']].map(([k, t]) => `<button data-a="mkF" data-v="${k}" aria-pressed="${f === k}">${t}</button>`).join('')}</div>
@@ -488,17 +521,18 @@ VIEWS.collegamenti = () => {
   const a = ST.api;
   return `<div class="top"><div><h1 class="u">Collegamento al gestionale</h1><p class="mut" style="margin-top:4px">Clessi legge giacenze, lotti, scadenze e storico vendite dal gestionale che usi già. Nessun cambio di gestionale, nessun hardware.</p></div></div>
   <div class="stack" style="gap:12px">
-   <div class="card src"><div class="ico">${ic('cloud', 22)}</div><div><div class="h3">Collegamento diretto</div><p class="small mut">Sincronizzazione automatica con l’interfaccia del gestionale o con il ponte Clessi installato sul server della farmacia. Il formato è in <a href="docs/CONNETTORE.md" target="_blank" rel="noopener">docs/CONNETTORE.md</a>.</p>
+   ${DEMO ? `<div class="card src" style="background:var(--menta);border-color:#C3EAD1"><div class="ico" style="background:#fff">${ic('refresh', 22)}</div><div><div class="h3">Collegato a CGM Wingesfar</div><p class="small mut">Giacenze, lotti, scadenze e vendite si aggiornano ogni notte. Ultima sincronizzazione: oggi alle 02:10.</p></div><span class="pill p-ok">● Attivo</span></div>` : ''}
+   ${DEMO ? '' : `<div class="card src"><div class="ico">${ic('cloud', 22)}</div><div><div class="h3">Collegamento diretto</div><p class="small mut">Sincronizzazione automatica con l’interfaccia del gestionale o con il ponte Clessi installato sul server della farmacia. Il formato è in <a href="docs/CONNETTORE.md" target="_blank" rel="noopener">docs/CONNETTORE.md</a>.</p>
     <div class="row wrap" style="margin-top:10px"><input class="inp grow" style="min-width:240px" placeholder="https://… indirizzo del gestionale o del ponte" value="${esc(a.url)}" data-i="apiUrl" aria-label="Indirizzo"><input class="inp" type="password" placeholder="Chiave di accesso" value="${esc(a.token)}" data-i="apiToken" aria-label="Chiave">
     <select class="inp" data-i="apiEvery" aria-label="Frequenza">${[[0, 'Solo a mano'], [15, 'Ogni 15 minuti'], [60, 'Ogni ora']].map(([v, t]) => `<option value="${v}" ${+a.every === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-    ${a.err ? `<p class="small" style="color:var(--rosso);margin-top:6px">${esc(a.err)}</p>` : ''}</div><button class="btn b-dark" data-a="apiSync" ${a.url ? '' : 'disabled'}>${ic('refresh', 16)} Sincronizza</button></div>
-   <div class="card src"><div class="ico" style="background:var(--lavc);color:var(--viola)">${ic('file', 22)}</div><div><div class="h3">File esportato dal gestionale</div><p class="small mut">Carica l’esportazione Excel o CSV di <b>giacenze per lotto</b> e, se puoi, dello <b>storico vendite</b> (anche 24 mesi). Le colonne si riconoscono da sole; tracciati pronti per CGM Wingesfar e Winfarm Evolution, da verificare sui file del pilot.</p>
+    ${a.err ? `<p class="small" style="color:var(--rosso);margin-top:6px">${esc(a.err)}</p>` : ''}</div><button class="btn b-dark" data-a="apiSync" ${a.url ? '' : 'disabled'}>${ic('refresh', 16)} Sincronizza</button></div>`}
+   <div class="card src"><div class="ico" style="background:var(--lavc);color:var(--viola)">${ic('file', 22)}</div><div><div class="h3">File esportato dal gestionale</div><p class="small mut">Carica l’esportazione Excel o CSV di <b>giacenze per lotto</b> e, se puoi, dello <b>storico vendite</b> (anche 24 mesi). Le colonne si riconoscono da sole; tracciati pronti per CGM Wingesfar e Winfarm Evolution${DEMO ? '' : ', da verificare sui file del pilot'}.</p>
     <div class="row wrap" style="margin-top:8px"><button class="btn b-ghost b-sm" data-a="tpl" data-k="magazzino">${ic('down', 14)} Tracciato giacenze</button><button class="btn b-ghost b-sm" data-a="tpl" data-k="vendite">${ic('down', 14)} Tracciato vendite</button></div></div><button class="btn b-vi" data-a="pickFile">${ic('file', 16)} Carica file</button></div>
-   <div class="card src"><div class="ico" style="background:var(--pesca);color:var(--ambra)">${ic('scan', 22)}</div><div><div class="h3">Lettore Clessi</div><p class="small mut">${lett ? `Su questo dispositivo ci sono ${lett.lots.filter(l => l.q > 0).length} lotti letti con la fotocamera.` : 'I lotti letti con il Lettore (fotocamera o pistola) su questo dispositivo.'} Utile dove il gestionale non registra lotto e scadenza.</p></div>${lett ? `<button class="btn b-ghost" data-a="lettore">Importa i lotti</button>` : `<a class="btn b-ghost" href="index.html">Apri il Lettore</a>`}</div>
+   <div class="card src"><div class="ico" style="background:var(--pesca);color:var(--ambra)">${ic('scan', 22)}</div><div><div class="h3">Lettore Clessi</div><p class="small mut">${lett ? `Su questo dispositivo ci sono ${lett.lots.filter(l => l.q > 0).length} lotti letti con la fotocamera.` : 'I lotti letti con il Lettore (fotocamera o pistola) su questo dispositivo.'} Utile dove il gestionale non registra lotto e scadenza.</p></div>${lett ? `<button class="btn b-ghost" data-a="lettore">Importa i lotti</button>` : `<a class="btn b-ghost" href="${DEMO ? 'https://claude.ai/artifact/Q6coxWrPsR3FpT1QAce8fE' : 'index.html'}" ${DEMO ? 'target="_blank" rel="noopener"' : ''}>Apri il Lettore</a>`}</div>
   </div>
   <div class="card" style="margin-top:14px"><div class="row between"><div class="h3">Ultime sincronizzazioni</div>${ST.sample ? '' : '<button class="btn b-ghost b-sm" data-a="sample">Torna ai dati di esempio</button>'}</div>
    <table class="tbl" style="margin-top:6px"><tbody>${ST.syncs.slice(-8).reverse().map(s => `<tr><td>${fmtD(s.at)} ${esc(s.time || '')}</td><td>${esc(s.what)}</td><td class="tiny mut">${esc(s.note || '')}</td></tr>`).join('') || `<tr><td class="mut">${ST.sample ? 'Stai guardando dati di esempio: carica il primo file del gestionale per partire con i tuoi.' : 'Nessuna sincronizzazione.'}</td></tr>`}</tbody></table></div>
-  <div class="note" style="margin-top:14px">I dati restano in questo browser. Nella versione in cloud (server in UE) il collegamento diretto gira ogni notte anche a computer spento, e gli avvisi partono per email e notifica.</div>`;
+  <div class="note" style="margin-top:14px">${DEMO ? 'Demo con una farmacia e dati di esempio. Nella versione vera Clessi si aggiorna ogni notte dal vostro gestionale, su server in Europa, e gli avvisi arrivano anche per email.' : 'I dati restano in questo browser. Nella versione in cloud (server in UE) il collegamento diretto gira ogni notte anche a computer spento, e gli avvisi partono per email e notifica.'}</div>`;
 };
 
 /* ---------- Impostazioni ---------- */
@@ -709,6 +743,7 @@ A.apiSync = async () => {
     save(); recompute(); toast('Sincronizzato con il gestionale');
   } catch (e) { ST.api.err = 'Sincronizzazione non riuscita: ' + e.message; save(); render(); }
 };
+A.restart = () => { ST = demoData(); norm0(); U.view = 'panoramica'; U.modal = null; location.hash = 'panoramica'; recompute(); render(); toast('Demo ricominciata'); };
 A.sample = () => { U.modal = { k: 'confirm', text: 'Sostituire i dati attuali con i dati di esempio? I dati caricati dal gestionale vengono tolti.', go: 'doSample' }; render(); };
 A.doSample = () => { U.modal = null; const keep = { settings: ST.settings }; ST = C.sampleData(TODAY); ST.settings = keep.settings; norm0(); save(); recompute(); toast('Dati di esempio caricati'); };
 A.backup = () => dl(JSON.stringify(ST), 'clessi-software-' + TODAY + '.json', 'application/json');

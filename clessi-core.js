@@ -678,7 +678,8 @@
     piatta: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     caldo: [0.7, 0.7, 0.8, 1, 1.2, 1.4, 1.5, 1.3, 1.0, 0.9, 0.8, 0.8]
   };
-  function sampleData(today) {
+  function sampleData(today, opts) {
+    opts = opts || {};
     today = today || todayISO();
     const r = rng(20261208);
     const P = [
@@ -754,8 +755,48 @@
     addLot('Amoxicillina', 'AM5521', -12, 2);
     addLot('Latte di crescita', 'L24E11', 75, 3);
     addLot('Shampoo antiforfora', 'SH1188', 210, 4);
+    if (opts.large) addCatalog(products, lots, sales, today, end, r);
     return { v: 1, sample: true, shop: { name: 'Farmacia Verde Prati', city: 'Roma', id: 's1', email: '' }, products, lots, sales, offers: {}, mkDone: {},
       source: { kind: 'esempio', at: today, label: 'Dati di esempio' }, settings: {} };
+  }
+
+  /* Catalogo più ampio per le presentazioni: prodotti di marchi inventati, quasi tutti senza problemi,
+     come in una farmacia vera dove solo una parte dei lotti è a rischio. */
+  const CATALOG = {
+    Integratori: ['estate|Sali minerali effervescenti 14 bustine|9.9', 'piatta|Multivitaminico adulti 30 cpr|14.5', 'inverno|Vitamina D3 gocce 10 ml|11.9', 'piatta|Ferro e acido folico 30 cpr|13.9', 'piatta|Melatonina 1 mg 60 cpr|9.5', 'piatta|Fermenti lattici bambini 8 fl|12.9', 'inverno|Zinco e vitamina C 20 cpr|10.9', 'caldo|Integratore capelli e unghie 60 cps|24.9', 'primavera|Drenante gambe 30 cpr|17.5', 'piatta|Coenzima Q10 30 cps|22.9', 'piatta|Lattoferrina 30 cps|19.9', 'piatta|Integratore memoria 30 cpr|21.5', 'inverno|Pappa reale 10 fl|15.9', 'piatta|Omega 3 bambini 30 perle|16.5', 'piatta|Integratore vie urinarie 14 bust|18.9', 'piatta|Magnesio supremo 150 g|16.9', 'inverno|Sciroppo tosse naturale 150 ml|10.9', 'piatta|Collagene 30 bustine|29.9'],
+    Dermocosmesi: ['estate|Crema solare viso SPF 50 50 ml|19.9', 'estate|Latte solare SPF 30 200 ml|17.9', 'estate|Spray solare SPF 50 150 ml|21.5', 'estate|Autoabbronzante 100 ml|16.5', 'piatta|Detergente viso delicato 200 ml|12.5', 'piatta|Acqua micellare 400 ml|11.9', 'piatta|Contorno occhi 15 ml|24.9', 'inverno|Crema mani riparatrice 50 ml|7.9', 'inverno|Stick labbra protettivo|5.5', 'piatta|Siero acido ialuronico 30 ml|27.9', 'piatta|Crema notte rigenerante 50 ml|29.5', 'piatta|Shampoo delicato 250 ml|9.9', 'primavera|Crema anticellulite 200 ml|23.9', 'piatta|Deodorante 48h 50 ml|7.5'],
+    Infanzia: ['piatta|Latte di crescita 3 800 g|19.9', 'piatta|Biscotti prima infanzia 360 g|4.9', 'piatta|Crema pannolino 100 ml|8.9', 'piatta|Bagnetto neonato 500 ml|9.5', 'estate|Crema solare bambini SPF 50+ 100 ml|18.9', 'piatta|Salviette detergenti 72 pz|3.9', 'piatta|Omogeneizzato carne 2x80 g|3.5', 'inverno|Soluzione fisiologica 20 fl|6.9', 'piatta|Pastina prima infanzia 320 g|2.9'],
+    Igiene: ['piatta|Dentifricio gengive 75 ml|6.5', 'piatta|Spazzolino morbido|3.9', 'piatta|Filo interdentale 50 m|4.5', 'piatta|Bagnoschiuma pH 5.5 500 ml|7.9', 'caldo|Gel igienizzante mani 80 ml|3.5', 'piatta|Assorbenti notte 10 pz|4.9', 'piatta|Detergente intimo 200 ml|6.9'],
+    'Dispositivi medici': ['inverno|Spray nasale acqua di mare 100 ml|9.9', 'piatta|Cerotti assortiti 40 pz|4.9', 'primavera|Gocce oculari antiallergiche 10 ml|11.5', 'piatta|Garze sterili 10x10 25 pz|3.9', 'inverno|Termometro digitale|9.9', 'piatta|Test glicemia 25 strisce|19.9', 'piatta|Calza riposante 70 den|24.9', 'piatta|Lavanda vaginale 4 fl|8.9'],
+    Erboristeria: ['primavera|Tisana depurativa 20 filtri|5.9', 'inverno|Tisana calmante 20 filtri|5.5', 'piatta|Valeriana 30 cpr|9.9', 'inverno|Miele di manuka 250 g|29.9', 'piatta|Olio essenziale lavanda 10 ml|8.5', 'primavera|Carciofo e tarassaco 60 cpr|12.9', 'inverno|Caramelle balsamiche 60 g|3.9'],
+    'Alimenti speciali': ['piatta|Pasta senza glutine 400 g|3.5', 'piatta|Pane senza glutine 300 g|4.2', 'piatta|Biscotti senza glutine 250 g|4.5', 'piatta|Cracker senza glutine 200 g|3.9'],
+    Sport: ['estate|Integratore idrosalino 500 g|19.9', 'piatta|Creatina 300 g|22.9', 'primavera|Barretta energetica 40 g|2.5', 'piatta|Aminoacidi ramificati 90 cpr|24.5'],
+    'Farmaci da banco': ['inverno|Antinfiammatorio 400 mg 12 cpr|8.9', 'inverno|Decongestionante nasale 15 ml|7.5', 'piatta|Antiacido 20 cpr|6.9', 'piatta|Antidiarroico 12 cps|7.9', 'primavera|Antistaminico 10 cpr|9.5', 'piatta|Lassativo 20 cpr|8.5', 'estate|Gel punture insetti 20 ml|8.9', 'inverno|Pastiglie gola 24 pz|6.5'],
+    'Farmaci con ricetta': ['piatta|Statina 20 mg 30 cpr|6.8', 'piatta|Inibitore di pompa 20 mg 28 cpr|5.9', 'piatta|Metformina 500 mg 50 cpr|3.9', 'inverno|Antibiotico 875 mg 12 cpr|8.9', 'piatta|Levotiroxina 50 mcg 50 cpr|3.2', 'piatta|Beta bloccante 25 mg 28 cpr|4.5']
+  };
+  const SUPPLIERS = ['Alliance Healthcare', 'Comifar', 'Unifarm', 'So.Farma.Morra'];
+  function addCatalog(products, lots, sales, today, end, r) {
+    let i = 0;
+    Object.keys(CATALOG).forEach(cat => CATALOG[cat].forEach(line => {
+      const [seas, name, price] = line.split('|'); i++;
+      const drug = cat.startsWith('Farmaci');
+      const code = drug ? '0' + String(20000000 + i * 7919).slice(0, 8) : '80330020' + String(10000 + i * 37).slice(-5);
+      const p = +price, cost = round2(p * (drug ? 0.7 : 0.58 + r() * 0.1));
+      products[code] = { code, ean: drug ? '' : code, minsan: drug ? code : '9' + String(40000000 + i * 613).slice(0, 8), name: name + (drug ? '' : ' Velia'), cat, price: p, cost, supplier: SUPPLIERS[i % 4], fascia: cat === 'Farmaci con ricetta' ? 'A' : cat === 'Farmaci da banco' ? 'C' : null };
+      // vendite: i prodotti economici girano di più
+      const rate = Math.max(0.25, (drug ? 5 : 3.2) * Math.pow(10 / p, 0.6) * (0.4 + r() * 1.2));
+      const s = SEAS[seas]; sales[code] = {};
+      for (let w = 104; w >= 1; w--) { const ws = addDays(end, -7 * w); const q = poisson(rate * s[weekMonth(ws)], r); if (q > 0) sales[code][ws] = q; }
+      // lotti: quasi sempre dimensionati sulle vendite, con scadenze lontane
+      const nl = rate > 2 ? 2 : 1;
+      for (let k = 0; k < nl; k++) {
+        const d = Math.round(k === 0 ? 120 + r() * 360 : 300 + r() * 500);
+        const qty = Math.max(2, Math.round(rate * (3 + r() * 8)));
+        const lot = name.replace(/[^A-Z]/g, '').slice(0, 2).padEnd(2, 'X') + String(2400 + Math.floor(r() * 600)) + String.fromCharCode(65 + Math.floor(r() * 26));
+        const exp = addDays(today, d);
+        lots.push({ id: 'L' + hash(code + '|' + lot + '|' + exp), code, lot, exp, qty, recalled: false });
+      }
+    }));
   }
 
   /* ================= utilità ================= */
