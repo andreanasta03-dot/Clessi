@@ -48,7 +48,7 @@ Il 90% per singolo prodotto si supera solo con prodotti che vendono parecchi pez
 
 ## Sviluppo
 
-- Test del motore: `npm test`
+- Test del motore: `node --test test/*.test.js`
 - I dati restano nel browser (`localStorage`: `clessi-software-v1`, `clessi-sw-offers`, `clessi-mk`, `clessi-lettore-v4`). Alla prima apertura il Software parte con dati di esempio, tolti al primo file caricato.
 - Pubblicata con GitHub Pages dalla radice del branch `main`.
 - A ogni nuova versione aggiornare `VERSION` in `sw.js`, così i telefoni scaricano l'aggiornamento.
