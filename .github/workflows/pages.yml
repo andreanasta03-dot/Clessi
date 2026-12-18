@@ -30,7 +30,7 @@ jobs:
       - name: Componi il sito
         run: |
           mkdir _site
-          rsync -a --exclude '.git*' --exclude app --exclude web --exclude supabase --exclude docs --exclude _site --exclude README.md ./ _site/
+          rsync -a --exclude '.git*' --exclude app --exclude web --exclude supabase --exclude docs --exclude _site --exclude README.md --exclude test --exclude scripts ./ _site/
           cp -r web/dist _site/gestione
       - uses: actions/upload-pages-artifact@v3
   deploy:
