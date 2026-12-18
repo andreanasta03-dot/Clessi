@@ -424,7 +424,7 @@
     reviewDays: 7,               // ogni quanto si fa l'ordine
     serviceZ: 1.28,              // livello di servizio ~90%
     disposalCostPerUnit: 0.6,    // smaltimento con certificato
-    commission: { base: 0.15, plus: 0.12, pro: 0.12 },
+    commission: { base: 0.15, plus: 0.15, pro: 0.15 },
     staleDays: 90,
     suppliers: {}                // { nome: { returnMinDays, returns:false } }
   };

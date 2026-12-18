@@ -99,7 +99,7 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c
 select pg_temp.fails(format($$select public.create_order('[{"offer_id":"%s","quantity":6}]')$$, (select o1 from off)), 'solo 5', 'non si prenotano più pezzi di quelli disponibili');
 create temp table o as select public.create_order(format('[{"offer_id":"%s","quantity":2}]', (select o1 from off))::jsonb) as r;
 grant select on o to public;
-select pg_temp.ok((select (r->>'total_cents')::int = 1980 and (r->>'commission_cents')::int = 238 from o), 'totale 19,80 € e commissione 12% = 2,38 €');
+select pg_temp.ok((select (r->>'total_cents')::int = 1980 and (r->>'commission_cents')::int = 297 from o), 'totale 19,80 € e commissione 15% = 2,97 €');
 select pg_temp.ok((select available from public.search_offers(41.9, 12.46, 10)) = 3, 'dopo la prenotazione restano 3 pezzi');
 select pg_temp.ok((select count(*) from public.orders) = 1, 'il cliente vede il suo ordine');
 select pg_temp.fails($$update public.orders set status = 'collected'$$, 'permission denied', 'il cliente non cambia lo stato da solo');
@@ -126,7 +126,7 @@ select public.service_complete_pickup((select (r->>'order_id')::uuid from o));
 reset role;
 select pg_temp.ok((select quantity = 3 and reserved = 0 from public.lots l join public.products p on p.id = l.product_id where p.ean = '8001234567890'), 'dopo il ritiro: 3 in magazzino, 0 bloccati');
 set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
-select pg_temp.ok((select net_cents from public.business_earnings((select b1 from ids))) = 1742, 'incasso netto del mese: 17,42 €');
+select pg_temp.ok((select net_cents from public.business_earnings((select b1 from ids))) = 1683, 'incasso netto del mese: 16,83 €');
 select pg_temp.fails(format($$select public.lookup_pickup('%s')$$, (select r->>'pickup_code' from o)), 'già ritirato', 'lo stesso codice non si usa due volte');
 
 -- ---------------- Esaurito, annullamento, scadenza ----------------
