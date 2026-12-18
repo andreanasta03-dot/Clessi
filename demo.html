@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clessi per la farmacia</title>
+<meta name="claude:search" content="Pagina dimostrativa di un software per farmacie che gestisce i prodotti vicini alla scadenza. Si scorre una demo interattiva in cinque passi: collegamento al gestionale, magazzino e scadenze, previsione della domanda, avvisi con l'azione consigliata e ordini dal marketplace. Verde bosco e lilla, con piani, domande frequenti e invito al pilot.">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Unbounded:wght@700;800&display=swap">
+<style>
+/* VOICE: concreto e cordiale, da farmacista a farmacista; poche parole, numeri veri del questionario.
+   IDEA: la mattina in farmacia con Clessi aperto sul banco: la demo è il prodotto che lavora davanti a chi guarda.
+   PICTURE: la finestra del software, grande, subito sotto il titolo; si clicca e cambia passo dopo passo.
+   COLOUR and TYPE: palette Clessi del deck (verde bosco, verde, menta, lilla, viola, pesca); Unbounded per i titoli come nel deck, DM Sans per tutto il resto.
+   LAYOUT: fascia verde bosco con il titolo, la finestra della demo che la scavalca, poi problema, piani, domande, invito al pilot. */
+:root{color-scheme:light;
+  --bosco:#0B3B26;--bosco2:#1E5A3E;--verde:#9BD9B0;--verdet:#1F7A4C;--menta:#DDF5E6;--lav:#B9A6FF;--lavc:#ECE6FF;--lavx:#F6F3FF;--viola:#5B3FD0;
+  --pesca:#FFE1CC;--pescac:#FFE8D5;--arancio:#E49A39;--ambra:#B8681A;--rosso:#B4222C;--rossoc:#FCECEC;--t2:#4A6B5A;--bg:#F3F8F4;--line:#E1ECE5;--grigio:#CCD7D3;
+  --disp:"Unbounded",system-ui,sans-serif;--txt:"DM Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:#fff;color:var(--bosco);font:16px/1.55 var(--txt);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--viola);outline-offset:2px}
+h1,h2,h3{margin:0;text-wrap:balance} p{margin:0}
+.wl{fill:var(--w,#0B3B26)} .wi{fill:var(--i,#5B3FD0)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.disp{font-family:var(--disp);font-weight:800;letter-spacing:-.035em;line-height:1.05}
+.mut{color:var(--t2)} .small{font-size:14px} .tiny{font-size:13px}
+.row{display:flex;align-items:center;gap:10px} .between{justify-content:space-between} .wrapf{flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:14px;padding:10px 18px;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.b-verde{background:var(--verde);color:var(--bosco)} .b-dark{background:var(--bosco);color:#fff} .b-lav{background:var(--lavc);color:var(--viola)} .b-ghost{border:1px solid var(--line);background:#fff;color:var(--bosco)} .b-line{border:1px solid rgba(255,255,255,.35);color:#fff}
+.sm{min-height:34px;padding:6px 12px;font-size:13px;border-radius:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.p-crit{background:var(--rossoc);color:var(--rosso)} .p-alto{background:var(--pescac);color:var(--ambra)} .p-medio{background:var(--lavc);color:var(--viola)} .p-ok{background:var(--menta);color:var(--verdet)} .p-dark{background:var(--bosco);color:#fff}
+
+/* hero */
+.hero{background:var(--bosco);color:#fff;padding:28px 0 170px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-120px;top:-140px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(185,166,255,.22),transparent 65%)}
+.hero .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:56px;position:relative;z-index:1}
+.hero h1{font-size:clamp(32px,5vw,52px);max-width:16ch}
+.hero h1 em{font-style:normal;color:var(--verde)}
+.hero .lead{font-size:clamp(17px,1.6vw,19px);color:#DDF5E6;max-width:60ch;margin-top:18px}
+.hero .cta{margin-top:26px;position:relative;z-index:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{border:1px solid rgba(221,245,230,.3);border-radius:99px;padding:4px 12px;font-size:13px;color:#DDF5E6}
+
+/* finestra della demo */
+.demo{margin-top:-130px;position:relative;z-index:2}
+.win{background:#fff;border-radius:24px;box-shadow:0 40px 90px -30px rgba(11,59,38,.55),0 0 0 1px var(--line);overflow:hidden}
+.steps{display:flex;gap:4px;padding:10px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scroll-snap-type:x mandatory}
+.steps button{flex:1 0 auto;scroll-snap-align:start;display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:14px;font-weight:700;font-size:14px;color:var(--t2);min-height:44px;white-space:nowrap}
+.steps button .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-size:13px}
+.steps button[aria-selected="true"]{background:#fff;color:var(--bosco);box-shadow:0 1px 3px rgba(11,59,38,.12)}
+.steps button[aria-selected="true"] .n{background:var(--bosco);color:#fff;border-color:var(--bosco)}
+.steps button.done .n{background:var(--verde);border-color:var(--verde);color:var(--bosco)}
+.stage{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);min-height:540px}
+.say{padding:28px 26px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,#fff,var(--bg))}
+.say h2{font-family:var(--disp);font-weight:800;font-size:24px;letter-spacing:-.03em;line-height:1.1}
+.say .k{font-size:13px;font-weight:700;color:var(--viola)}
+.say ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.say .nav{margin-top:auto;display:flex;gap:8px}
+.screen{display:grid;grid-template-columns:150px minmax(0,1fr);background:var(--bg)}
+.side{background:var(--bosco);color:#DDF5E6;padding:16px 10px;display:flex;flex-direction:column;gap:3px;font-size:13px}
+.side .lg{padding:0 6px 14px}
+.side span{padding:7px 10px;border-radius:9px}
+.side span.on{background:var(--bosco2);color:#fff}
+.side .shop{margin-top:auto;background:var(--bosco2);border-radius:10px;padding:9px;font-size:11.5px;line-height:1.35}
+.side .shop b{color:#fff;display:block;font-size:12px}
+.pane{padding:18px;display:flex;flex-direction:column;gap:12px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pane{animation:none}html{scroll-behavior:auto}}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ptop b{font-size:17px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.k3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi .l{font-size:12px;color:var(--t2)} .kpi .v{font-weight:700;font-size:21px;letter-spacing:-.02em;margin-top:2px}
+.kpi.w{background:#FFF8F0;border-color:#F3C995} .kpi.w .v{color:var(--ambra)}
+.kpi.b{background:#FFF7F5;border-color:#F1BFC2} .kpi.b .v{color:var(--rosso)}
+.kpi.g .v{color:var(--verdet)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:18px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:11.5px}
+.bars i{display:block;width:100%;border-radius:6px 6px 3px 3px}
+.bars b{font-size:11px;white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:11.5px;color:var(--t2);font-weight:500;text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+.tbl td{padding:8px 6px;border-bottom:1px solid #EEF3F0}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.src{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.src button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;min-height:64px}
+.src button[aria-pressed="true"]{border-color:var(--verdet);box-shadow:0 0 0 2px var(--menta)}
+.src small{display:block;color:var(--t2);font-size:12px}
+.log{display:flex;flex-direction:column;gap:8px}
+.log div{display:flex;gap:10px;align-items:center;font-size:14px;animation:in .3s ease}
+.log .ok{width:22px;height:22px;border-radius:50%;background:var(--verde);display:grid;place-items:center;flex:none}
+.prog{height:8px;background:#E8EFEA;border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--verdet);transition:width .5s}
+.fig{position:relative;height:210px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.seg{display:inline-flex;flex-wrap:wrap;background:#E8EFEA;border-radius:12px;padding:3px;gap:2px}
+.seg button{padding:6px 12px;border-radius:9px;font-weight:700;font-size:13px;color:var(--t2);min-height:34px}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--bosco);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.alert{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 4px;border-bottom:1px solid var(--line)}
+.alert:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.opts span{font-size:12px;border:1px dashed var(--line);border-radius:9px;padding:3px 8px;color:var(--t2)} .opts b{color:var(--bosco)}
+.mk{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:14px;align-items:start}
+.phone{background:var(--bosco);border-radius:30px;padding:8px;box-shadow:0 20px 40px -20px rgba(11,59,38,.6)}
+.phone .in{background:#F4F8F5;border-radius:24px;min-height:380px;padding:14px 12px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.offer{background:#fff;border-radius:14px;padding:10px;display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center}
+.ph{width:48px;height:48px;border-radius:12px;background:var(--menta);display:grid;place-items:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--bosco);color:#fff;padding:11px 18px;border-radius:14px;font-weight:500;z-index:9;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);max-width:calc(100vw - 32px)}
+.note{font-size:13px;color:var(--t2);padding:10px 22px;border-top:1px solid var(--line);background:#fff}
+
+/* sezioni */
+.band{padding:clamp(48px,7vw,96px) 0}
+.band h2.disp{font-size:clamp(28px,3.6vw,40px);max-width:22ch}
+.intro{font-size:18px;color:var(--t2);max-width:62ch;margin-top:12px}
+.stats{display:grid;grid-template-columns:1.25fr repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.stat{border-radius:22px;padding:22px;background:var(--bg)}
+.stat .big{font-family:var(--disp);font-weight:800;font-size:clamp(30px,3.8vw,46px);letter-spacing:-.04em;line-height:1}
+.stat p{margin-top:10px;font-size:15px}
+.stat.pe{background:var(--pesca)} .stat.lv{background:var(--lavc)} .stat.me{background:var(--menta)}
+.srcline{font-size:13px;color:var(--t2);margin-top:14px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.how div{border-top:3px solid var(--verde);padding-top:14px}
+.how h3{font-size:18px;margin-bottom:6px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.plan{border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.plan .pr{font-family:var(--disp);font-weight:800;font-size:38px;letter-spacing:-.04em;color:var(--viola);line-height:1}
+.plan .pr small{font-family:var(--txt);font-size:15px;font-weight:500;color:var(--t2);letter-spacing:0}
+.plan ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.plan.pro{background:var(--bosco);color:#fff;border-color:var(--bosco)} .plan.pro .pr{color:var(--lav)} .plan.pro .pr small{color:#DDF5E6}
+.tag{align-self:flex-start;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.mkband{margin-top:14px;border-radius:22px;background:var(--menta);padding:20px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.mkband .pr{font-family:var(--disp);font-weight:800;font-size:34px;letter-spacing:-.04em}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:30px}
+details{background:var(--bg);border-radius:18px;padding:16px 20px}
+summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:20px;line-height:1;color:var(--viola)} details[open] summary::after{content:"–"}
+details p{margin-top:10px;font-size:15px;color:#24513D}
+.pilot{background:var(--bosco);color:#fff;border-radius:28px;padding:clamp(28px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+.pilot h2{font-family:var(--disp);font-weight:800;font-size:clamp(26px,3.4vw,38px);letter-spacing:-.035em;line-height:1.08}
+.pilot ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:#DDF5E6}
+footer{padding:28px 0 40px;font-size:13px;color:var(--t2)}
+
+@media (max-width:980px){
+  .stage{grid-template-columns:1fr}.say{border-right:0;border-bottom:1px solid var(--line)}.say .nav{margin-top:6px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.how,.plans{grid-template-columns:1fr}.pilot{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .screen{grid-template-columns:1fr}.side{display:none}
+  .k3{grid-template-columns:repeat(2,minmax(0,1fr))}.src{grid-template-columns:1fr}.mk{grid-template-columns:1fr}.faq{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}.hero{padding-bottom:150px}.hero .top{margin-bottom:34px}
+  .tbl .hide{display:none}.alert{grid-template-columns:10px minmax(0,1fr)}.alert .act{grid-column:2}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="top"><span id="logo" aria-label="Clessi"></span><a class="btn b-line sm" href="#pilot">Partecipa al pilot</a></div>
+    <h1 class="disp">Ogni mattina sapete <em>cosa fare</em> dei prodotti in scadenza.</h1>
+    <p class="lead">Clessi si collega al gestionale che usate già, legge magazzino, lotti e scadenze, prevede quanto venderete e vi dice, lotto per lotto, l’azione più conveniente: reso, sconto al banco o Marketplace Clessi.</p>
+    <div class="row wrapf cta"><a class="btn b-verde" href="#demo">Provate la demo qui sotto</a><a class="btn b-line" href="#prezzi">Piani e prezzi</a></div>
+    <div class="chips"><span>Senza cambiare gestionale</span><span>Nessun hardware</span><span>Per Wingesfar, Winfarm e altri gestionali</span><span>Niente farmaci sul Marketplace</span></div>
+  </div>
+</header>
+
+<section class="wrap demo" id="demo" aria-label="Demo del software">
+  <div class="win">
+    <div class="steps" role="tablist" id="steps"></div>
+    <div class="stage">
+      <div class="say" id="say"></div>
+      <div class="screen">
+        <nav class="side" aria-hidden="true" id="side"></nav>
+        <div class="pane" id="pane"></div>
+      </div>
+    </div>
+    <p class="note">Demo con dati di esempio di una farmacia immaginaria. Nella versione vera i numeri arrivano dal vostro gestionale.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="disp">Il gestionale vi dice cosa scade. Non cosa farne.</h2>
+    <p class="intro">Abbiamo chiesto a 551 farmacie italiane come gestiscono le scadenze. Il problema è comune a quasi tutte, e oggi si risolve a mano.</p>
+    <div class="stats">
+      <div class="stat pe"><div class="big">3.240 €</div><p>perdita media annua di una farmacia per prodotti scaduti. Circa 3.600 € in quelle con 4–10 addetti.</p></div>
+      <div class="stat lv"><div class="big">35%</div><p>la quota del valore vicino alla scadenza che oggi si recupera, con sconti e resi.</p></div>
+      <div class="stat me"><div class="big">73,2%</div><p>ha un gestionale che segnala le scadenze: l’avviso c’è, l’indicazione su cosa fare no.</p></div>
+      <div class="stat"><div class="big">84%</div><p>indica gli integratori tra i prodotti che scadono di più: nessuno li rimborsa.</p></div>
+    </div>
+    <p class="srcline">Fonte: questionario Clessi su 551 farmacie, diffuso tramite Federfarma, settembre 2026. Perdita media: punto medio delle fasce di risposta, 499 risposte.</p>
+    <div class="how">
+      <div><h3>Parte dal magazzino</h3><p class="mut">Legge giacenze, lotti e scadenze dal gestionale. Dove il gestionale non registra il lotto, si legge con la fotocamera del telefono (Lettore Clessi).</p></div>
+      <div><h3>Prevede, non solo avvisa</h3><p class="mut">Guarda vendite degli ultimi due anni, stagione e rotazione di ogni prodotto: sa che una crema solare a dicembre non si vende e che la vitamina C sì.</p></div>
+      <div><h3>Dice cosa fare</h3><p class="mut">Per ogni lotto confronta reso, sconto al banco, Marketplace e donazione, e propone quello che fa recuperare di più. Voi decidete con un clic.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="prezzi" style="background:var(--bg)">
+  <div class="wrap">
+    <h2 class="disp">Tre piani, un mese alla volta</h2>
+    <p class="intro">Prezzo per punto vendita. Il piano Base costa 348 € l’anno, circa un decimo della perdita media dichiarata.</p>
+    <div class="plans">
+      <div class="plan"><span class="tag" style="background:var(--pesca)">Base · Monitora</span><div class="pr">29 € <small>al mese</small></div><ul><li>Valore del magazzino e valore a rischio a 30, 90 e 180 giorni</li><li>Avvisi su scadenze e lotti richiamati</li><li>Report mensile</li></ul></div>
+      <div class="plan"><span class="tag" style="background:var(--menta)">Plus · Agisci</span><div class="pr">49 € <small>al mese</small></div><ul><li>Tutto il Base</li><li>L’azione più conveniente per ogni lotto</li><li>Marketplace in un clic, commissione al 12%</li><li>Promemoria dei resi ancora possibili</li></ul></div>
+      <div class="plan pro"><span class="tag" style="background:var(--viola);color:#fff">Pro · Previeni</span><div class="pr">59 € <small>al mese</small></div><ul><li>Tutto il Plus</li><li>Riordino suggerito, senza creare nuove scadenze</li><li>Donazioni (Legge 166/2016) e smaltimento</li><li>Integrazioni avanzate</li></ul></div>
+    </div>
+    <div class="mkband"><div class="pr">15%</div><p style="flex:1;min-width:240px"><b>Solo Marketplace, senza canone.</b> Commissione del 15% su ciò che vendete nell’app (12% con Plus o Pro). Il cliente prenota, paga in app e ritira al banco.</p></div>
+    <p class="srcline">Prezzi del piano di lancio, da confermare con le farmacie del pilot.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="disp">Le domande che ci fanno di più</h2>
+    <div class="faq">
+      <details><summary>Devo cambiare gestionale?</summary><p>No. Clessi legge i dati dal gestionale che usate già. Al pilot si parte dall’esportazione del file di giacenze e vendite; il collegamento automatico con i gestionali più diffusi arriva con gli accordi con le software house.</p></details>
+      <details><summary>Quanto tempo mi porta via?</summary><p>L’idea è pochi minuti al giorno: aprite la lista «Da gestire», scegliete l’azione proposta e la registrate. Nel pilot misuriamo insieme il tempo reale.</p></details>
+      <details><summary>E se il mio gestionale non registra lotti e scadenze?</summary><p>Si leggono con la fotocamera del telefono o con il lettore a pistola grazie al Lettore Clessi: EAN, DataMatrix e minsan, lotto e data.</p></details>
+      <details><summary>Chi vede i miei dati?</summary><p>Solo la vostra farmacia. Clessi usa dati di magazzino e di vendita, non dati dei clienti né ricette. I server saranno in Europa.</p></details>
+      <details><summary>Posso mettere farmaci sul Marketplace?</summary><p>No. Sul Marketplace vanno solo integratori, dermocosmesi, infanzia, igiene, dispositivi di libera vendita ed erboristeria. Per i farmaci Clessi propone reso o ritiro Assinde.</p></details>
+      <details><summary>Quanto è precisa la previsione?</summary><p>Molto sui totali e sulle categorie; sul singolo prodotto dipende da quanti pezzi vende, perché una parte degli acquisti è casuale. Il software mostra sempre quanto si è avvicinato al venduto reale, e nel pilot lo misuriamo sui vostri dati.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="pilot" style="padding-bottom:20px">
+  <div class="pilot">
+    <div><h2>Cerchiamo 10–20 farmacie a Roma per il pilot 2027.</h2><p style="color:#DDF5E6;margin-top:14px;font-size:17px">Un quartiere alla volta. Ci date l’esportazione di giacenze e vendite, noi vi mostriamo cosa avreste potuto recuperare e lavoriamo insieme per qualche settimana.</p></div>
+    <div><ol><li>Un incontro di 30 minuti in farmacia</li><li>Esportazione di giacenze e vendite dal gestionale</li><li>Prima lista di lotti da gestire, con il valore recuperabile</li><li>Qualche settimana di prova con un referente Clessi</li></ol>
+    <a class="btn b-verde" style="margin-top:18px" href="https://clessi.it" target="_blank" rel="noopener">Scriveteci su clessi.it</a></div>
+  </div>
+</section>
+<footer class="wrap">Clessi · Ogni prodotto ha il suo tempo. · Demo dimostrativa: dati, farmacia e prodotti sono di esempio.</footer>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const WM = `<path d="M132.28144531249998 -43.471935546874995Q130.94383886718748 -29.6031591796875 122.31984960937498 -19.13117529296875Q113.69586035156249 -8.659191406249999 99.89748291015624 -2.816Q86.09910546875 3.0271914062499996 68.8511376953125 3.0271914062499996Q49.913563476562494 3.0271914062499996 35.46398388671875 -3.7136064453125Q21.014404296875 -10.454404296875 12.9184150390625 -22.528Q4.82242578125 -34.601595703125 4.82242578125 -50.37119140625Q4.82242578125 -66.2815849609375 12.9184150390625 -78.28478173828125Q21.014404296875 -90.287978515625 35.46398388671875 -97.09917529296874Q49.913563476562494 -103.91037207031249 68.8511376953125 -103.91037207031249Q86.09910546875 -103.91037207031249 99.89748291015624 -98.06718066406249Q113.69586035156249 -92.22398925781249 122.31984960937498 -81.82240429687499Q130.94383886718748 -71.4208193359375 132.28144531249998 -57.37604296875H92.329703125Q90.56969238281249 -65.68328808593749 84.26884619140624 -69.97771923828125Q77.96799999999999 -74.272150390625 68.8511376953125 -74.272150390625Q61.811083984374996 -74.272150390625 56.49584423828125 -71.54412890625Q51.1806044921875 -68.816107421875 48.34698193359375 -63.483271972656254Q45.513359375 -58.1504365234375 45.513359375 -50.37119140625Q45.513359375 -42.6271484375 48.34698193359375 -37.34711083984375Q51.1806044921875 -32.0670732421875 56.49584423828125 -29.3390517578125Q61.811083984374996 -26.6110302734375 68.8511376953125 -26.6110302734375Q78.0032021484375 -26.6110302734375 84.30404833984375 -31.22225927734375Q90.60489453125 -35.83348828125 92.329703125 -43.471935546874995Z" class="wl"/><path d="M138.3712451171875 -135.51999999999998H178.7101787109375V0.0H138.3712451171875Z" class="wl"/><path d="M250.4127548828125 3.0271914062499996Q231.8623720703125 3.0271914062499996 217.25438818359373 -3.7136064453125Q202.646404296875 -10.454404296875 194.1984150390625 -22.598398925781247Q185.75042578125 -34.742393554687496 185.75042578125 -50.828787109375Q185.75042578125 -66.7391806640625 193.899212890625 -78.65437744140624Q202.048 -90.56957421874999 216.18078173828124 -97.23997314453123Q230.31356347656248 -103.91037207031249 248.0191484375 -103.91037207031249Q266.42872265625 -103.91037207031249 279.43511083984373 -96.00797851562498Q292.4414990234375 -88.10558496093749 299.4110947265625 -73.63839892578125Q306.3806904296875 -59.171212890625 306.3806904296875 -39.459234375H218.626998046875V-62.515148437499995H283.25446875L271.3920751953125 -54.595169921875Q270.72327734375 -61.494415039062496 267.85445800781247 -66.2816494140625Q264.985638671875 -71.0688837890625 260.35680322265625 -73.585703125Q255.7279677734375 -76.1025224609375 249.3215205078125 -76.1025224609375Q242.1054775390625 -76.1025224609375 237.019041015625 -73.25130419921874Q231.9326044921875 -70.4000859375 229.18698193359376 -65.41925048828125Q226.441359375 -60.4384150390625 226.441359375 -54.06715917968749Q226.441359375 -45.091126953125 230.4717744140625 -38.89589794921875Q234.502189453125 -32.7006689453125 242.54540771484375 -29.44465283203125Q250.5886259765625 -26.188636718749997 262.55663671875 -26.188636718749997Q273.5742431640625 -26.188636718749997 284.2750625 -28.881450683593748Q294.97588183593746 -31.5742646484375 303.8462861328125 -36.53748828125V-11.5456171875Q293.0047119140625 -4.5056171874999995 279.75191406249996 -0.739212890625Q266.4991162109375 3.0271914062499996 250.4127548828125 3.0271914062499996Z" class="wl"/><path d="M434.54377441406245 -33.6511484375Q434.54377441406245 -21.5071806640625 427.08140234374997 -13.34079248046875Q419.6190302734375 -5.174404296875 405.9966635742187 -1.0736064453125003Q392.37429687499997 3.0271914062499996 373.71831835937496 3.0271914062499996Q354.53433984375 3.0271914062499996 340.03196240234377 -1.6016064453124998Q325.5295849609375 -6.230404296874999 317.2752021484375 -14.555202148437498Q309.02081933593746 -22.88 308.49281933593744 -33.897595703125H349.46534863281244Q350.66214648437494 -30.3775634765625 353.98856689453123 -27.895935546875002Q357.31498730468746 -25.4143076171875 362.7182216796874 -24.18229150390625Q368.1214560546874 -22.950275390625 375.7246904296875 -22.950275390625Q385.33436132812494 -22.950275390625 390.29759570312495 -24.62230224609375Q395.26083007812497 -26.2943291015625 395.26083007812497 -29.532787109374997Q395.26083007812497 -32.595212890625 391.3360161132812 -34.00322900390625Q387.41120214843744 -35.4112451171875 378.11833984374994 -36.0800537109375L360.97590332031245 -37.2768623046875Q342.46074414062497 -38.544064453124996 331.5487709960937 -42.574468749999994Q320.63679785156245 -46.604873046875 315.92001074218746 -53.34566552734375Q311.20322363281247 -60.086458007812496 311.20322363281247 -69.09762792968749Q311.20322363281247 -80.85440429687499 318.5952075195312 -88.56319140624998Q325.98719140624996 -96.271978515625 339.222361328125 -100.09117529296874Q352.45753125 -103.91037207031249 370.0926904296874 -103.91037207031249Q387.5518603515625 -103.91037207031249 401.1038388671875 -99.45757421874998Q414.6558173828125 -95.00477636718749 422.85740234375 -87.13757958984374Q431.05898730468743 -79.27038281249999 432.36138085937495 -68.67519140625H391.38885156249995Q390.5440537109375 -71.7376064453125 387.7456440429687 -74.1136279296875Q384.94723437499994 -76.4896494140625 380.1776010742187 -77.91526660156251Q375.40796777343746 -79.3408837890625 368.29749902343747 -79.3408837890625Q359.35664746093744 -79.3408837890625 355.0094077148437 -77.65126123046875Q350.66216796874994 -75.961638671875 350.66216796874994 -72.89919140625Q350.66216796874994 -70.0127763671875 353.33739160156244 -68.62235595703125Q356.01261523437495 -67.231935546875 363.65107324218746 -66.739126953125L386.42550976562495 -65.15511621093749Q404.65906249999995 -64.0287119140625 415.16623242187495 -60.0687119140625Q425.67340234374996 -56.108711914062496 430.10858837890623 -49.526318359375Q434.54377441406245 -42.9439248046875 434.54377441406245 -33.6511484375Z" class="wl"/><path d="M562.4957744140625 -33.6511484375Q562.4957744140625 -21.5071806640625 555.0334023437499 -13.34079248046875Q547.5710302734375 -5.174404296875 533.9486635742187 -1.0736064453125003Q520.3262968749999 3.0271914062499996 501.67031835937496 3.0271914062499996Q482.48633984375 3.0271914062499996 467.98396240234376 -1.6016064453124998Q453.4815849609375 -6.230404296874999 445.22720214843747 -14.555202148437498Q436.97281933593746 -22.88 436.44481933593744 -33.897595703125H477.41734863281243Q478.61414648437494 -30.3775634765625 481.94056689453123 -27.895935546875002Q485.26698730468746 -25.4143076171875 490.6702216796874 -24.18229150390625Q496.0734560546874 -22.950275390625 503.6766904296875 -22.950275390625Q513.2863613281249 -22.950275390625 518.2495957031249 -24.62230224609375Q523.212830078125 -26.2943291015625 523.212830078125 -29.532787109374997Q523.212830078125 -32.595212890625 519.2880161132812 -34.00322900390625Q515.3632021484375 -35.4112451171875 506.07033984374993 -36.0800537109375L488.92790332031245 -37.2768623046875Q470.41274414062497 -38.544064453124996 459.5007709960937 -42.574468749999994Q448.58879785156245 -46.604873046875 443.87201074218746 -53.34566552734375Q439.15522363281246 -60.086458007812496 439.15522363281246 -69.09762792968749Q439.15522363281246 -80.85440429687499 446.5472075195312 -88.56319140624998Q453.93919140624996 -96.271978515625 467.174361328125 -100.09117529296874Q480.40953125 -103.91037207031249 498.0446904296874 -103.91037207031249Q515.5038603515625 -103.91037207031249 529.0558388671875 -99.45757421874998Q542.6078173828124 -95.00477636718749 550.80940234375 -87.13757958984374Q559.0109873046874 -79.27038281249999 560.313380859375 -68.67519140625H519.3408515624999Q518.4960537109374 -71.7376064453125 515.6976440429687 -74.1136279296875Q512.899234375 -76.4896494140625 508.1296010742187 -77.91526660156251Q503.35996777343746 -79.3408837890625 496.24949902343747 -79.3408837890625Q487.30864746093744 -79.3408837890625 482.9614077148437 -77.65126123046875Q478.61416796874994 -75.961638671875 478.61416796874994 -72.89919140625Q478.61416796874994 -70.0127763671875 481.28939160156244 -68.62235595703125Q483.96461523437495 -67.231935546875 491.60307324218746 -66.739126953125L514.377509765625 -65.15511621093749Q532.6110625 -64.0287119140625 543.1182324218751 -60.0687119140625Q553.62540234375 -56.108711914062496 558.0605883789062 -49.526318359375Q562.4957744140625 -42.9439248046875 562.4957744140625 -33.6511484375Z" class="wl"/><path d="M569.5712451171873 -102.7135634765625 589.7407119140624 -98.6303935546875 609.9101787109374 -102.7135634765625V0.0H569.5712451171873ZM589.6900246874999 -109.4368515625Q579.4271699218749 -109.4368515625 573.0912021484373 -114.52322900390624Q566.7552343749999 -119.6096064453125 566.7552343749999 -128.374361328125Q566.7552343749999 -137.1391162109375 573.0912021484373 -142.22549365234374Q579.4271699218749 -147.31187109375 589.6900246874999 -147.31187109375Q600.2302539062499 -147.31187109375 606.4782216796874 -142.22549365234374Q612.7261894531249 -137.1391162109375 612.7261894531249 -128.374361328125Q612.7261894531249 -119.6096064453125 606.4782216796874 -114.52322900390624Q600.2302539062499 -109.4368515625 589.6900246874999 -109.4368515625Z" class="wi"/>`;
+const HG = (h, dark) => `<svg width="${h * 200 / 280}" height="${h}" viewBox="0 0 200 280" aria-hidden="true"><rect x="10" y="4" width="180" height="16" rx="8" fill="${dark ? '#DDF5E6' : '#0B3B26'}"/><rect x="10" y="260" width="180" height="16" rx="8" fill="${dark ? '#DDF5E6' : '#0B3B26'}"/><path d="M28 28 H172 C172 92 124 112 100 140 C76 112 28 92 28 28 Z" fill="#9BD9B0"/><path d="M100 46 V118" stroke="${dark ? '#DDF5E6' : '#FFFFFF'}" stroke-width="7" stroke-linecap="round"/><path d="M100 140 C124 168 172 188 172 252 H28 C28 188 76 168 100 140 Z" fill="#B9A6FF"/><circle cx="100" cy="200" r="10" fill="#FFFFFF"/></svg>`;
+const LOGO = (h, dark) => `<span class="row" style="gap:${h * .28}px">${HG(h * 1.15, dark)}<svg height="${h * .78}" width="${h * .78 * 608 / 150}" viewBox="300 104.8 608 150.3" role="img" aria-label="Clessi" style="--w:${dark ? '#fff' : '#0B3B26'};--i:${dark ? '#B9A6FF' : '#5B3FD0'}"><g transform="translate(295.2 252.1)">${WM}</g></svg></span>`;
+document.getElementById('logo').innerHTML = LOGO(34, true);
+
+const eur = v => v.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const eur0 = v => Math.round(v).toLocaleString('it-IT') + ' €';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+let tt; const toast = t => { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 2800); };
+
+/* ---------- dati di esempio ---------- */
+/* data fissa della demo (come nel mockup del deck): le storie stagionali restano vere tutto l'anno */
+const TODAY = new Date(2026, 11, 4);
+const addD = n => { const d = new Date(TODAY); d.setDate(d.getDate() + n); return d; };
+const fmt = d => d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const S = { step: 0, seen: new Set([0]), src: 'wingesfar', synced: false, prod: 'solare', done: {}, recovered: 1380, published: false, order: null, stock: 3 };
+const SEAS = { estate: [.3, .3, .5, .9, 1.4, 2.2, 2.6, 2.2, .9, .4, .2, .2], inverno: [1.8, 1.7, 1.2, .8, .5, .4, .4, .4, .7, 1.2, 1.6, 1.9], piatta: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] };
+let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const pois = l => { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k - 1; };
+/* settimane: 52 passate e 12 future; la previsione usa la stagione del prodotto */
+const PRODS = {
+  solare: { n: 'Crema solare SPF 50+ 200 ml', rate: 3.2, s: 'estate', lot: 'L24C19', qty: 12, days: 72 },
+  vitc: { n: 'Vitamina C 1000, 30 compresse', rate: 3.5, s: 'inverno', lot: 'VC2510', qty: 30, days: 95 },
+  magn: { n: 'Magnesio + B6, 60 compresse', rate: 4.2, s: 'piatta', lot: 'MB2436', qty: 52, days: 72 }
+};
+Object.values(PRODS).forEach(p => {
+  p.past = []; p.fut = [];
+  for (let w = 52; w >= 1; w--) { const d = addD(-7 * w); p.past.push({ d, q: pois(p.rate * SEAS[p.s][d.getMonth()]) }); }
+  for (let w = 0; w < 16; w++) { const d = addD(7 * w); p.fut.push({ d, q: p.rate * SEAS[p.s][d.getMonth()] }); }
+  p.sold = p.fut.slice(0, Math.floor(p.days / 7)).reduce((a, x) => a + x.q, 0) + p.fut[Math.floor(p.days / 7)].q * (p.days % 7) / 7;
+  p.left = Math.max(0, Math.round(p.qty - p.sold));
+});
+
+const SOL = PRODS.solare, MAG = PRODS.magn;
+const r1 = v => Math.round(v * 10) / 10;
+SOL.mk = r1(SOL.left * 14.9 * 0.88 * 0.85); SOL.banco = r1(SOL.left * 0.3 * 24.9 * 0.7); /* d'inverno lo sconto al banco ne smuove pochi */
+MAG.banco = r1(MAG.left * 18.9 * 0.8 * 0.9); MAG.mk = r1(MAG.left * 0.6 * 11.5 * 0.88);
+S.stock = SOL.left;
+const ALERTS = [
+  { id: 'a1', lev: 'alto', n: 'Crema solare SPF 50+ 200 ml', lot: 'L24C19', qty: SOL.qty, days: SOL.days, text: () => `In inverno ne vendete circa ${Math.max(1, Math.round(SOL.sold))} prima della data: ${SOL.left} pezzi resterebbero sullo scaffale. Il reso non è più accettato.`, opts: [[`Marketplace a 14,90 € (−40%)`, SOL.mk], ['Sconto al banco', SOL.banco]], act: 'Metti sul Marketplace', cls: 'b-verde', rec: SOL.mk },
+  { id: 'a2', lev: 'alto', n: 'Doposole lenitivo 150 ml', lot: 'DV2604', qty: 22, days: 104, text: () => 'Ne vendete circa 6 prima della data. Il fornitore accetta ancora il reso: conviene rendere 16 pezzi entro il ' + fmt(addD(14)) + '.', opts: [['Reso al fornitore', 129.6], ['Sconto al banco', 82.4], ['Marketplace', 65.1]], act: 'Reso al fornitore', cls: 'b-dark', rec: 129.6 },
+  { id: 'a3', lev: 'alto', n: 'Magnesio + B6, 60 compresse', lot: 'MB2436', qty: MAG.qty, days: MAG.days, text: () => `Vende bene, ma non abbastanza: ne vendete circa ${Math.round(MAG.sold)} su ${MAG.qty}. Uno sconto al banco del 20% basta a smaltire i ${MAG.left} in più.`, opts: [['Sconto al banco −20%', MAG.banco], ['Marketplace', MAG.mk]], act: 'Sconto al banco −20%', cls: 'b-verde', rec: MAG.banco },
+  { id: 'a4', lev: 'crit', n: 'Fermenti lattici, 10 flaconcini', lot: 'L24K02', qty: 3, days: -4, text: () => 'Scaduto da 4 giorni: va tolto dallo scaffale e smaltito con certificato.', opts: [], act: 'Smaltisci con certificato', cls: 'b-lav', rec: 0 }
+];
+
+/* ---------- i passi ---------- */
+const STEPS = [
+  { t: 'Si collega', k: 'Passo 1 · Collegamento', h: 'Si collega al gestionale che usate già', p: ['Scegliete il vostro gestionale: Clessi legge giacenze, lotti, scadenze e due anni di vendite.', 'Niente da installare in farmacia, niente da ricopiare a mano.', 'Ogni notte i dati si aggiornano da soli.'], side: 'Gestionale' },
+  { t: 'Magazzino', k: 'Passo 2 · Panoramica', h: 'Tutto il magazzino, con il valore a rischio', p: ['Quanto vale il magazzino e quanto rischia di scadere a 30, 90 e 180 giorni.', 'Mese per mese, il valore che raggiunge la data.', 'I lotti richiamati in evidenza.'], side: 'Panoramica' },
+  { t: 'Previsione', k: 'Passo 3 · Previsione', h: 'Sa quanto venderete prima della data', p: ['Vendite degli ultimi due anni, stagione e rotazione di ogni prodotto.', 'Per ogni lotto: quanti pezzi si vendono da soli entro la scadenza e quanti restano.', 'Provate a cambiare prodotto.'], side: 'Previsioni' },
+  { t: 'Cosa fare', k: 'Passo 4 · Da gestire', h: 'Vi dice cosa conviene fare, lotto per lotto', p: ['Confronta reso, sconto al banco, Marketplace e donazione, e propone quello che fa recuperare di più.', 'Un clic per registrare l’azione. Il recuperato del mese sale.', 'Provate a gestire i quattro lotti.'], side: 'Da gestire' },
+  { t: 'Marketplace', k: 'Passo 5 · Marketplace Clessi', h: 'I clienti della zona prenotano, voi consegnate al banco', p: ['Il lotto pubblicato appare nell’app dei clienti vicini, con data e prezzo riservato.', 'Il cliente prenota e paga in app; ritira al banco con un codice QR.', 'Al ritiro la giacenza scende da sola. Provate a fare un ordine.'], side: 'Marketplace' }
+];
+const NAV = ['Panoramica', 'Magazzino', 'Da gestire', 'Previsioni', 'Marketplace', 'Gestionale', 'Impostazioni'];
+
+function render() {
+  const s = STEPS[S.step];
+  $('steps').innerHTML = STEPS.map((x, i) => `<button role="tab" id="t${i}" aria-selected="${i === S.step}" data-go="${i}" class="${S.seen.has(i) && i !== S.step ? 'done' : ''}"><span class="n">${S.seen.has(i) && i !== S.step ? '✓' : i + 1}</span>${x.t}</button>`).join('');
+  $('say').innerHTML = `<span class="k">${s.k}</span><h2>${s.h}</h2><ul>${s.p.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="nav">${S.step ? `<button class="btn b-ghost sm" data-go="${S.step - 1}">Indietro</button>` : ''}${S.step < 4 ? `<button class="btn b-dark sm" data-go="${S.step + 1}">Avanti: ${STEPS[S.step + 1].t.toLowerCase()}</button>` : `<a class="btn b-verde sm" href="#pilot">Partecipa al pilot</a>`}</div>`;
+  $('side').innerHTML = `<div class="lg">${LOGO(18, true)}</div>${NAV.map(n => `<span class="${n === s.side ? 'on' : ''}">${n}</span>`).join('')}<div class="shop"><b>Farmacia Verde Prati</b>${S.synced || S.step ? 'Collegata a ' + (S.src === 'winfarm' ? 'Winfarm' : S.src === 'file' ? 'file Excel' : 'Wingesfar') : 'Da collegare'}<br>Recuperato: ${eur0(S.recovered)}</div>`;
+  $('pane').innerHTML = PANES[S.step]();
+  if (S.step === 2) drawChart();
+}
+const head = (t, extra) => `<div class="ptop"><div><b>${t}</b><div class="tiny mut">${TODAY.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>${extra || ''}</div>`;
+
+const PANES = [
+  () => `${head('Collegamento al gestionale', S.synced ? '<span class="pill p-ok">● Collegato</span>' : '')}
+   <div class="src">${[['wingesfar', 'CGM Wingesfar', 'collegamento automatico'], ['winfarm', 'Winfarm Evolution', 'collegamento automatico'], ['file', 'File Excel o CSV', 'esportato da qualsiasi gestionale'], ['lettore', 'Lettore Clessi', 'lotti letti con la fotocamera']].map(([k, t, d]) => `<button data-src="${k}" aria-pressed="${S.src === k}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>
+   <div class="card">${S.synced ? `<div class="log">${[['Giacenze', '1.312 prodotti, 2.184 confezioni'], ['Lotti e scadenze', '1.874 lotti, 41 entro 90 giorni'], ['Storico vendite', '24 mesi, 61.230 righe'], ['Previsioni e avvisi', 'pronti: 47 lotti da gestire']].map(([a, b], i) => `<div style="animation-delay:${i * .25}s;animation-fill-mode:both"><span class="ok">✓</span><span><b>${a}</b> · ${b}</span></div>`).join('')}</div>
+      <div class="row" style="margin-top:14px"><button class="btn b-verde sm" data-go="1">Vedi il magazzino</button></div>`
+    : `<p class="small mut">Collegamento con <b>${{ wingesfar: 'CGM Wingesfar', winfarm: 'Winfarm Evolution', file: 'file Excel o CSV', lettore: 'Lettore Clessi' }[S.src]}</b>.</p><div class="prog" style="margin:12px 0"><i id="pg" style="width:0%"></i></div><button class="btn b-dark sm" data-sync="1">Collega e leggi il magazzino</button>`}</div>`,
+
+  () => { const m = ['Scaduti', ...Array.from({ length: 6 }, (_, i) => new Date(TODAY.getFullYear(), TODAY.getMonth() + i, 1).toLocaleDateString('it-IT', { month: 'short' }))]; const v = [210, 640, 880, 540, 950, 1400, 1600]; const c = ['#B4222C', '#E49A39', '#E49A39', '#B9A6FF', '#B9A6FF', '#9BD9B0', '#9BD9B0'];
+    return `${head('Buongiorno, Farmacia Verde Prati', '<span class="pill p-ok">● Magazzino aggiornato</span>')}
+   <div class="k3"><div class="card kpi"><div class="l">Valore del magazzino</div><div class="v">48.520 €</div></div><div class="card kpi w"><div class="l">A rischio entro 90 giorni</div><div class="v">2.060 €</div></div><div class="card kpi b"><div class="l">Scaduti da gestire</div><div class="v">210 €</div></div><div class="card kpi g"><div class="l">Recuperato questo mese</div><div class="v">${eur0(S.recovered)}</div></div></div>
+   <div class="card"><div class="row between"><b style="font-size:14px">Valore che raggiunge la data, mese per mese</b><span class="tiny mut">prezzo d’acquisto</span></div>
+    <div class="bars">${v.map((x, i) => `<div><b>${x.toLocaleString('it-IT')} €</b><i style="height:${x / 1600 * 100}%;background:${c[i]}"></i><span class="mut">${m[i]}</span></div>`).join('')}</div>
+    <p class="tiny mut" style="text-align:center;margin-top:6px">Rosso: scaduti · Arancione: entro 60 giorni · Lilla: da 2 a 4 mesi · Verde: oltre 4 mesi</p></div>
+   <div class="card" style="padding:8px 12px"><table class="tbl"><thead><tr><th>Prodotto</th><th class="hide">Lotto</th><th>Data</th><th class="num">Pezzi</th><th>Stato</th></tr></thead><tbody>
+    ${[['Fermenti lattici, 10 flaconcini', 'L24K02', -4, 3], ['Crema solare SPF 50+ 200 ml', 'L24C19', SOL.days, SOL.qty], ['Magnesio + B6, 60 compresse', 'MB2436', MAG.days, MAG.qty], ['Collirio lubrificante monodose', 'CL2207', 160, 3, 1]].map(([n, l, d, q, rc]) => `<tr><td><b>${n}</b></td><td class="hide">${l}</td><td>${fmt(addD(d))}</td><td class="num">${q}</td><td>${rc ? '<span class="pill p-crit">Richiamato</span>' : d < 0 ? '<span class="pill p-crit">Scaduto</span>' : `<span class="pill ${d <= 60 ? 'p-alto' : 'p-medio'}">${d} giorni</span>`}</td></tr>`).join('')}</tbody></table></div>`; },
+
+  () => { const p = PRODS[S.prod];
+    return `${head('Previsione della domanda', `<div class="seg" role="group" aria-label="Prodotto">${Object.entries(PRODS).map(([k, x]) => `<button data-prod="${k}" aria-pressed="${S.prod === k}">${x.n.split(' ').slice(0, 2).join(' ')}</button>`).join('')}</div>`)}
+   <div class="card"><b>${p.n}</b><div class="tiny mut">Vendite settimanali dell’ultimo anno (verde) e previsione delle prossime 16 settimane (viola)</div><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Vendite e previsione"></svg></div></div>
+   <div class="k3" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="card kpi"><div class="l">Lotto ${p.lot} · scade il ${fmt(addD(p.days))}</div><div class="v">${p.qty} pz</div></div>
+    <div class="card kpi"><div class="l">Si vendono da soli entro la data</div><div class="v">${Math.min(p.qty, Math.round(p.sold))} pz</div></div>
+    <div class="card kpi ${p.left ? 'b' : 'g'}"><div class="l">${p.left ? 'Resterebbero sullo scaffale' : 'Nessun rischio'}</div><div class="v">${p.left ? p.left + ' pz' : 'Tutto venduto'}</div></div></div>
+   <p class="small">${p.left ? `<b>Clessi lo segnala</b> nella lista «Da gestire» con l’azione più conveniente.` : `<b>Nessun avviso</b>: la stagione gioca a favore, il lotto si vende in tempo.`}</p>`; },
+
+  () => `${head('Da gestire oggi', `<span class="pill p-ok">Recuperato questo mese: ${eur0(S.recovered)}</span>`)}
+   <div class="card" style="padding:4px 12px">${ALERTS.map(a => { const d = S.done[a.id]; return `<div class="alert"><span class="dot" style="background:${a.lev === 'crit' ? '#B4222C' : '#E49A39'}"></span><div>
+     <div class="row wrapf" style="gap:8px"><b>${a.n}</b><span class="pill ${a.days < 0 ? 'p-crit' : a.lev === 'crit' ? 'p-crit' : 'p-alto'}">${a.days < 0 ? 'Scaduto' : a.days + ' giorni'}</span><span class="tiny mut">lotto ${a.lot} · ${a.qty} pz</span></div>
+     <p class="small" style="margin-top:3px">${a.text()}</p>${a.opts.length ? `<div class="opts">${a.opts.map((o, i) => `<span>${i ? '' : '★ '}${o[0]}${o[1] ? `: <b>${eur(o[1])}</b>` : ''}</span>`).join('')}</div>` : ''}</div>
+     <div class="act">${d ? `<span class="pill p-ok">✓ Fatto${a.rec ? ' · +' + eur(a.rec) : ''}</span>` : `<button class="btn ${a.cls} sm" data-act="${a.id}">${a.act}</button>`}</div></div>`; }).join('')}</div>
+   ${Object.keys(S.done).length === 4 ? `<div class="card row between wrapf" style="background:var(--menta);border-color:#C3EAD1"><b>Lista di oggi completata. Recuperati ${eur(ALERTS.reduce((s, a) => s + a.rec, 0))} su questi quattro lotti.</b><button class="btn b-dark sm" data-go="4">Segui la crema sul Marketplace</button></div>` : ''}`,
+
+  () => { const o = S.order;
+    return `${head('Marketplace Clessi', '<span class="tiny mut">Commissione 12% con il piano Plus</span>')}
+   <div class="mk"><div style="display:flex;flex-direction:column;gap:12px">
+    <div class="card"><b style="font-size:14px">In vetrina dalla vostra farmacia</b><table class="tbl" style="margin-top:6px"><tbody><tr><td><b>Crema solare SPF 50+ 200 ml</b><div class="tiny mut">lotto L24C19 · data ${fmt(addD(PRODS.solare.days))}</div></td><td class="num"><b>14,90 €</b><div class="tiny mut" style="text-decoration:line-through">24,90 €</div></td><td class="num">${S.stock} pz</td></tr></tbody></table></div>
+    <div class="card"><b style="font-size:14px">Ordini</b>
+     ${!o ? `<p class="small mut" style="margin:8px 0">Nessun ordine per ora. Fate voi il cliente: prenotate dal telefono qui accanto.</p>`
+      : `<table class="tbl" style="margin-top:6px"><tbody><tr><td><b>C-2482 · Sara M.</b><div class="tiny mut">Crema solare × 1 · codice ${o.code}</div></td><td class="num">14,90 €</td><td><span class="pill ${o.st === 'prenotato' ? 'p-medio' : o.st === 'pronto' ? 'p-dark' : 'p-ok'}">${{ prenotato: 'Da preparare', pronto: 'Pronto', ritirato: 'Ritirato' }[o.st]}</span></td></tr></tbody></table>
+        <div class="row wrapf" style="margin-top:10px">${o.st === 'prenotato' ? '<button class="btn b-dark sm" data-mk="pronto">Segna come pronto</button>' : o.st === 'pronto' ? '<button class="btn b-dark sm" data-mk="ritira">Leggi il QR del cliente</button>' : `<span class="small"><b>Incassati ${eur(14.9 * .88)}</b> al netto della commissione. Giacenza del lotto: ${S.stock} pz.</span>`}</div>`}</div>
+   </div>
+   <div class="phone" aria-label="App del cliente"><div class="in">
+    <div class="row between"><b style="font-size:12px">Roma · Prati</b><span style="font-family:var(--disp);font-weight:800;font-size:13px">clessi</span></div>
+    ${!o ? `<div class="offer"><div class="ph">${HG(30)}</div><div><b style="font-size:12.5px">Crema solare SPF 50+</b><div style="font-size:11px" class="mut">Farmacia Verde Prati · 350 m</div><span class="pill p-ok" style="font-size:10.5px;margin-top:3px">Data ${fmt(addD(PRODS.solare.days)).slice(3)}</span><div><b>14,90 €</b> <s class="mut" style="font-size:11px">24,90 €</s></div></div></div>
+      <p style="font-size:11.5px" class="mut">Prezzo riservato deciso dalla farmacia. Si paga in app, si ritira al banco.</p><button class="btn b-dark sm" data-mk="prenota">Prenota</button>`
+      : o.st === 'ritirato' ? `<div style="text-align:center;margin-top:40px"><div class="ok" style="width:54px;height:54px;border-radius:50%;background:var(--verde);display:grid;place-items:center;margin:0 auto;font-size:24px">✓</div><b style="display:block;margin-top:10px">Ritirato</b><span class="mut" style="font-size:12px">Grazie! Hai risparmiato 10,00 €</span></div>`
+      : `<b>${o.st === 'pronto' ? 'Pronto per il ritiro' : 'Prenotato'}</b><span class="mut" style="font-size:12px">${o.st === 'pronto' ? 'Mostra il codice al banco' : 'La farmacia lo sta preparando'}</span><div style="background:#fff;border-radius:14px;padding:12px;display:grid;place-items:center">${qr(o.code)}<b style="font-family:monospace;margin-top:6px">${o.code}</b></div>`}
+   </div></div></div>`; }
+];
+
+/* un QR illustrativo (non leggibile) */
+function qr(code) { let h = 0; for (const c of code) h = (h * 31 + c.charCodeAt(0)) >>> 0; let s = ''; const n = 17;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const corner = (x < 5 && y < 5) || (x > 11 && y < 5) || (x < 5 && y > 11); const on = corner ? (x % 4 === 0 || y % 4 === 0 || (x % 4 === 2 && y % 4 === 2) || ((x > 11) && (x === 12 || x === 16 || y === 0 || y === 4)) || ((y > 11) && (y === 12 || y === 16 || x === 0 || x === 4))) : ((h >> ((x * 7 + y * 3) % 29)) ^ (x * y + x)) & 1;
+    if (on) s += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }
+  return `<svg viewBox="0 0 ${n} ${n}" width="120" height="120" fill="#0B3B26" aria-label="Codice QR di esempio" shape-rendering="crispEdges">${s}</svg>`; }
+
+/* grafico della previsione, disegnato alla misura reale */
+function drawChart() {
+  const svg = $('chart'); if (!svg) return; const box = $('fig'); const W = box.clientWidth, H = box.clientHeight; if (!W) return;
+  const p = PRODS[S.prod]; const all = p.past.map(x => x.q).concat(p.fut.map(x => x.q * 1.4)); const max = Math.max(...all, 1);
+  const n = 68, bw = W / n, y = v => H - 22 - v / max * (H - 40);
+  const narrow = W < 520; let out = '';
+  p.past.forEach((x, i) => { out += `<rect x="${i * bw + 1}" y="${y(x.q)}" width="${Math.max(1, bw - 2)}" height="${H - 22 - y(x.q)}" rx="1.5" fill="#9BD9B0"/>`; });
+  const x0 = 52 * bw; const pts = p.fut.map((x, i) => `${x0 + (i + .5) * bw},${y(x.q)}`).join(' ');
+  const up = p.fut.map((x, i) => `${x0 + (i + .5) * bw},${y(x.q + 1.28 * Math.sqrt(x.q))}`), lo = p.fut.map((x, i) => `${x0 + (i + .5) * bw},${y(Math.max(0, x.q - 1.28 * Math.sqrt(x.q)))}`).reverse();
+  out += `<polygon points="${up.concat(lo).join(' ')}" fill="#ECE6FF"/><polyline points="${pts}" fill="none" stroke="#5B3FD0" stroke-width="2.5"/>`;
+  out += `<line x1="${x0}" x2="${x0}" y1="6" y2="${H - 22}" stroke="#0B3B26" stroke-dasharray="3 3"/><text x="${x0 - 6}" y="14" text-anchor="end" font-size="11" fill="#0B3B26">oggi</text>`;
+  const xe = x0 + p.days / 7 * bw; out += `<line x1="${xe}" x2="${xe}" y1="6" y2="${H - 22}" stroke="#B4222C" stroke-width="1.5"/><text x="${Math.min(xe + 4, W - 4)}" y="14" text-anchor="${xe + 70 > W ? 'end' : 'start'}" font-size="11" font-weight="700" fill="#B4222C">scade il lotto</text>`;
+  p.past.forEach((x, i) => { if (x.d.getDate() <= 7 && (!narrow || x.d.getMonth() % 3 === 0)) out += `<text x="${i * bw}" y="${H - 6}" font-size="10.5" fill="#4A6B5A">${x.d.toLocaleDateString('it-IT', { month: 'short' })}</text>`; });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = out;
+}
+const ro = new ResizeObserver(() => { if (S.step === 2) drawChart(); });
+ro.observe(document.body);
+
+/* ---------- interazioni ---------- */
+function go(i) { S.step = i; S.seen.add(i); render(); const t = $('t' + i); if (t) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-go],[data-src],[data-sync],[data-prod],[data-act],[data-mk]'); if (!el) return;
+  const d = el.dataset;
+  if (d.go != null) { if (+d.go !== S.step && +d.go > 0 && !S.synced) S.synced = true; go(+d.go); if (el.closest('.say') || el.closest('.pane')) $('demo').scrollIntoView({ block: 'start' }); return; }
+  if (d.src) { S.src = d.src; S.synced = false; render(); return; }
+  if (d.sync) { el.disabled = true; let w = 0; const iv = setInterval(() => { w += 20; const pg = $('pg'); if (pg) pg.style.width = w + '%'; if (w >= 100) { clearInterval(iv); S.synced = true; render(); toast('Magazzino letto: 47 lotti da gestire'); } }, 160); return; }
+  if (d.prod) { S.prod = d.prod; render(); return; }
+  if (d.act) { const a = ALERTS.find(x => x.id === d.act); S.done[a.id] = 1; S.recovered += a.rec; if (a.id === 'a1') S.published = true; render(); toast(a.id === 'a1' ? `Pubblicato sul Marketplace: ${SOL.left} pezzi a 14,90 €` : a.rec ? 'Registrato: recuperi circa ' + eur(a.rec) : 'Registrato'); return; }
+  if (d.mk === 'prenota') { S.order = { code: 'K7QM-4R2T', st: 'prenotato' }; S.stock -= 1; render(); toast('Nuova prenotazione: Sara M., crema solare × 1'); return; }
+  if (d.mk === 'pronto') { S.order.st = 'pronto'; render(); toast('Il cliente riceve «Pronto per il ritiro»'); return; }
+  if (d.mk === 'ritira') { S.order.st = 'ritirato'; S.recovered += 14.9 * .88; render(); toast('Ritiro confermato: addebito eseguito, giacenza aggiornata'); return; }
+});
+document.addEventListener('keydown', e => { if (!e.target.closest || !e.target.closest('#steps')) return; if (e.key === 'ArrowRight' && S.step < 4) { go(S.step + 1); $('t' + S.step).focus(); } if (e.key === 'ArrowLeft' && S.step > 0) { go(S.step - 1); $('t' + S.step).focus(); } });
+render();
+}
+</script>
+</body>
+</html>
