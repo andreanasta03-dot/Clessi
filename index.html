@@ -266,7 +266,7 @@ function render() {
     <div class="brand">${LOGOFULL(26, true)}</div>
     ${NAV.map(([k, i, t]) => `<button class="nav" data-a="nav" data-v="${k}" ${U.view === k ? 'aria-current="page"' : ''}>${ic(i)}${t}${k === 'avvisi' && crit ? `<span class="cnt">${crit}</span>` : ''}${k === 'marketplace' && openMk ? `<span class="cnt">${openMk}</span>` : ''}</button>`).join('')}
     <div class="shopbox"><b>${esc(ST.shop.name)}</b>${src.label ? (src.kind === 'esempio' ? 'Dati di esempio' : 'Collegato: ' + esc(src.label)) : 'Nessun gestionale collegato'}<br>${src.at ? 'Ultimo aggiornamento ' + fmtD(src.at) : ''}<br>Piano ${esc(PLAN[ST.settings.plan])}${DEMO ? `<button data-a="restart" style="display:block;margin-top:8px;color:#9BD9B0;font-weight:700;font-size:12px">↺ Ricomincia la demo</button>` : ''}</div>
-    ${DEMO ? '' : `<div class="applinks"><a href="lettore.html">${ic('scan', 15)} Lettore</a><a href="marketplace.html">${ic('shop', 15)} Marketplace</a></div>`}
+    ${DEMO ? '' : `<div class="applinks"><a href="lettore.html">${ic('scan', 15)} Lettore</a><a href="marketplace/">${ic('shop', 15)} Marketplace</a></div>`}
   </nav>
   <main class="main">${VIEWS[U.view] ? VIEWS[U.view]() : VIEWS.panoramica()}</main></div>
   ${U.modal ? `<div class="scrim" data-a="scrim"><div class="modal ${U.modal.wide ? 'wide' : ''}" role="dialog" aria-modal="true">${MODALS[U.modal.k](U.modal)}</div></div>` : ''}
@@ -343,7 +343,7 @@ function mkMini() {
    <div><div class="u" style="font-size:22px">${offs.length}</div><div class="tiny mut">lotti in vetrina</div></div>
    <div><div class="u" style="font-size:22px">${ord.filter(o => OPEN.includes(o.state)).length}</div><div class="tiny mut">ordini da preparare o ritirare</div></div>
    <div><div class="u" style="font-size:22px">${eur(sold)}</div><div class="tiny mut">incassato, al netto della commissione</div></div></div>
-   <div class="row"><button class="btn b-gr b-sm" data-a="nav" data-v="marketplace">Gestisci ordini</button><a class="btn b-ghost b-sm" href="${DEMO ? MK_APP : 'marketplace.html'}" target="_blank" rel="noopener">${ic('ext', 14)} ${DEMO ? 'Vedi l’app dei clienti' : 'Apri il Marketplace'}</a></div>`;
+   <div class="row"><button class="btn b-gr b-sm" data-a="nav" data-v="marketplace">Gestisci ordini</button><a class="btn b-ghost b-sm" href="${DEMO ? MK_APP : 'marketplace/'}" target="_blank" rel="noopener">${ic('ext', 14)} ${DEMO ? 'Vedi l’app dei clienti' : 'Apri il Marketplace'}</a></div>`;
 }
 function alertsTable(list) {
   if (!list.length) return `<div class="empty">Niente di urgente: tutti i lotti si vendono in tempo secondo la previsione.</div>`;
@@ -489,7 +489,7 @@ VIEWS.marketplace = () => {
   const f = U.mkF; const fl = orders.filter(o => f === 'aperti' ? OPEN.includes(o.state) : !OPEN.includes(o.state));
   const offs = Object.keys(ST.offers).filter(id => !ST.offers[id].removed && lotById(id));
   return `<div class="top"><div><h1 class="u">Marketplace Clessi</h1><p class="mut" style="margin-top:4px">Le offerte partono dal magazzino; gli ordini ritirati al banco scalano da soli la giacenza del lotto. Commissione ${Math.round(commission() * 100)}% con il piano ${ST.settings.plan === 'base' ? 'Base' : ST.settings.plan === 'plus' ? 'Plus' : 'Pro'}.</p></div>
-   <div class="row wrap"><button class="btn b-ghost" data-a="refreshMk">${ic('refresh', 16)} Aggiorna</button><a class="btn b-gr" href="${DEMO ? MK_APP : 'marketplace.html'}" target="_blank" rel="noopener">${ic('ext', 16)} ${DEMO ? 'Vedi l’app dei clienti' : 'Apri il Marketplace'}</a></div></div>
+   <div class="row wrap"><button class="btn b-ghost" data-a="refreshMk">${ic('refresh', 16)} Aggiorna</button><a class="btn b-gr" href="${DEMO ? MK_APP : 'marketplace/'}" target="_blank" rel="noopener">${ic('ext', 16)} ${DEMO ? 'Vedi l’app dei clienti' : 'Apri il Marketplace'}</a></div></div>
   <div class="row" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Sezione">${[['ordini', 'Ordini · ' + orders.filter(o => OPEN.includes(o.state)).length], ['offerte', 'In vetrina · ' + offs.length], ['incassi', 'Incassi']].map(([k, t]) => `<button data-a="mkTab" data-v="${k}" aria-pressed="${U.mkTab === k}">${t}</button>`).join('')}</div></div>
   ${U.mkTab === 'ordini' ? `${!mk ? `<div class="note" style="margin-bottom:12px">Il Marketplace non è ancora stato aperto su questo dispositivo: gli ordini dei clienti compariranno qui. Puoi provare il flusso con un ordine simulato.</div>` : ''}
    <div class="card" style="padding:0"><div class="row between" style="padding:12px 16px"><div class="seg">${[['aperti', 'Da preparare e ritirare'], ['chiusi', 'Ritirati e annullati']].map(([k, t]) => `<button data-a="mkF" data-v="${k}" aria-pressed="${f === k}">${t}</button>`).join('')}</div>
@@ -527,7 +527,7 @@ VIEWS.collegamenti = () => {
   return `<div class="top"><div><h1 class="u">Collegamento al gestionale</h1><p class="mut" style="margin-top:4px">Clessi legge giacenze, lotti, scadenze e storico vendite dal gestionale che usi già. Nessun cambio di gestionale, nessun hardware.</p></div></div>
   <div class="stack" style="gap:12px">
    ${DEMO ? `<div class="card src" style="background:var(--menta);border-color:#C3EAD1"><div class="ico" style="background:#fff">${ic('refresh', 22)}</div><div><div class="h3">Collegato a CGM Wingesfar</div><p class="small mut">Giacenze, lotti, scadenze e vendite si aggiornano ogni notte. Ultima sincronizzazione: oggi alle 02:10.</p></div><span class="pill p-ok">● Attivo</span></div>` : ''}
-   ${DEMO ? '' : `<div class="card src"><div class="ico">${ic('cloud', 22)}</div><div><div class="h3">Collegamento diretto</div><p class="small mut">Sincronizzazione automatica con l’interfaccia del gestionale o con il ponte Clessi installato sul server della farmacia. Il formato è in <a href="docs/CONNETTORE.md" target="_blank" rel="noopener">docs/CONNETTORE.md</a>.</p>
+   ${DEMO ? '' : `<div class="card src"><div class="ico">${ic('cloud', 22)}</div><div><div class="h3">Collegamento diretto</div><p class="small mut">Sincronizzazione automatica con l’interfaccia del gestionale o con il ponte Clessi installato sul server della farmacia. Il formato da seguire è descritto nella documentazione tecnica di Clessi (docs/CONNETTORE.md).</p>
     <div class="row wrap" style="margin-top:10px"><input class="inp grow" style="min-width:240px" placeholder="https://… indirizzo del gestionale o del ponte" value="${esc(a.url)}" data-i="apiUrl" aria-label="Indirizzo"><input class="inp" type="password" placeholder="Chiave di accesso" value="${esc(a.token)}" data-i="apiToken" aria-label="Chiave">
     <select class="inp" data-i="apiEvery" aria-label="Frequenza">${[[0, 'Solo a mano'], [15, 'Ogni 15 minuti'], [60, 'Ogni ora']].map(([v, t]) => `<option value="${v}" ${+a.every === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     ${a.err ? `<p class="small" style="color:var(--rosso);margin-top:6px">${esc(a.err)}</p>` : ''}</div><button class="btn b-dark" data-a="apiSync" ${a.url ? '' : 'disabled'}>${ic('refresh', 16)} Sincronizza</button></div>`}

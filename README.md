@@ -1,10 +1,25 @@
 # Clessi
 
+Piattaforma per vendere, a prezzo ridotto e con ritiro in negozio, i prodotti di farmacia vicini alla scadenza.
+
+| Parte | Cartella | Per chi |
+|---|---|---|
+| Server: database, regole, pagamenti Stripe, scadenze automatiche | `supabase/` | — |
+| Area farmacia (import dal gestionale, scadenze, vetrina, ordini, ritiro QR, incassi) e Pannello Clessi | `web/` | farmacie, Clessi |
+| App clienti iOS/Android (offerte, mappa, prenotazione e pagamento, QR) | `app/` | clienti |
+| Bozze di privacy e termini | `legal/` | tutti |
+
+**Come metterla online: [docs/MESSA-ONLINE.md](docs/MESSA-ONLINE.md).**
+
+---
+
+## Web app (PWA): Software, Lettore e Marketplace
+
 Web app installabile (PWA) per farmacie, parafarmacie e negozi di integratori. Si apre sul **Software Clessi**; dalla barra laterale si passa al **Lettore** e al **Marketplace**.
 
 - `index.html` – **Software Clessi** per le attività (B2B), la pagina principale. Si collega al gestionale (file Excel/CSV, Lettore Clessi o collegamento diretto, vedi [`docs/CONNETTORE.md`](docs/CONNETTORE.md)), vede tutto il magazzino per lotto con le scadenze, **prevede la domanda** (storico vendite, stagionalità di prodotto e categoria, rotazione, trend) e manda **avvisi mirati** con l'azione più conveniente per ogni lotto: reso al fornitore, sconto al banco, Marketplace, donazione (L. 166/2016), smaltimento o Assinde. Pubblica i lotti sul Marketplace e gestisce gli ordini (pronto, ritiro con codice, annullamento); i ritiri scalano la giacenza. Piani Base (gratuito) / Plus / Pro, riordino suggerito nel Pro.
 - `lettore.html` – **Lettore**: legge EAN, DataMatrix GS1 e minsan con la fotocamera (o con il lettore a pistola), tiene il magazzino per lotti, confronto con il file del gestionale, esportazione Excel/CSV. Il Software ne importa i lotti.
-- `marketplace.html` – **Marketplace**: legge i lotti del Lettore e le offerte pubblicate dal Software salvati sullo stesso dispositivo.
+- `marketplace/` – **Marketplace**, app a sé (nome, icona e installazione propri) su `/Clessi/marketplace/`; legge i lotti del Lettore e le offerte pubblicate dal Software salvati sullo stesso dispositivo. `marketplace.html` rimanda lì.
 - `software-demo.html` – **Software Clessi da mostrare alle farmacie**: la stessa dashboard con una farmacia d'esempio grande (116 prodotti), data fissa al 4 dicembre, ordini del Marketplace già in corso e il pulsante «Ricomincia la demo». Non salva nulla nel browser. Si rigenera con `node scripts/build-software-demo.js` dopo ogni modifica a `index.html`.
 - `demo.html` – **Pagina per le farmacie**: demo guidata in 5 passi, numeri del questionario, piani e invito al pilot.
 - `software.html` – vecchio indirizzo del Software: porta a `index.html`.
