@@ -3,9 +3,8 @@
 # Prima volta: Settings → Pages → Source: "GitHub Actions";
 # Settings → Secrets and variables → Actions → Variables: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY.
 name: Pubblica sito
+# Si avvia a mano finché Pages non è passato a "GitHub Actions"; poi si può aggiungere `push: branches: [main]`.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

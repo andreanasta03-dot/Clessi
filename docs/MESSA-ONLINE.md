@@ -27,7 +27,7 @@ Segui i passi in ordine. Dove serve una scelta tua (nomi, prezzi, dati societari
 | `web/` | Area farmacia + Pannello Clessi | GitHub Pages (`/Clessi/gestione/`) |
 | `app/` | App clienti iOS e Android | App Store, Google Play (build con Expo EAS) |
 | `legal/` | Bozze di privacy e termini | GitHub Pages (`/Clessi/legal/`) |
-| `index.html`, `marketplace.html` | Lettore e prototipo esistenti | GitHub Pages |
+| `index.html`, `marketplace/` | Lettore e prototipo del marketplace (app separate) | GitHub Pages |
 
 ### Regole già scritte nel database (non aggirabili dalle app)
 - In vetrina solo prodotti **non medicinali** (codici minsan 0xxxxxxxx esclusi in automatico) con scadenza **tra 30 giorni e 6 mesi**; fuori finestra escono da soli.
@@ -157,7 +157,7 @@ Si pubblica da sola su GitHub Pages con il workflow `.github/workflows/pages.yml
 
 Indirizzi:
 - Area farmacia: `https://andreanasta03-dot.github.io/Clessi/gestione/`
-- Lettore e prototipo restano dove sono: `/Clessi/` e `/Clessi/marketplace.html`
+- Lettore e prototipo del marketplace restano dove sono: `/Clessi/` e `/Clessi/marketplace/`
 - Bozze legali: `/Clessi/legal/privacy.html`, `/Clessi/legal/termini.html`
 
 Per provarla sul tuo computer: `cd web && cp .env.example .env` (inserisci i valori) `&& npm install && npm run dev` → http://localhost:5173
