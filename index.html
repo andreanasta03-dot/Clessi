@@ -19,113 +19,245 @@
 <style>
 :root{
   /* palette Clessi, come nel mockup del Software (deck, slide 6) */
-  --bosco:#0B3B26; --bosco2:#1E5A3E; --verde:#9BD9B0; --verdet:#1F7A4C; --menta:#DDF5E6; --lav:#B9A6FF; --lavc:#ECE6FF; --lavx:#F6F3FF; --viola:#5B3FD0;
-  --pesca:#FFE1CC; --pescac:#FFE8D5; --arancio:#E49A39; --ambra:#B8681A; --ambrac:#FFF8F0; --t2:#4A6B5A; --bg:#F3F8F4; --card:#FFFFFF; --line:#E1ECE5; --rosso:#B4222C; --rossoc:#FCECEC; --rossox:#FFF7F5; --grigio:#CCD7D3;
+  --bosco:#0B3B26; --bosco2:#1E5A3E; --bosco3:#2A6B4C; --verde:#9BD9B0; --verdet:#1F7A4C; --menta:#DDF5E6; --lav:#B9A6FF; --lavc:#ECE6FF; --lavx:#F6F3FF; --viola:#5B3FD0;
+  --pesca:#FFE1CC; --pescac:#FFE8D5; --arancio:#E49A39; --ambra:#B8681A; --ambrac:#FFF8F0; --t2:#4A6B5A; --bg:#F3F8F4; --card:#FFFFFF; --line:#E1ECE5; --line2:#EEF3F0; --rosso:#B4222C; --rossoc:#FCECEC; --rossox:#FFF7F5; --grigio:#CCD7D3;
   --txt:"DM Sans",system-ui,sans-serif; --mono:"DM Mono",ui-monospace,monospace;
+  --r:18px; --sh:0 1px 2px rgba(11,59,38,.04),0 6px 20px -12px rgba(11,59,38,.18); --sh2:0 2px 6px rgba(11,59,38,.06),0 18px 40px -20px rgba(11,59,38,.35);
+  --ease:cubic-bezier(.2,.8,.2,1); --side:248px;
   color-scheme:light;
 }
-*{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--bosco);font:400 14px/1.45 var(--txt);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--bosco);font:400 14.5px/1.5 var(--txt);-webkit-font-smoothing:antialiased;overflow-x:clip}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,select,textarea{font:inherit;color:var(--bosco)}
-:focus-visible{outline:2px solid var(--viola);outline-offset:2px}
+:focus-visible{outline:2px solid var(--viola);outline-offset:2px;border-radius:8px}
 [hidden]{display:none!important}
-h1,h2,h3{margin:0;text-wrap:balance} p{margin:0}
+h1,h2,h3{margin:0;text-wrap:balance} p{margin:0;overflow-wrap:break-word}
 .u{font-weight:700;letter-spacing:-.015em;line-height:1.15}
 .wl{fill:var(--w,#0B3B26)} .wi{fill:var(--i,#5B3FD0)}
-.mono{font-family:var(--mono);font-weight:500;font-size:12.5px}
-.mut{color:var(--t2)} .small{font-size:13px} .tiny{font-size:12px}
+.mono{font-family:var(--mono);font-weight:500;font-size:12.5px;letter-spacing:-.01em}
+.mut{color:var(--t2)} .small{font-size:13.5px} .tiny{font-size:12.5px}
 .row{display:flex;align-items:center;gap:10px} .between{justify-content:space-between} .wrap{flex-wrap:wrap} .grow{flex:1;min-width:0}
 .stack{display:flex;flex-direction:column}
-/* layout */
-.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh;background:linear-gradient(90deg,var(--bosco) 232px,transparent 232px)}
+.nowrap{white-space:nowrap}
+.tab{font-variant-numeric:tabular-nums}
+
+/* ---------- struttura ---------- */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh;background:linear-gradient(90deg,var(--bosco) var(--side),transparent var(--side))}
 a.btn{text-decoration:none}
-.side{background:var(--bosco);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
-.brand{display:flex;align-items:center;padding:2px 10px 20px}
-.nav{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;color:#DDF5E6;font-weight:500;text-align:left;width:100%}
-.nav:hover{background:rgba(255,255,255,.06)}
-.nav[aria-current="page"]{background:var(--bosco2);color:#fff}
-.nav .cnt{margin-left:auto;background:var(--lav);color:var(--bosco);font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px}
-.nav svg{display:none}
-.shopbox{margin-top:auto;background:var(--bosco2);border-radius:14px;padding:12px 14px;font-size:12px;color:#DDF5E6}
-.shopbox b{color:#fff;font-size:13px;display:block}
-.side .applinks{display:flex;gap:6px;margin-top:10px}.applinks a{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;color:#DDF5E6;border:1px solid rgba(221,245,230,.25);border-radius:10px;padding:7px 4px;font-size:12px;font-weight:700;text-decoration:none}.applinks a:hover{background:rgba(255,255,255,.06)}
-.main{padding:26px 30px 60px;min-width:0}
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
-.top h1{font-size:26px}
-.grid{display:grid;gap:14px}
-.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.g2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.side{background:var(--bosco);color:#fff;padding:22px 14px 18px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;padding:2px 10px 22px}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:#CFE9DA;font-weight:500;text-align:left;width:100%;transition:background .18s var(--ease),color .18s}
+.nav svg{flex:none;opacity:.85}
+.nav:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav[aria-current="page"]{background:var(--bosco2);color:#fff;box-shadow:inset 3px 0 0 var(--verde)}
+.nav .cnt{margin-left:auto;background:var(--lav);color:var(--bosco);font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;min-width:22px;text-align:center}
+.shopbox{margin-top:auto;background:var(--bosco2);border-radius:14px;padding:13px 14px;font-size:12.5px;color:#CFE9DA;line-height:1.45}
+.shopbox b{color:#fff;font-size:13.5px;display:block;margin-bottom:2px}
+.restart{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--verde);font-weight:700;font-size:12.5px}
+.applinks{display:flex;gap:6px;margin-top:10px}
+.applinks a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;color:#DDF5E6;border:1px solid rgba(221,245,230,.22);border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:700;text-decoration:none;transition:background .18s}
+.applinks a:hover{background:rgba(255,255,255,.07)}
+.main{padding:28px clamp(16px,3vw,36px) 64px;min-width:0;max-width:1440px;width:100%}
+.view.enter{animation:enter .32s var(--ease)}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin-bottom:22px;flex-wrap:wrap}
+.top > div:first-child{flex:1 1 380px}
+.top h1{font-size:clamp(22px,1.2vw + 14px,28px)}
+.top .sub{margin-top:5px;color:var(--t2);max-width:72ch}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:16px}
+.k4{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.g2{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
 .g2e{grid-template-columns:repeat(2,minmax(0,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
-.kpi .lbl{font-size:12px;color:var(--t2);font-weight:500}
-.kpi .val{font-weight:700;font-size:28px;letter-spacing:-.02em;margin:6px 0 2px}
+.mt{margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.card.flat{padding:0;overflow:hidden}
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-bottom:12px}
+.chead.pad{padding:16px 20px 4px;margin:0}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi .lbl{font-size:12.5px;color:var(--t2);font-weight:500}
+.kpi .val{font-weight:700;font-size:clamp(22px,1.1vw + 13px,28px);letter-spacing:-.02em;margin:4px 0 4px;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .tiny{line-height:1.45}
 .kpi.warn{background:var(--ambrac);border-color:#F3C995} .kpi.warn .val{color:var(--ambra)}
 .kpi.bad{background:var(--rossox);border-color:#F1BFC2} .kpi.bad .val{color:var(--rosso)}
 .kpi.good .val{color:var(--verdet)}
-.h3{font-weight:700;font-size:15px}
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px;white-space:nowrap;transition:transform .08s}
-.btn:active{transform:scale(.98)}
-.b-dark{background:var(--bosco);color:#fff} .b-vi{background:var(--viola);color:#fff} .b-gr{background:var(--verde);color:var(--bosco)}
-.b-lav{background:var(--lavc);color:var(--viola)} .b-ghost{border:1px solid var(--line);background:#fff} .b-red{background:var(--rosso);color:#fff} .b-sm{padding:6px 10px;font-size:12px;border-radius:10px}
+.h3{font-weight:700;font-size:15.5px;letter-spacing:-.005em}
+.col{min-width:0;display:flex;flex-direction:column}
+
+/* ---------- pulsanti ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;min-height:40px;padding:8px 15px;font-weight:700;font-size:13.5px;line-height:1.2;white-space:nowrap;transition:transform .12s var(--ease),background .18s,box-shadow .18s,filter .18s}
+.btn:hover{filter:brightness(.97)}
+.btn:active{transform:scale(.97)}
+.b-dark{background:var(--bosco);color:#fff} .b-dark:hover{background:var(--bosco2);filter:none}
+.b-vi{background:var(--viola);color:#fff} .b-gr{background:var(--verde);color:var(--bosco)}
+.b-lav{background:var(--lavc);color:var(--viola)} .b-ghost{border:1px solid var(--line);background:#fff} .b-ghost:hover{background:#F7FAF8;filter:none}
+.b-red{background:var(--rosso);color:#fff}
+.b-sm{min-height:34px;padding:6px 11px;font-size:12.5px;border-radius:10px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
-/* pills */
-.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.btn,.pill,.between > b,.between > .tab,.dot{flex-shrink:0}
+.link{color:var(--t2);font-size:13px;font-weight:500;transition:color .15s}.link:hover{color:var(--bosco)}
+
+/* ---------- etichette ---------- */
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap;line-height:1.6}
 .p-crit{background:var(--rossoc);color:var(--rosso)} .p-alto{background:var(--pescac);color:var(--ambra)} .p-medio{background:var(--lavc);color:var(--viola)} .p-info{background:#EEF2EF;color:var(--t2)}
 .p-ok{background:var(--menta);color:var(--verdet)} .p-dark{background:var(--bosco);color:#fff} .p-lav{background:var(--lav);color:var(--bosco)}
-/* tables */
-.tbl{width:100%;border-collapse:collapse;font-size:13px}
-.tbl th{font-size:11.5px;color:var(--t2);font-weight:500;text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:#fff}
-.tbl td{padding:9px 8px;border-bottom:1px solid #F0F3F1;vertical-align:middle}
-.tbl tr:hover td{background:#FAFCFB}
+
+/* ---------- tabelle ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{font-size:12px;color:var(--t2);font-weight:500;text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:#fff;z-index:1}
+.tbl td{padding:11px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.tbl tbody tr{transition:background .15s}
+.tbl tbody tr:hover td{background:#F9FCFA}
+.tbl tr:last-child td{border-bottom:0}
 .tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tscroll{overflow:auto;max-height:70vh}
-/* form */
-.field{display:flex;flex-direction:column;gap:5px}
-.field label{font-size:12px;font-weight:700}
-.inp{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
-.inp:focus{outline:2px solid var(--lav);border-color:var(--lav)}
-.seg{display:inline-flex;flex-wrap:wrap;background:#EEF2EF;border-radius:12px;padding:3px;gap:2px}
-.seg button{padding:6px 12px;border-radius:9px;font-weight:700;font-size:12.5px;color:var(--t2)}
-.seg button[aria-pressed="true"]{background:#fff;color:var(--bosco);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-/* alerts */
-.alert{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;padding:14px 16px;border-bottom:1px solid var(--line)}
+.tbl td:first-child,.tbl th:first-child{padding-left:20px}.tbl td:last-child,.tbl th:last-child{padding-right:20px}
+.tbl .name{font-weight:700;text-align:left;line-height:1.3}
+.tbl .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.tscroll{overflow:auto;max-height:72vh;scrollbar-width:thin}
+.prodlink{text-align:left;font-weight:700;line-height:1.3;transition:color .15s}.prodlink:hover{color:var(--viola)}
+
+/* ---------- campi ---------- */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12.5px;font-weight:700}
+.inp{border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:#fff;min-width:0;min-height:40px;transition:border-color .15s,box-shadow .15s}
+.inp:focus{outline:none;border-color:var(--lav);box-shadow:0 0 0 3px var(--lavc)}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
+.seg{display:inline-flex;background:#E9EFEB;border-radius:13px;padding:3px;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;padding:7px 13px;border-radius:10px;font-weight:700;font-size:13px;color:var(--t2);white-space:nowrap;transition:background .18s,color .18s,box-shadow .18s}
+.seg button:hover{color:var(--bosco)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--bosco);box-shadow:0 1px 3px rgba(11,59,38,.12)}
+
+/* ---------- avvisi ---------- */
+.alert{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 20px;border-bottom:1px solid var(--line2);transition:background .15s}
+.alert:hover{background:#FBFDFC}
 .alert:last-child{border-bottom:0}
+.alert .ttl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.alert .ttl b{font-size:15px;line-height:1.3}
+.alert .act{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;max-width:360px}
 .dot{width:10px;height:10px;border-radius:99px;margin-top:6px}
 .d-critico{background:var(--rosso)} .d-alto{background:var(--arancio)} .d-medio{background:var(--lav)} .d-info{background:var(--grigio)}
-.opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.opt{font-size:12px;border:1px dashed var(--line);border-radius:10px;padding:4px 8px;color:var(--t2)}
+.opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.opt{font-size:12.5px;border:1px dashed #D5E2DA;border-radius:10px;padding:4px 9px;color:var(--t2)}
+.opt.best{border-style:solid;border-color:var(--verde);background:#F3FBF6}
 .opt b{color:var(--bosco)}
-/* modal */
-.scrim{position:fixed;inset:0;background:rgba(11,59,38,.35);display:grid;place-items:center;padding:20px;z-index:20}
-.modal{background:#fff;border-radius:22px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 80px -20px rgba(11,59,38,.5)}
+
+/* ---------- finestre e messaggi ---------- */
+.scrim{position:fixed;inset:0;background:rgba(11,59,38,.38);backdrop-filter:blur(2px);display:grid;place-items:center;padding:20px;z-index:40;animation:fade .2s ease}
+.scrim.out{animation:fadeout .18s ease forwards}
+.modal{background:#fff;border-radius:24px;padding:24px;width:min(560px,100%);max-height:88vh;overflow:auto;box-shadow:0 30px 80px -20px rgba(11,59,38,.5);animation:pop .26s var(--ease)}
+.scrim.out .modal{animation:popout .18s ease forwards}
 .modal.wide{width:min(980px,100%)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--bosco);color:#fff;padding:10px 16px;border-radius:12px;font-weight:500;z-index:30;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
-.empty{padding:28px;text-align:center;color:var(--t2)}
-.note{background:var(--lavx);border:1px solid var(--lavc);border-radius:14px;padding:12px 14px;font-size:13px}
-.lock{background:var(--lavx);border:1px dashed var(--lav);border-radius:14px;padding:14px;font-size:13px}
-.src{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center}
-.ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--menta);color:var(--verdet)}
-.legend-line{font-size:11.5px;color:var(--t2);text-align:center;margin-top:2px}
+.modal h2{font-size:20px}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+@keyframes fade{from{opacity:0}} @keyframes fadeout{to{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes popout{to{opacity:0;transform:translateY(8px) scale(.98)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--bosco);color:#fff;padding:12px 18px;border-radius:14px;font-weight:500;z-index:50;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);max-width:min(520px,calc(100vw - 32px));transition:opacity .22s,transform .3s var(--ease);display:flex;gap:10px;align-items:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast svg{color:var(--verde);flex:none}
+.empty{padding:32px 20px;text-align:center;color:var(--t2)}
+.note{background:var(--lavx);border:1px solid var(--lavc);border-radius:14px;padding:13px 16px;font-size:13.5px}
+.lock{background:var(--lavx);border:1px dashed var(--lav);border-radius:14px;padding:14px 16px;font-size:13.5px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.src{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:16px;align-items:center}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--menta);color:var(--verdet)}
+.legend-line{font-size:12px;color:var(--t2);text-align:center;margin-top:8px;line-height:1.5}
 .bar-bg{height:8px;background:#EEF2EF;border-radius:99px;overflow:hidden}
-.bar-fg{height:100%;background:var(--verdet);border-radius:99px}
+.bar-fg{height:100%;background:var(--verdet);border-radius:99px;transition:width .6s var(--ease)}
 svg text{font-family:var(--txt)}
-.legend{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
-.legend span.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
-.mobilebar{display:none}
-@media (max-width:1100px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
-@media (max-width:820px){
-  .app{grid-template-columns:1fr;background:none}
-  .side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;align-items:center}
-  .brand{padding:0 8px 0 4px}.brand b{font-size:18px}
-  .nav{width:auto;white-space:nowrap;padding:8px 10px}
-  .shopbox{display:none}.side .applinks{margin:0 0 0 6px}.applinks a{flex:none;padding:6px 8px}
-  .main{padding:18px 14px 50px}.g2e{grid-template-columns:1fr}
-  .alert{grid-template-columns:auto 1fr}.alert .act{grid-column:2}
+.legend{display:flex;flex-direction:column;gap:7px;font-size:13px}
+.legend .row{gap:8px}
+.legend span.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.stat3{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+.stat3 .v{font-weight:700;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat3 .l{font-size:12.5px;color:var(--t2);margin-top:3px;line-height:1.35}
+
+/* grafico a barre del valore in scadenza (HTML: nitido a ogni larghezza) */
+.vbars{display:flex;align-items:flex-end;gap:clamp(4px,1vw,12px);height:210px;padding-top:24px}
+.vbars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
+.vbars i{display:block;width:min(100%,46px);border-radius:8px 8px 4px 4px;transform-origin:bottom;animation:grow .6s var(--ease) both}
+.vbars b{font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vbars span{font-size:12px;color:var(--t2);white-space:nowrap}
+@keyframes grow{from{transform:scaleY(0)}}
+.donut{display:flex;gap:18px 22px;align-items:center;flex-wrap:wrap}
+.donut svg{flex:none}
+.donut .legend{flex:1 1 180px}
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px 18px}
+.chips span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--t2)}
+.pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px 18px;flex:1 1 420px}
+.pstats .l{font-size:12px;color:var(--t2)} .pstats b{font-size:16.5px;font-variant-numeric:tabular-nums}
+
+/* ---------- barra in basso (tablet e telefono) ---------- */
+.mbar,.tabbar{display:none}
+@media (max-width:1180px){ :root{--side:212px} }
+@media (max-width:1100px){.g2{grid-template-columns:1fr}}
+/* tabelle larghe: sotto i 1180 px ogni riga diventa una scheda con le etichette */
+@media (max-width:1180px){
+  .tbl.rsp-md thead{display:none}
+  .tbl.rsp-md,.tbl.rsp-md tbody{display:block}
+  .tbl.rsp-md tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px;padding:14px 16px;border-bottom:1px solid var(--line2)}
+  .tbl.rsp-md tr:last-child{border-bottom:0}
+  .tbl.rsp-md td{display:block;padding:0!important;border:0;text-align:left!important;white-space:normal}
+  .tbl.rsp-md td::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--t2);font-weight:500;margin-bottom:1px}
+  .tbl.rsp-md td.full{grid-column:1/-1}
+  .tbl.rsp-md td.full::before,.tbl.rsp-md td:empty::before,.tbl.rsp-md td.nolbl::before{display:none}
+  .tbl.rsp-md td:empty{display:none}
+  .tbl.rsp-md .acts{justify-content:flex-start}
+  .tbl.rsp-md tbody tr:hover td{background:none}
 }
-@media print{.side,.btn{display:none!important}.app{display:block}}
+/* tutte le tabelle: su telefono ogni riga diventa una scheda */
+@media (max-width:760px){
+  .tbl.rsp thead{display:none}
+  .tbl.rsp,.tbl.rsp tbody{display:block}
+  .tbl.rsp tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px;padding:14px 16px;border-bottom:1px solid var(--line2)}
+  .tbl.rsp tr:last-child{border-bottom:0}
+  .tbl.rsp td{display:block;padding:0!important;border:0;text-align:left!important;white-space:normal}
+  .tbl.rsp td::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--t2);font-weight:500;margin-bottom:1px}
+  .tbl.rsp td.full{grid-column:1/-1}
+  .tbl.rsp td.full::before,.tbl.rsp td:empty::before,.tbl.rsp td.nolbl::before{display:none}
+  .tbl.rsp td:empty{display:none}
+  .tbl.rsp .acts{justify-content:flex-start}
+  .tbl.rsp tbody tr:hover td{background:none}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr;background:none}
+  .side{display:none}
+  .mbar{display:flex;position:sticky;top:0;z-index:30;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:var(--bosco);color:#fff}
+  .mbar .shop{font-size:12.5px;color:#CFE9DA;text-align:right;line-height:1.3}
+  .mbar .shop b{color:#fff;display:block;font-size:13px}
+  .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;font-size:11px;font-weight:700;color:var(--t2);position:relative;transition:color .15s,background .15s}
+  .tabbar button[aria-current="page"]{color:var(--bosco);background:var(--menta)}
+  .tabbar .cnt{position:absolute;top:2px;left:calc(50% + 6px);background:var(--viola);color:#fff;font-size:10px;border-radius:99px;padding:0 5px;min-width:16px;line-height:16px}
+  .main{padding:20px 16px 110px}
+  #toast{bottom:88px}
+  .g2e{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}
+  .alert{grid-template-columns:10px minmax(0,1fr);padding:16px}
+  .alert .act{grid-column:2;justify-content:flex-start;max-width:none}
+  .src{grid-template-columns:46px minmax(0,1fr)}.src > :last-child{grid-column:1/-1}
+  .scrim{place-items:end center;padding:0}
+  .modal{border-radius:24px 24px 0 0;width:100%!important;max-height:92vh;padding:22px 18px calc(22px + env(safe-area-inset-bottom));animation:sheet .3s var(--ease)}
+  .scrim.out .modal{animation:sheetout .2s ease forwards}
+  .mfoot .btn{flex:1}
+  .vbars{height:190px}.vbars b{font-size:10.5px}
+  .card{padding:16px}
+  .chead.pad{padding:14px 16px 4px}
+  .tbl td:first-child,.tbl th:first-child{padding-left:16px}.tbl td:last-child,.tbl th:last-child{padding-right:16px}
+}
+@keyframes sheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes sheetout{to{transform:translateY(60px);opacity:0}}
+@media (max-width:480px){.vbars .c:nth-child(n+8){display:none}.vbars span{font-size:11px}
+  .k4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.k4 .card{padding:14px}.kpi .val{font-size:19px}.kpi .lbl,.kpi .tiny{font-size:11.5px}}
+@media (max-width:420px){.top .acts .btn{flex:1 0 auto}.k4{gap:12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.side,.btn,.tabbar,.mbar{display:none!important}.app{display:block}}
 </style>
 </head>
 <body>
@@ -157,6 +289,9 @@ const IC = {
   cloud: '<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/>',
   down: '<path d="M12 4v12"/><path d="M6 11l6 6 6-6"/><path d="M4 20h16"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  dots: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  arrow: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
   ext: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
@@ -256,23 +391,68 @@ const sig = a => a.kind + '|' + (a.qty || '') + '|' + (a.unsold || '');
 /* ---------- interfaccia ---------- */
 const NAV = [['panoramica', 'home', 'Panoramica'], ['magazzino', 'box', 'Magazzino'], ['avvisi', 'bell', 'Da gestire'], ['previsioni', 'chart', 'Previsioni'], ['marketplace', 'shop', 'Marketplace'], ['collegamenti', 'plug', 'Gestionale'], ['impostazioni', 'gear', 'Impostazioni']];
 const PLAN = { base: 'Base · Monitora', plus: 'Plus · Agisci', pro: 'Pro · Previeni' };
+const TABS = ['panoramica', 'magazzino', 'avvisi', 'previsioni', 'marketplace'];
+const $ = id => document.getElementById(id);
+let lastView = null, built = false;
+function shell() {
+  $('root').innerHTML = `<div class="app"><nav class="side" id="side" aria-label="Sezioni"></nav><div class="col"><header class="mbar" id="mbar"></header><main class="main" id="main"></main></div></div>
+  <nav class="tabbar" id="tabbar" aria-label="Sezioni"></nav><div id="layer"></div><div id="toast" role="status" aria-live="polite"></div>`;
+  built = true;
+}
+function badges() {
+  return { avvisi: R.open.filter(a => a.level === 'critico' || a.level === 'alto').length,
+    marketplace: mkOrders().filter(o => o.state === 'prenotato' && (o.items || []).some(i => String(i.o).startsWith('sw-'))).length };
+}
 function render() {
   if (!R) recompute();
-  const openMk = mkOrders().filter(o => o.state === 'prenotato' && (o.items || []).some(i => String(i.o).startsWith('sw-'))).length;
-  const crit = R.open.filter(a => a.level === 'critico' || a.level === 'alto').length;
-  const src = ST.source || {};
-  document.getElementById('root').innerHTML = `<div class="app">
-  <nav class="side" aria-label="Sezioni">
-    <div class="brand">${LOGOFULL(26, true)}</div>
-    ${NAV.map(([k, i, t]) => `<button class="nav" data-a="nav" data-v="${k}" ${U.view === k ? 'aria-current="page"' : ''}>${ic(i)}${t}${k === 'avvisi' && crit ? `<span class="cnt">${crit}</span>` : ''}${k === 'marketplace' && openMk ? `<span class="cnt">${openMk}</span>` : ''}</button>`).join('')}
-    <div class="shopbox"><b>${esc(ST.shop.name)}</b>${src.label ? (src.kind === 'esempio' ? 'Dati di esempio' : 'Collegato: ' + esc(src.label)) : 'Nessun gestionale collegato'}<br>${src.at ? 'Ultimo aggiornamento ' + fmtD(src.at) : ''}<br>Piano ${esc(PLAN[ST.settings.plan])}${DEMO ? `<button data-a="restart" style="display:block;margin-top:8px;color:#9BD9B0;font-weight:700;font-size:12px">↺ Ricomincia la demo</button>` : ''}</div>
-    ${DEMO ? '' : `<div class="applinks"><a href="lettore.html">${ic('scan', 15)} Lettore</a><a href="marketplace/">${ic('shop', 15)} Marketplace</a></div>`}
-  </nav>
-  <main class="main">${VIEWS[U.view] ? VIEWS[U.view]() : VIEWS.panoramica()}</main></div>
-  ${U.modal ? `<div class="scrim" data-a="scrim"><div class="modal ${U.modal.wide ? 'wide' : ''}" role="dialog" aria-modal="true">${MODALS[U.modal.k](U.modal)}</div></div>` : ''}
-  ${U.toast ? `<div class="toast" role="status">${U.toast}</div>` : ''}`;
+  if (!built) shell();
+  const B = badges(), src = ST.source || {};
+  const cnt = k => B[k] ? `<span class="cnt">${B[k]}</span>` : '';
+  $('side').innerHTML = `<div class="brand">${LOGOFULL(26, true)}</div>
+    ${NAV.map(([k, i, t]) => `<button class="nav" data-a="nav" data-v="${k}" ${U.view === k ? 'aria-current="page"' : ''}>${ic(i, 19)}<span>${t}</span>${cnt(k)}</button>`).join('')}
+    <div class="shopbox"><b>${esc(ST.shop.name)}</b>${src.label ? (src.kind === 'esempio' ? 'Dati di esempio' : 'Collegato a ' + esc(src.label)) : 'Nessun gestionale collegato'}<br>${src.at ? 'Aggiornato il ' + fmtD(src.at) : ''}<br>Piano ${esc(PLAN[ST.settings.plan])}${DEMO ? `<br><button class="restart" data-a="restart">${ic('refresh', 14)} Ricomincia la demo</button>` : ''}</div>
+    ${DEMO ? '' : `<div class="applinks"><a href="lettore.html">${ic('scan', 15)} Lettore</a><a href="marketplace/">${ic('shop', 15)} Marketplace</a></div>`}`;
+  $('mbar').innerHTML = `${LOGOFULL(22, true)}<div class="shop"><b>${esc(ST.shop.name)}</b>${DEMO ? 'Demo · ' : ''}${esc(PLAN[ST.settings.plan])}</div>`;
+  const inMore = !TABS.includes(U.view);
+  $('tabbar').innerHTML = NAV.filter(([k]) => TABS.includes(k)).map(([k, i, t]) => `<button data-a="nav" data-v="${k}" ${U.view === k ? 'aria-current="page"' : ''}>${ic(i, 21)}${t === 'Da gestire' ? 'Da fare' : t === 'Panoramica' ? 'Oggi' : t}${B[k] ? `<span class="cnt">${B[k]}</span>` : ''}</button>`).join('')
+    + `<button data-a="more" ${inMore ? 'aria-current="page"' : ''}>${ic('dots', 21)}Altro</button>`;
+  // contenuto: conserva lo scorrimento delle tabelle e il campo attivo
+  const main = $('main'); const keep = [...main.querySelectorAll('.tscroll')].map(e => e.scrollTop);
+  const enter = lastView !== U.view; lastView = U.view;
+  main.innerHTML = `<div class="view ${enter ? 'enter' : ''}">${VIEWS[U.view] ? VIEWS[U.view]() : VIEWS.panoramica()}</div>`;
+  if (!enter) main.querySelectorAll('.tscroll').forEach((e, i) => { if (keep[i]) e.scrollTop = keep[i]; });
+  labelTables(main); drawFigs();
+  renderLayer();
 }
-let tt; function toast(t) { U.toast = t; render(); clearTimeout(tt); tt = setTimeout(() => { U.toast = null; render(); }, 3200); }
+/* finestre: si aprono e si chiudono con un'animazione, senza ridisegnare la pagina */
+let layerKey = null, closing = null;
+function renderLayer() {
+  const L = $('layer');
+  if (!U.modal) {
+    const sc = L.querySelector('.scrim');
+    if (sc && !sc.classList.contains('out')) { sc.classList.add('out'); clearTimeout(closing); closing = setTimeout(() => { if (!U.modal) { L.innerHTML = ''; layerKey = null; } }, 190); }
+    return;
+  }
+  clearTimeout(closing);
+  const html = MODALS[U.modal.k](U.modal), key = U.modal.k + '|' + (U.modal.id || U.modal.c || '');
+  const sc = L.querySelector('.scrim');
+  if (sc && layerKey === key && !sc.classList.contains('out')) { sc.querySelector('.modal').innerHTML = html; }
+  else { L.innerHTML = `<div class="scrim" data-a="scrim"><div class="modal ${U.modal.wide ? 'wide' : ''}" role="dialog" aria-modal="true">${html}</div></div>`; layerKey = key; }
+  labelTables(L); drawFigs();
+}
+/* su telefono le tabelle diventano schede: ogni cella prende il nome della sua colonna */
+function labelTables(root) {
+  root.querySelectorAll('table.rsp,table.rsp-md').forEach(t => {
+    const h = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (h[i] && !td.dataset.l) td.dataset.l = h[i]; }));
+  });
+}
+let tt;
+function toast(t) {
+  render();
+  const e = $('toast'); e.innerHTML = ic('check', 18) + '<span>' + t + '</span>'; e.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => e.classList.remove('show'), 3000);
+}
 function hello() { const h = new Date().getHours(); return h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'; }
 const longDate = () => new Date(TODAY + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
 const levelPill = l => `<span class="pill p-${l === 'critico' ? 'crit' : l}">${{ critico: 'Urgente', alto: 'Entro 90 gg', medio: 'Da tenere d’occhio', info: 'Info' }[l]}</span>`;
@@ -285,39 +465,37 @@ const VIEWS = {};
 /* ---------- Panoramica ---------- */
 VIEWS.panoramica = () => {
   const s = R.summary;
-  return `<div class="top"><div><h1 class="u">${hello()}, ${esc(ST.shop.name)}</h1><p class="mut" style="margin-top:4px">${longDate()} · ecco cosa conviene fare oggi</p></div>
-   <div class="row wrap">${DEMO ? '<span class="pill p-lav">Demo · dati di esempio</span>' : ST.sample ? '<span class="pill p-lav">Dati di esempio</span>' : ''}<span class="pill p-ok">● Magazzino aggiornato ${ST.source ? fmtD(ST.source.at) : ''}</span><button class="btn b-dark" data-a="digest">${ic('mail', 16)} Riepilogo avvisi</button></div></div>
+  return `<div class="top"><div><h1 class="u">${hello()}, ${esc(ST.shop.name)}</h1><p class="sub">${longDate()} · ecco cosa conviene fare oggi</p></div>
+   <div class="acts">${DEMO ? '<span class="pill p-lav">Demo · dati di esempio</span>' : ST.sample ? '<span class="pill p-lav">Dati di esempio</span>' : ''}<span class="pill p-ok">● Aggiornato ${ST.source ? fmtD(ST.source.at) : ''}</span><button class="btn b-dark" data-a="digest">${ic('mail', 16)} Riepilogo avvisi</button></div></div>
   <div class="grid k4">
-   <div class="card kpi"><div class="lbl">Valore del magazzino</div><div class="val">${eur(s.totalValue)}</div><div class="tiny mut">${s.units} confezioni · ${s.products} prodotti · a costo d’acquisto</div></div>
-   <div class="card kpi warn"><div class="lbl">A rischio entro 90 giorni</div><div class="val">${eur(s.at90)}</div><div class="tiny mut">entro 30 gg ${eur(s.at30)} · entro 180 gg ${eur(s.at180)}</div></div>
-   <div class="card kpi bad"><div class="lbl">Scaduti da gestire</div><div class="val">${eur(s.expiredValue)}</div><div class="tiny mut">${s.expiredUnits} pezzi · reso, Assinde o smaltimento</div></div>
-   <div class="card kpi good"><div class="lbl">Recuperato questo mese</div><div class="val">${eur(recoveredMonth())}</div><div class="tiny mut">Marketplace, resi e sconti al banco · potenziale ${eur(s.recoverable)}</div></div>
+   <div class="card kpi"><div class="lbl">Valore del magazzino</div><div class="val">${eur(s.totalValue)}</div><div class="tiny mut">${s.units.toLocaleString('it-IT')} confezioni · ${s.products} prodotti</div></div>
+   <div class="card kpi warn"><div class="lbl">A rischio entro 90 giorni</div><div class="val">${eur(s.at90)}</div><div class="tiny mut">entro 30 gg ${eur(s.at30)}</div></div>
+   <div class="card kpi bad"><div class="lbl">Scaduti da gestire</div><div class="val">${eur(s.expiredValue)}</div><div class="tiny mut">${s.expiredUnits} pezzi da rendere o smaltire</div></div>
+   <div class="card kpi good"><div class="lbl">Recuperato questo mese</div><div class="val">${eur(recoveredMonth())}</div><div class="tiny mut">ancora recuperabili ${eur(s.recoverable)}</div></div>
   </div>
-  <div class="grid g2" style="margin-top:14px">
-   <div class="card"><div class="row between"><div class="h3">Valore che raggiunge la data, mese per mese</div><span class="tiny mut">Euro, prezzo d’acquisto</span></div>${barsExpiry()}<div class="legend-line">Rosso: scaduti · Arancione: entro 60 giorni · Lilla: da 2 a 4 mesi · Verde: oltre 4 mesi</div></div>
-   <div class="card"><div class="row between"><div class="h3">Categorie in magazzino</div><span class="tiny mut">per valore</span></div>${donut()}</div>
+  <div class="grid g2 mt">
+   <div class="card"><div class="chead"><div class="h3">Valore che raggiunge la data</div><span class="tiny mut">mese per mese · prezzo d’acquisto</span></div>${barsExpiry()}<div class="legend-line">Rosso: scaduti · Arancione: entro 60 giorni · Lilla: da 2 a 4 mesi · Verde: oltre 4 mesi</div></div>
+   <div class="card"><div class="chead"><div class="h3">Categorie in magazzino</div><span class="tiny mut">per valore</span></div>${donut()}</div>
   </div>
-  <div class="card" style="margin-top:14px;padding:6px 0 0">
-   <div class="row between" style="padding:12px 18px 6px"><div class="h3">Da gestire oggi</div><button class="tiny mut" data-a="nav" data-v="avvisi">Ordinati per urgenza · ${R.open.length} avvisi ›</button></div>
+  <div class="card flat mt">
+   <div class="chead pad"><div class="h3">Da gestire oggi</div><button class="link row" style="gap:6px" data-a="nav" data-v="avvisi">Tutti gli avvisi (${R.open.length}) ${ic('arrow', 15)}</button></div>
    ${alertsTable(R.open.slice(0, 7))}
   </div>
-  <div class="grid g2e" style="margin-top:14px">
-   <div class="card"><div class="h3">Previsione della domanda</div><p class="small mut" style="margin:4px 0 12px">Calcolata su vendite delle ultime 104 settimane, stagionalità di prodotto e categoria, rotazione.</p>
-    <div class="row" style="gap:24px;align-items:flex-start"><div>${accMini()}</div>
-    <div class="grow">${speedBars()}</div></div></div>
-   <div class="card"><div class="h3">Marketplace Clessi</div>${mkMini()}</div>
+  <div class="grid g2e mt">
+   <div class="card"><div class="chead"><div class="h3">Previsione della domanda</div><button class="link row" style="gap:6px" data-a="nav" data-v="previsioni">Dettagli ${ic('arrow', 15)}</button></div><p class="small mut">Vendite degli ultimi due anni, stagionalità di prodotto e categoria, rotazione.</p>
+    <div class="stat3" style="margin:16px 0 18px">${accMini()}</div>${speedBars()}</div>
+   <div class="card"><div class="chead"><div class="h3">Marketplace Clessi</div></div>${mkMini()}</div>
   </div>`;
 };
 function barsExpiry() {
   const s = R.summary; const months = [];
   const d0 = C.toD(TODAY);
   for (let i = 0; i < 8; i++) { const d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + i, 1)); const k = d.toISOString().slice(0, 7); months.push([d.toLocaleDateString('it-IT', { month: 'short', timeZone: 'UTC' }), s.byMonth[k] || 0, i]); }
-  const data = [['Scaduti', s.expiredValue, -1]].concat(months);
+  const data = [['scaduti', s.expiredValue, -1]].concat(months);
   const max = Math.max(1, ...data.map(x => x[1]));
-  const W = 560, H = 200, bw = W / data.length;
-  return `<svg viewBox="0 0 ${W} ${H + 30}" width="100%" role="img" aria-label="Valore in scadenza per mese">
-   ${data.map((x, i) => { const h = Math.max(2, x[1] / max * H * .82); const col = x[2] < 0 ? '#B4222C' : x[2] <= 1 ? '#E49A39' : x[2] <= 3 ? '#B9A6FF' : '#9BD9B0';
-     return `<rect x="${i * bw + bw * .18}" y="${H - h}" width="${bw * .64}" height="${h}" rx="6" fill="${col}"/><text x="${i * bw + bw / 2}" y="${H - h - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3B26">${x[1] ? Math.round(x[1]).toLocaleString('it-IT') + ' €' : ''}</text><text x="${i * bw + bw / 2}" y="${H + 18}" text-anchor="middle" font-size="11.5" fill="#5B6B63">${x[0]}</text>`; }).join('')}</svg>`;
+  const short = v => v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString('it-IT') + 'k' : Math.round(v).toLocaleString('it-IT');
+  return `<div class="vbars" role="img" aria-label="Valore in scadenza per mese">${data.map((x, i) => { const col = x[2] < 0 ? '#B4222C' : x[2] <= 1 ? '#E49A39' : x[2] <= 3 ? '#B9A6FF' : '#9BD9B0';
+    return `<div class="c" title="${x[0]}: ${eur(x[1])}"><b>${x[1] ? short(x[1]) + ' €' : '–'}</b><i style="height:${Math.max(3, x[1] / max * 100 * .86)}%;background:${col};animation-delay:${i * 20}ms"></i><span>${x[0]}</span></div>`; }).join('')}</div>`;
 }
 /* solo colori del brand, abbinati alle categorie come nel mockup */
 const CATCOL = { Integratori: '#1F7A4C', Dermocosmesi: '#9BD9B0', 'Farmaci da banco': '#B9A6FF', Infanzia: '#5B3FD0', Igiene: '#E49A39', 'Dispositivi medici': '#CCD7D3', Erboristeria: '#0B3B26', 'Farmaci con ricetta': '#ECE6FF', 'Alimenti speciali': '#FFE1CC', Sport: '#1E5A3E', Veterinaria: '#DDF5E6' };
@@ -327,32 +505,32 @@ function donut() {
   let a0 = -Math.PI / 2; const r = 62, cx = 80, cy = 80;
   const arcs = e.map(([k, v]) => { const a1 = a0 + v / tot * Math.PI * 2; const large = a1 - a0 > Math.PI ? 1 : 0;
     const p = `M${cx + r * Math.cos(a0)} ${cy + r * Math.sin(a0)} A${r} ${r} 0 ${large} 1 ${cx + r * Math.cos(a1 - .0001)} ${cy + r * Math.sin(a1 - .0001)}`; a0 = a1; return `<path d="${p}" stroke="${CATCOL[k] || '#ccc'}" stroke-width="24" fill="none"/>`; }).join('');
-  return `<div class="row" style="gap:18px;margin-top:10px;align-items:center"><svg viewBox="0 0 160 160" width="150" height="150" role="img" aria-label="Valore per categoria">${arcs}<text x="80" y="80" text-anchor="middle" font-weight="700" font-size="20" fill="#0B3B26">${R.summary.products}</text><text x="80" y="96" text-anchor="middle" font-size="11" fill="#5B6B63">prodotti</text></svg>
-   <div class="legend grow">${e.slice(0, 8).map(([k, v]) => `<div class="row between"><span class="row" style="gap:7px"><span class="sw" style="background:${CATCOL[k] || '#ccc'}"></span>${esc(k)}</span><b>${Math.round(v / tot * 100)}%</b></div>`).join('')}</div></div>`;
+  return `<div class="donut"><svg viewBox="0 0 160 160" width="150" height="150" role="img" aria-label="Valore per categoria">${arcs}<text x="80" y="80" text-anchor="middle" font-weight="700" font-size="20" fill="#0B3B26">${R.summary.products}</text><text x="80" y="96" text-anchor="middle" font-size="11" fill="#5B6B63">prodotti</text></svg>
+   <div class="legend">${e.slice(0, 8).map(([k, v]) => `<div class="row between"><span class="row"><span class="sw" style="background:${CATCOL[k] || '#ccc'}"></span>${esc(k)}</span><b class="tab">${Math.round(v / tot * 100)}%</b></div>`).join('')}</div></div>`;
 }
 function speedBars() {
   const P = Object.values(R.products).filter(p => p.stock > 0); const tot = P.reduce((s, p) => s + p.stock * (p.product.cost || 0), 0) || 1;
   return ['veloce', 'media', 'lenta', 'ferma'].map(k => { const v = P.filter(p => p.speed === k).reduce((s, p) => s + p.stock * (p.product.cost || 0), 0);
-    return `<div style="margin-bottom:7px"><div class="row between tiny"><span>Rotazione ${SPEED[k][1].toLowerCase()} <span class="mut">· ${P.filter(p => p.speed === k).length} prodotti</span></span><b>${eur(v)}</b></div><div class="bar-bg"><div class="bar-fg" style="width:${v / tot * 100}%;background:${{ veloce: '#1F7A4C', media: '#B9A6FF', lenta: '#E49A39', ferma: '#B4222C' }[k]}"></div></div></div>`; }).join('');
+    return `<div style="margin-bottom:10px"><div class="row between small" style="margin-bottom:4px;flex-wrap:wrap;gap:2px 10px"><span>Rotazione ${SPEED[k][1].toLowerCase()} <span class="mut">· ${P.filter(p => p.speed === k).length} prodotti</span></span><b class="tab">${eur(v)}</b></div><div class="bar-bg"><div class="bar-fg" style="width:${v / tot * 100}%;background:${{ veloce: '#1F7A4C', media: '#B9A6FF', lenta: '#E49A39', ferma: '#B4222C' }[k]}"></div></div></div>`; }).join('');
 }
 function mkMini() {
   const offs = Object.keys(ST.offers).filter(id => !ST.offers[id].removed && lotById(id));
   const ord = mkOrders().filter(o => (o.items || []).some(i => String(i.o).startsWith('sw-')));
   const sold = ST.log.filter(x => x.kind === 'marketplace').reduce((s, x) => s + x.recovered, 0);
-  return `<div class="grid" style="grid-template-columns:repeat(3,1fr);margin:12px 0">
-   <div><div class="u" style="font-size:22px">${offs.length}</div><div class="tiny mut">lotti in vetrina</div></div>
-   <div><div class="u" style="font-size:22px">${ord.filter(o => OPEN.includes(o.state)).length}</div><div class="tiny mut">ordini da preparare o ritirare</div></div>
-   <div><div class="u" style="font-size:22px">${eur(sold)}</div><div class="tiny mut">incassato, al netto della commissione</div></div></div>
-   <div class="row"><button class="btn b-gr b-sm" data-a="nav" data-v="marketplace">Gestisci ordini</button><a class="btn b-ghost b-sm" href="${DEMO ? MK_APP : 'marketplace/'}" target="_blank" rel="noopener">${ic('ext', 14)} ${DEMO ? 'Vedi l’app dei clienti' : 'Apri il Marketplace'}</a></div>`;
+  return `<div class="stat3" style="margin:4px 0 18px">
+   <div><div class="v">${offs.length}</div><div class="l">lotti in vetrina</div></div>
+   <div><div class="v">${ord.filter(o => OPEN.includes(o.state)).length}</div><div class="l">ordini da preparare o ritirare</div></div>
+   <div><div class="v">${eur(sold)}</div><div class="l">incassato, al netto della commissione</div></div></div>
+   <div class="row wrap"><button class="btn b-gr b-sm" data-a="nav" data-v="marketplace">Gestisci ordini</button><a class="btn b-ghost b-sm" href="${DEMO ? MK_APP : 'marketplace/'}" target="_blank" rel="noopener">${ic('ext', 14)} ${DEMO ? 'Vedi l’app dei clienti' : 'Apri il Marketplace'}</a></div>`;
 }
 function alertsTable(list) {
   if (!list.length) return `<div class="empty">Niente di urgente: tutti i lotti si vendono in tempo secondo la previsione.</div>`;
   const sold90 = c => { const P = R.products[c]; return P ? P.past.y.slice(-13).reduce((a, b) => a + b, 0) : null; };
-  return `<div class="tscroll"><table class="tbl"><thead><tr><th>Prodotto</th><th>Lotto</th><th>Data</th><th class="num">Giacenza</th><th class="num">Valore</th><th>Stato</th><th class="num">Venduti negli ultimi 90 gg</th><th class="num">Previsti entro la data</th><th>Azione consigliata</th></tr></thead><tbody>
-   ${list.map(a => `<tr><td><b>${esc(a.product.name)}</b></td><td class="mono">${esc(a.lot || '—')}</td><td>${a.exp ? fmtD(a.exp) : '—'}</td>
+  return `<div class="tscroll"><table class="tbl rsp rsp-md"><thead><tr><th>Prodotto</th><th>Lotto</th><th>Data</th><th class="num">Giacenza</th><th class="num">Valore</th><th>Stato</th><th class="num">Venduti ultimi 90 gg</th><th class="num">Previsti entro la data</th><th>Azione consigliata</th></tr></thead><tbody>
+   ${list.map(a => `<tr><td class="name full">${esc(a.product.name)}</td><td class="mono">${esc(a.lot || '—')}</td><td class="nowrap">${a.exp ? fmtD(a.exp) : '—'}</td>
    <td class="num">${a.qty != null ? a.qty + ' pz' : ''}</td><td class="num">${eur(a.value)}</td><td>${a.kind === 'richiamo' ? '<span class="pill p-crit">Richiamato</span>' : a.days != null ? daysPill(a.days) : a.kind === 'ferma' ? '<span class="pill p-info">Fermo</span>' : ''}</td>
-   <td class="num">${a.code ? sold90(a.code) : ''}</td><td class="num">${a.expectedSold != null && a.days > 0 ? n1(a.expectedSold) + ' pz' : '—'}</td>
-   <td>${actBtn(a, true)}</td></tr>`).join('')}</tbody></table></div>`;
+   <td class="num">${a.code ? sold90(a.code) + ' pz' : ''}</td><td class="num">${a.expectedSold != null && a.days > 0 ? n1(a.expectedSold) + ' pz' : '—'}</td>
+   <td class="full nolbl">${actBtn(a, true)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function actBtn(a, small) {
   const cls = small ? 'b-sm' : '';
@@ -370,18 +548,19 @@ VIEWS.magazzino = () => {
   const sorters = { giorni: (a, b) => (a.days ?? 1e9) - (b.days ?? 1e9), valore: (a, b) => b.value - a.value, rischio: (a, b) => b.riskValue - a.riskValue, nome: (a, b) => a.product.name.localeCompare(b.product.name) };
   rows.sort(sorters[U.sort] || sorters.giorni);
   const cats = Array.from(new Set(R.lots.map(r => r.product.cat))).sort();
-  return `<div class="top"><div><h1 class="u">Magazzino</h1><p class="mut" style="margin-top:4px">${R.lots.length} lotti · ${eur(R.summary.totalValue)} · letto dal gestionale${ST.source ? ' il ' + fmtD(ST.source.at) : ''}</p></div>
-   <div class="row wrap"><button class="btn b-ghost" data-a="exportInv">${ic('down', 16)} Esporta CSV</button><button class="btn b-dark" data-a="nav" data-v="collegamenti">${ic('refresh', 16)} Aggiorna dal gestionale</button></div></div>
-  <div class="card" style="padding:12px 14px;margin-bottom:12px"><div class="row wrap">
-   <input class="inp grow" style="min-width:200px" placeholder="Cerca prodotto, lotto o codice" value="${esc(U.q)}" data-i="q" aria-label="Cerca">
+  return `<div class="top"><div><h1 class="u">Magazzino</h1><p class="sub">${R.lots.length} lotti · ${eur(R.summary.totalValue)} · letto dal gestionale${ST.source ? ' il ' + fmtD(ST.source.at) : ''}</p></div>
+   <div class="acts"><button class="btn b-ghost" data-a="exportInv">${ic('down', 16)} Esporta CSV</button><button class="btn b-dark" data-a="nav" data-v="collegamenti">${ic('refresh', 16)} Aggiorna dal gestionale</button></div></div>
+  <div class="card" style="padding:12px;margin-bottom:14px"><div class="filters">
+   <input class="inp" type="search" placeholder="Cerca prodotto, lotto o codice" value="${esc(U.q)}" data-i="q" aria-label="Cerca">
    <select class="inp" data-i="cat" aria-label="Categoria"><option value="">Tutte le categorie</option>${cats.map(c => `<option ${U.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
    <select class="inp" data-i="sort" aria-label="Ordina"><option value="giorni" ${U.sort === 'giorni' ? 'selected' : ''}>Per scadenza</option><option value="rischio" ${U.sort === 'rischio' ? 'selected' : ''}>Per valore a rischio</option><option value="valore" ${U.sort === 'valore' ? 'selected' : ''}>Per valore</option><option value="nome" ${U.sort === 'nome' ? 'selected' : ''}>Per nome</option></select></div></div>
-  <div class="card" style="padding:0"><div class="tscroll"><table class="tbl"><thead><tr><th>Prodotto</th><th>Codice</th><th>Lotto</th><th>Scadenza</th><th class="num">Pezzi</th><th class="num">Valore</th><th class="num">Venduti prev. entro data</th><th class="num">A rischio</th><th>Rotazione</th><th></th></tr></thead><tbody>
-   ${rows.map(r => { const P = R.products[r.code]; return `<tr><td><button style="text-align:left" data-a="prod" data-c="${esc(r.code)}"><b>${esc(r.product.name)}</b></button><div class="tiny mut">${esc(r.product.cat)}${r.lot.recalled ? ' · <b style="color:var(--rosso)">richiamato</b>' : ''}${ST.offers[r.lot.id] && !ST.offers[r.lot.id].removed ? ' · <b style="color:var(--verdet)">sul Marketplace</b>' : ''}</div></td>
-    <td class="mono">${esc(r.code)}</td><td class="mono">${esc(r.lot.lot)}</td><td>${r.lot.exp ? fmtD(r.lot.exp) : '—'} ${daysPill(r.days)}</td><td class="num">${r.lot.qty}</td><td class="num">${eur(r.value)}</td>
+  <p class="tiny mut" style="margin:0 2px 8px">${rows.length === R.lots.length ? rows.length + ' lotti' : rows.length + ' lotti su ' + R.lots.length}</p>
+  <div class="card flat"><div class="tscroll"><table class="tbl rsp rsp-md"><thead><tr><th>Prodotto</th><th>Codice</th><th>Lotto</th><th>Scadenza</th><th class="num">Pezzi</th><th class="num">Valore</th><th class="num">Venduti prima della data</th><th class="num">A rischio</th><th>Rotazione</th><th></th></tr></thead><tbody>
+   ${rows.map(r => { const P = R.products[r.code]; return `<tr><td class="full"><button class="prodlink" data-a="prod" data-c="${esc(r.code)}">${esc(r.product.name)}</button><div class="tiny mut">${esc(r.product.cat)}${r.lot.recalled ? ' · <b style="color:var(--rosso)">richiamato</b>' : ''}${ST.offers[r.lot.id] && !ST.offers[r.lot.id].removed ? ' · <b style="color:var(--verdet)">sul Marketplace</b>' : ''}</div></td>
+    <td class="mono">${esc(r.code)}</td><td class="mono">${esc(r.lot.lot)}</td><td><span class="nowrap">${r.lot.exp ? fmtD(r.lot.exp) : '—'}</span> ${daysPill(r.days)}</td><td class="num">${r.lot.qty}</td><td class="num">${eur(r.value)}</td>
     <td class="num">${r.days == null ? '—' : n1(r.expectedSold)}</td><td class="num">${r.unsoldUnits ? `<b style="color:var(--rosso)">${r.unsoldUnits} pz</b>` : '<span class="mut">0</span>'}</td>
     <td><span class="pill ${SPEED[P.speed][0]}">${SPEED[P.speed][1]}</span><div class="tiny mut">${isFinite(P.coverDays) ? Math.round(P.coverDays) + ' gg di copertura' : 'nessuna vendita'}</div></td>
-    <td>${C.MARKET_OK.has(r.product.cat) && r.days != null && r.days > 0 && !(ST.offers[r.lot.id] && !ST.offers[r.lot.id].removed) ? `<button class="btn b-ghost b-sm" data-a="pub" data-id="${r.lot.id}">Marketplace</button>` : ''}</td></tr>`; }).join('') || `<tr><td colspan="10" class="empty">Nessun lotto trovato.</td></tr>`}
+    <td class="full nolbl">${C.MARKET_OK.has(r.product.cat) && r.days != null && r.days > 0 && !(ST.offers[r.lot.id] && !ST.offers[r.lot.id].removed) ? `<div class="acts"><button class="btn b-ghost b-sm" data-a="pub" data-id="${r.lot.id}">${ic('shop', 14)} Marketplace</button></div>` : ''}</td></tr>`; }).join('') || `<tr><td colspan="10" class="empty full">Nessun lotto trovato.</td></tr>`}
    </tbody></table></div></div>`;
 };
 
@@ -392,21 +571,22 @@ VIEWS.avvisi = () => {
   const list = all.filter(a => lev === 'tutti' ? !a.isDone : lev === 'fatti' ? a.isDone || a.onMarket : a.level === lev && !a.isDone);
   const cnt = l => all.filter(a => a.level === l && !a.isDone).length;
   const notif = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
-  return `<div class="top"><div><h1 class="u">Da gestire</h1><p class="mut" style="margin-top:4px">Avvisi mirati per lotto: quanto venderai prima della data, secondo storico, stagione e rotazione, e cosa conviene fare del resto.</p></div>
-   <div class="row wrap"><button class="btn b-ghost" data-a="exportAlerts">${ic('down', 16)} CSV</button><button class="btn b-dark" data-a="digest">${ic('mail', 16)} Invia riepilogo</button></div></div>
-  <div class="row wrap" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Filtra">
+  return `<div class="top"><div><h1 class="u">Da gestire</h1><p class="sub">Per ogni lotto: quanto venderai prima della data, secondo storico, stagione e rotazione, e cosa conviene fare del resto.</p></div>
+   <div class="acts"><button class="btn b-ghost" data-a="exportAlerts">${ic('down', 16)} CSV</button><button class="btn b-dark" data-a="digest">${ic('mail', 16)} Invia riepilogo</button></div></div>
+  <div class="row wrap" style="margin-bottom:14px;gap:10px"><div class="seg" role="group" aria-label="Filtra">
    ${[['tutti', 'Tutti'], ['critico', 'Urgenti · ' + cnt('critico')], ['alto', 'Entro 90 gg · ' + cnt('alto')], ['medio', 'Da tenere d’occhio · ' + cnt('medio')], ['fatti', 'Gestiti']].map(([k, t]) => `<button data-a="lev" data-v="${k}" aria-pressed="${lev === k}">${t}</button>`).join('')}</div>
    <span class="grow"></span>${notif === 'granted' ? '<span class="pill p-ok">Notifiche attive su questo computer</span>' : notif === 'unsupported' ? '' : `<button class="btn b-ghost b-sm" data-a="notif">${ic('bell', 14)} Attiva le notifiche</button>`}</div>
-  ${ST.settings.plan === 'base' ? `<div class="lock" style="margin-bottom:12px"><b>Piano Base:</b> vedi i lotti a rischio e i valori. Con <b>Plus</b> Clessi indica per ogni lotto l’azione più conveniente (reso, sconto al banco, Marketplace) e pubblichi in un clic. <button class="btn b-vi b-sm" data-a="plan" data-v="plus" style="margin-left:8px">Prova Plus</button></div>` : ''}
-  <div class="card" style="padding:0">${list.map(alertRow).join('') || '<div class="empty">Nessun avviso in questa sezione.</div>'}</div>`;
+  ${ST.settings.plan === 'base' ? `<div class="lock" style="margin-bottom:14px"><span class="grow"><b>Piano Base:</b> vedi i lotti a rischio e i valori. Con <b>Plus</b> Clessi indica per ogni lotto l’azione più conveniente (reso, sconto al banco, Marketplace) e pubblichi in un clic.</span><button class="btn b-vi b-sm" data-a="plan" data-v="plus">Prova Plus</button></div>` : ''}
+  <div class="card flat">${list.map(alertRow).join('') || '<div class="empty">Nessun avviso in questa sezione.</div>'}</div>`;
 };
 function alertRow(a) {
   const opts = (a.options || []).slice(0, 4);
-  return `<div class="alert"><span class="dot d-${a.level}"></span><div style="min-width:0">
-   <div class="row wrap" style="gap:8px"><b style="font-size:14.5px">${esc(a.title)}</b>${levelPill(a.level)}${a.lot ? `<span class="mono mut">lotto ${esc(a.lot)}</span>` : ''}${a.prob != null && a.kind === 'scadenza' ? `<span class="tiny mut">probabilità di restare invenduto ${Math.round(a.prob * 100)}%</span>` : ''}</div>
-   <p class="small" style="margin-top:4px">${esc(a.text)}</p>
-   ${opts.length > 1 ? `<div class="opts">${opts.map((o, i) => `<span class="opt">${i === 0 ? '★ ' : ''}${esc(o.label)}: recuperi circa <b>${eur(o.recover)}</b></span>`).join('')}</div>` : ''}
-   </div><div class="act row wrap" style="justify-content:flex-end">${actBtn(a)}${!a.isDone && !a.onMarket ? `<button class="btn b-ghost b-sm" data-a="snooze" data-id="${esc(a.id)}" title="Nascondi per 7 giorni">Rimanda</button>` : ''}${a.code ? `<button class="btn b-ghost b-sm" data-a="prod" data-c="${esc(a.code)}">Previsione</button>` : ''}</div></div>`;
+  return `<div class="alert"><span class="dot d-${a.level}"></span><div>
+   <div class="ttl"><b>${esc(a.title)}</b>${levelPill(a.level)}${a.lot ? `<span class="mono mut">lotto ${esc(a.lot)}</span>` : ''}</div>
+   <p class="small" style="margin-top:5px">${esc(a.text)}</p>
+   ${opts.length > 1 ? `<div class="opts">${opts.map((o, i) => `<span class="opt ${i ? '' : 'best'}">${i === 0 ? '★ ' : ''}${esc(o.label)}: <b>${eur(o.recover)}</b></span>`).join('')}</div>` : ''}
+   ${a.prob != null && a.kind === 'scadenza' ? `<p class="tiny mut" style="margin-top:7px">Probabilità che resti invenduto: ${Math.round(a.prob * 100)}%</p>` : ''}
+   </div><div class="act">${actBtn(a)}${!a.isDone && !a.onMarket ? `<button class="btn b-ghost b-sm" data-a="snooze" data-id="${esc(a.id)}" title="Nascondi per 7 giorni">Rimanda</button>` : ''}${a.code ? `<button class="btn b-ghost b-sm" data-a="prod" data-c="${esc(a.code)}">${ic('chart', 14)} Previsione</button>` : ''}</div></div>`;
 }
 
 /* ---------- Previsioni ---------- */
@@ -414,73 +594,93 @@ VIEWS.previsioni = () => {
   const P = Object.values(R.products).filter(p => p.stock > 0 || p.annual > 0).sort((a, b) => b.annual * (b.product.price || 0) - a.annual * (a.product.price || 0));
   const sel = U.sel && R.products[U.sel] ? R.products[U.sel] : P[0];
   const cats = Object.keys(R.summary.catSeason).filter(k => R.summary.catSeason[k]).sort((a, b) => (R.summary.byCatValue[b] || 0) - (R.summary.byCatValue[a] || 0)).slice(0, 6);
-  return `<div class="top"><div><h1 class="u">Previsione della domanda</h1><p class="mut" style="margin-top:4px">Per ogni prodotto: storico settimanale, stagionalità (del prodotto e della sua categoria), rotazione e trend recente. Accuratezza misurata ogni giorno sulle vendite già note, qui sotto.</p></div></div>
-  ${accCard()}
-  ${sel ? `<div class="card" style="margin-top:14px">${prodDetail(sel)}</div>` : ''}
-  <div class="grid g2" style="margin-top:14px;align-items:start">
-   <div class="card" style="padding:0"><div class="h3" style="padding:14px 16px 4px">Tutti i prodotti</div><div class="tscroll" style="max-height:520px"><table class="tbl"><thead><tr><th>Prodotto</th><th class="num">Venduti 12 mesi</th><th class="num">Prossime 4 sett.</th><th class="num">Giacenza</th><th>Rotazione</th><th>Modello</th></tr></thead><tbody>
-   ${P.map(p => `<tr ${sel && sel.code === p.code ? 'style="background:var(--lavx)"' : ''}><td><button style="text-align:left" data-a="prod" data-c="${esc(p.code)}"><b>${esc(p.product.name)}</b></button><div class="tiny mut">${esc(p.product.cat)}</div></td>
+  return `<div class="top"><div><h1 class="u">Previsione della domanda</h1><p class="sub">Per ogni prodotto: storico settimanale, stagionalità del prodotto e della sua categoria, rotazione e andamento recente.</p></div></div>
+  ${sel ? `<div class="card" id="pdet">${prodDetail(sel)}</div>` : ''}
+  <div class="grid g2 mt" style="align-items:start">
+   <div class="card flat"><div class="chead pad"><div class="h3">Tutti i prodotti</div><span class="tiny mut">tocca un prodotto per vedere il grafico</span></div><div class="tscroll" style="max-height:560px"><table class="tbl rsp"><thead><tr><th>Prodotto</th><th class="num">Venduti 12 mesi</th><th class="num">Prossime 4 sett.</th><th class="num">Giacenza</th><th>Rotazione</th><th>Modello</th></tr></thead><tbody>
+   ${P.map(p => `<tr ${sel && sel.code === p.code ? 'style="background:var(--lavx)"' : ''}><td class="full"><button class="prodlink" data-a="prod" data-c="${esc(p.code)}">${esc(p.product.name)}</button><div class="tiny mut">${esc(p.product.cat)}</div></td>
     <td class="num">${Math.round(p.annual)}</td><td class="num">${n1(p.fit.expected(TODAY, C.addDays(TODAY, 28)))}</td><td class="num">${p.stock}</td>
     <td><span class="pill ${SPEED[p.speed][0]}">${SPEED[p.speed][1]}</span><div class="tiny mut">${p.rotation != null ? n1(p.rotation) + ' volte l’anno' : ''}</div></td><td class="tiny mut">${esc(p.fit.model)}</td></tr>`).join('')}</tbody></table></div></div>
    <div class="stack" style="gap:14px">
-    <div class="card"><div class="h3">Stagionalità per categoria</div><p class="tiny mut" style="margin:2px 0 8px">1 = mese medio. Calcolata sui prodotti con almeno un anno di vendite.</p>${cats.length ? seasonChart(cats) : '<p class="small mut">Serve almeno un anno di storico vendite.</p>'}</div>
+    <div class="card"><div class="h3">Stagionalità per categoria</div><p class="tiny mut" style="margin:3px 0 10px">1 = mese medio. Calcolata sui prodotti con almeno un anno di vendite.</p>${cats.length ? seasonChart(cats) : '<p class="small mut">Serve almeno un anno di storico vendite.</p>'}</div>
     ${reorderCard()}
-   </div></div>`;
+   </div></div>
+  <div class="mt">${accCard()}</div>`;
 };
 const pc = x => x == null ? '—' : Math.round(x * 100) + '%';
 function accMini() {
-  const d = R.summary.accuracyDetail; if (!d) return '<div class="tiny mut">Serve almeno mezzo anno di vendite<br>per misurare l’accuratezza.</div>';
-  return `<div class="stack" style="gap:8px">${[['Totale farmacia', d.total], ['Per categoria', d.category], ['Per prodotto', d.product.accuracy]].map(([t, v]) => `<div><div style="font-weight:700;font-size:22px;line-height:1">${pc(v)}</div><div class="tiny mut">${t}</div></div>`).join('')}<div class="tiny mut">su 8 settimane, prova su vendite già note</div></div>`;
+  const d = R.summary.accuracyDetail; if (!d) return '<div class="tiny mut">Serve almeno mezzo anno di vendite per misurare l’accuratezza.</div>';
+  return [['Totale farmacia', d.total], ['Per categoria', d.category], ['Per prodotto', d.product.accuracy]].map(([t, v]) => `<div><div class="v">${pc(v)}</div><div class="l">accuratezza · ${t.toLowerCase()}</div></div>`).join('');
 }
 function accCard() {
   const d = R.summary.accuracyDetail; if (!d) return '';
   const BL = { alta: 'Alta rotazione (3 o più pezzi a settimana)', media: 'Media rotazione (1–3 a settimana)', bassa: 'Bassa rotazione (meno di 1 a settimana)' };
   const bar = (v, max) => `<div class="bar-bg" style="position:relative;height:10px"><div class="bar-fg" style="width:${Math.round(v * 100)}%"></div>${max != null ? `<span title="massimo possibile" style="position:absolute;top:-3px;left:calc(${Math.round(max * 100)}% - 1px);width:2px;height:16px;background:var(--bosco)"></span>` : ''}</div>`;
-  return `<div class="card"><div class="row between wrap"><div class="h3">Accuratezza della previsione</div><span class="tiny mut">Ultime ${d.windows * d.weeks} settimane: si nascondono 8 settimane alla volta, si prevedono e si confrontano con il venduto vero</span></div>
-   <div class="grid g2e" style="margin-top:12px;gap:22px">
-    <div class="stack" style="gap:12px">${[['Totale della farmacia', d.total, 'quanto venderai in tutto: serve per budget e ordini'], ['Per categoria', d.category, 'integratori, dermocosmesi, infanzia…'], ['Per singolo prodotto', d.product.accuracy, 'quella che usano gli avvisi sui lotti', d.product.ceiling]].map(([t, v, sub, max]) => `<div><div class="row between"><span><b>${t}</b> <span class="tiny mut">· ${sub}</span></span><b style="font-size:18px">${pc(v)}</b></div>${bar(v, max)}${max != null ? `<div class="tiny mut" style="margin-top:3px">Massimo possibile con questi volumi: ${pc(max)} (tacca scura)</div>` : ''}</div>`).join('')}</div>
-    <div class="stack" style="gap:10px"><div class="small"><b>Per prodotto, secondo la rotazione</b></div>${Object.entries(d.byBand).map(([k, v]) => `<div><div class="row between small"><span>${BL[k]} <span class="mut">· ${v.products}</span></span><b>${pc(v.accuracy)}</b></div>${bar(v.accuracy, v.ceiling)}</div>`).join('')}
+  return `<div class="card"><div class="chead"><div class="h3">Accuratezza della previsione</div><span class="tiny mut">ultime ${d.windows * d.weeks} settimane, confrontate con il venduto vero</span></div>
+   <div class="grid g2e" style="gap:24px">
+    <div class="stack" style="gap:12px">${[['Totale della farmacia', d.total, 'quanto venderai in tutto: serve per budget e ordini'], ['Per categoria', d.category, 'integratori, dermocosmesi, infanzia…'], ['Per singolo prodotto', d.product.accuracy, 'quella che usano gli avvisi sui lotti', d.product.ceiling]].map(([t, v, sub, max]) => `<div><div class="row between" style="align-items:flex-start;margin-bottom:6px"><span><b>${t}</b><span class="tiny mut" style="display:block">${sub}</span></span><b style="font-size:19px" class="tab">${pc(v)}</b></div>${bar(v, max)}${max != null ? `<div class="tiny mut" style="margin-top:3px">Massimo possibile con questi volumi: ${pc(max)} (tacca scura)</div>` : ''}</div>`).join('')}</div>
+    <div class="stack" style="gap:10px"><div class="small"><b>Per prodotto, secondo la rotazione</b></div>${Object.entries(d.byBand).map(([k, v]) => `<div><div class="row between small" style="align-items:flex-start;margin-bottom:5px"><span>${BL[k]} <span class="mut">· ${v.products} prodotti</span></span><b class="tab">${pc(v.accuracy)}</b></div>${bar(v.accuracy, v.ceiling)}</div>`).join('')}
      <p class="tiny mut">Un prodotto che vende 2 pezzi a settimana ne vende 16 in 8 settimane, ma per puro caso possono essere 11 o 21: questo limite vale per qualsiasi previsione. La tacca scura indica quanto si otterrebbe conoscendo la domanda vera; per i lotti in scadenza conta indovinare se avanzeranno, e nelle prove su dati simulati Clessi lo indovina circa 9 volte su 10.</p></div>
    </div></div>`;
 }
 function prodDetail(P) {
-  const p = P.product; const past = P.past; const fut = P.next12;
-  const band = fut.map(v => 1.28 * Math.sqrt(v + P.fit.sigma * P.fit.sigma));
-  const all = past.y.concat(fut.map((v, i) => v + band[i]));
-  const max = Math.max(1, ...all) * 1.1; const W = 760, H = 190, n = past.y.length + fut.length, bw = W / n;
-  const y = v => H - v / max * H;
-  const line = fut.map((v, i) => `${(past.y.length + i + .5) * bw},${y(v)}`).join(' ');
-  const area = fut.map((v, i) => `${(past.y.length + i + .5) * bw},${y(v + band[i])}`).join(' ') + ' ' + fut.map((v, i) => `${(past.y.length + i + .5) * bw},${y(Math.max(0, v - band[i]))}`).reverse().join(' ');
-  const ticks = past.weeks.map((w, i) => [w, i]).filter(([w]) => w.slice(8, 10) <= '07').filter((x, i, a) => i % 2 === 0);
+  const p = P.product; const fut = P.next12;
   const lots = R.lots.filter(r => r.code === P.code);
-  return `<div class="row between wrap"><div><div class="tiny mut">${esc(p.cat)} · ${esc(P.code)}${p.supplier ? ' · ' + esc(p.supplier) : ''}</div><h2 class="u" style="font-size:19px;margin-top:3px">${esc(p.name)}</h2></div>
-   <div class="row wrap" style="gap:22px">${[['Venduti 12 mesi', Math.round(P.annual) + ' pz'], ['Prossime 12 sett.', n1(fut.reduce((a, b) => a + b, 0)) + ' pz'], ['Giacenza', P.stock + ' pz'], ['Copertura', isFinite(P.coverDays) ? Math.round(P.coverDays) + ' gg' : '—'], ['Affidabilità', P.cumErr != null ? Math.round(Math.max(0, 1 - Math.min(1, P.cumErr)) * 100) + '%' : 'poco storico']].map(([a, b]) => `<div><div class="tiny mut">${a}</div><b style="font-size:16px">${b}</b></div>`).join('')}</div></div>
-  <svg viewBox="0 0 ${W} ${H + 24}" width="100%" style="margin-top:12px" role="img" aria-label="Vendite settimanali e previsione">
-   ${past.y.map((v, i) => `<rect x="${i * bw + 1}" y="${y(v)}" width="${Math.max(1, bw - 2)}" height="${H - y(v)}" fill="#9BD9B0" rx="1.5"/>`).join('')}
-   <polygon points="${area}" fill="#ECE6FF"/><polyline points="${line}" fill="none" stroke="#5B3FD0" stroke-width="2.5"/>
-   <line x1="${past.y.length * bw}" x2="${past.y.length * bw}" y1="0" y2="${H}" stroke="#0B3B26" stroke-dasharray="3 3"/>
-   <text x="${past.y.length * bw + 6}" y="12" font-size="11" fill="#5B3FD0" font-weight="700">previsione</text>
-   ${ticks.map(([w, i]) => `<text x="${i * bw}" y="${H + 16}" font-size="10.5" fill="#5B6B63">${new Date(w).toLocaleDateString('it-IT', { month: 'short', year: '2-digit' })}</text>`).join('')}
-   ${lots.filter(r => r.days != null && r.days >= 0 && r.days <= 84).map(r => { const x = (past.y.length + r.days / 7) * bw; return `<line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="#B4222C" stroke-width="1.5"/><text x="${x - 4}" y="26" font-size="10.5" text-anchor="end" fill="#B4222C" font-weight="700">scade ${esc(r.lot.lot)}</text>`; }).join('')}
-  </svg>
-  <div class="row wrap tiny mut" style="gap:16px;margin-top:4px"><span class="row" style="gap:6px"><span class="sw" style="width:10px;height:10px;background:#9BD9B0;border-radius:3px;display:inline-block"></span>vendite settimanali (ultime 52)</span><span class="row" style="gap:6px"><span style="width:14px;height:3px;background:#5B3FD0;display:inline-block"></span>previsione</span><span class="row" style="gap:6px"><span style="width:12px;height:10px;background:#ECE6FF;display:inline-block"></span>intervallo all’80%</span><span>Modello: ${esc(P.fit.model)}${P.fit.zeros > .45 ? ' (vendite saltuarie)' : ''}</span></div>
-  ${lots.length ? `<div class="tscroll" style="margin-top:10px"><table class="tbl"><thead><tr><th>Lotto</th><th>Scadenza</th><th class="num">Pezzi</th><th class="num">Venduti prima della data (prev.)</th><th class="num">Probabilità di avanzo</th></tr></thead><tbody>${lots.map(r => `<tr><td class="mono">${esc(r.lot.lot)}</td><td>${r.lot.exp ? fmtD(r.lot.exp) : '—'} ${daysPill(r.days)}</td><td class="num">${r.lot.qty}</td><td class="num">${n1(r.expectedSold)}</td><td class="num">${Math.round(r.prob * 100)}%</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  return `<div class="row between wrap" style="gap:14px 24px;align-items:flex-start"><div style="flex:1 1 260px"><div class="tiny mut">${esc(p.cat)} · ${esc(P.code)}${p.supplier ? ' · ' + esc(p.supplier) : ''}</div><h2 class="u" style="font-size:20px;margin-top:3px">${esc(p.name)}</h2></div>
+   <div class="pstats">${[['Venduti 12 mesi', Math.round(P.annual) + ' pz'], ['Prossime 12 sett.', n1(fut.reduce((a, b) => a + b, 0)) + ' pz'], ['Giacenza', P.stock + ' pz'], ['Copertura', isFinite(P.coverDays) ? Math.round(P.coverDays) + ' gg' : '—'], ['Affidabilità', P.cumErr != null ? Math.round(Math.max(0, 1 - Math.min(1, P.cumErr)) * 100) + '%' : 'poco storico']].map(([a, b]) => `<div><div class="l">${a}</div><b>${b}</b></div>`).join('')}</div></div>
+  <div class="fig" data-fig="prod" data-c="${esc(P.code)}" style="height:230px;margin-top:16px"></div>
+  <div class="chips" style="margin-top:8px"><span><i style="width:10px;height:10px;background:#9BD9B0;border-radius:3px;display:inline-block"></i>vendite settimanali (ultime 52)</span><span><i style="width:14px;height:3px;background:#5B3FD0;display:inline-block"></i>previsione</span><span><i style="width:12px;height:10px;background:#ECE6FF;display:inline-block"></i>intervallo all’80%</span><span>modello ${esc(P.fit.model)}${P.fit.zeros > .45 ? ' (vendite saltuarie)' : ''}</span></div>
+  ${lots.length ? `<div class="tscroll" style="margin-top:14px;border-top:1px solid var(--line2)"><table class="tbl rsp"><thead><tr><th>Lotto</th><th>Scadenza</th><th class="num">Pezzi</th><th class="num">Venduti prima della data</th><th class="num">Probabilità di avanzo</th></tr></thead><tbody>${lots.map(r => `<tr><td class="mono">${esc(r.lot.lot)}</td><td><span class="nowrap">${r.lot.exp ? fmtD(r.lot.exp) : '—'}</span> ${daysPill(r.days)}</td><td class="num">${r.lot.qty}</td><td class="num">${n1(r.expectedSold)}</td><td class="num">${Math.round(r.prob * 100)}%</td></tr>`).join('')}</tbody></table></div>` : ''}`;
 }
 function seasonChart(cats) {
-  const W = 360, H = 120; const M = ['G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O', 'N', 'D'];
-  const max = Math.max(2, ...cats.flatMap(k => R.summary.catSeason[k]));
-  const x = i => 10 + i * (W - 20) / 11, y = v => H - v / max * H + 4;
-  return `<svg viewBox="0 0 ${W} ${H + 22}" width="100%"><line x1="0" x2="${W}" y1="${y(1)}" y2="${y(1)}" stroke="#E3EAE5" stroke-dasharray="3 3"/>
-   ${cats.map(k => `<polyline fill="none" stroke="${LINECOL[k] || '#4A6B5A'}" stroke-width="2" points="${R.summary.catSeason[k].map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>`).join('')}
-   ${M.map((m, i) => `<text x="${x(i)}" y="${H + 18}" font-size="10.5" text-anchor="middle" fill="#5B6B63">${m}</text>`).join('')}</svg>
-   <div class="row wrap tiny" style="gap:10px">${cats.map(k => `<span class="row" style="gap:5px"><span style="width:10px;height:3px;background:${LINECOL[k] || '#4A6B5A'};display:inline-block"></span>${esc(k)}</span>`).join('')}</div>`;
+  return `<div class="fig" data-fig="season" data-cats="${esc(cats.join('|'))}" style="height:170px"></div>
+   <div class="chips" style="margin-top:8px">${cats.map(k => `<span><i style="width:12px;height:3px;background:${LINECOL[k] || '#4A6B5A'};display:inline-block;border-radius:2px"></i>${esc(k)}</span>`).join('')}</div>`;
 }
+/* grafici disegnati alla larghezza vera: le scritte restano leggibili su ogni schermo */
+function drawFigs() {
+  document.querySelectorAll('.fig[data-fig]').forEach(f => {
+    const W = f.clientWidth, H = f.clientHeight; if (!W) return;
+    f.innerHTML = f.dataset.fig === 'prod' ? figProd(R.products[f.dataset.c], W, H) : figSeason(f.dataset.cats.split('|'), W, H);
+  });
+}
+function figProd(P, W, H) {
+  if (!P) return '';
+  const past = P.past, fut = P.next12, narrow = W < 520;
+  const band = fut.map(v => 1.28 * Math.sqrt(v + P.fit.sigma * P.fit.sigma));
+  const max = Math.max(1, ...past.y, ...fut.map((v, i) => v + band[i])) * 1.12;
+  const L = 30, T = 14, B = 24, n = past.y.length + fut.length, bw = (W - L) / n, ch = H - T - B;
+  const y = v => T + ch - v / max * ch, x = i => L + i * bw;
+  const step = max > 40 ? 20 : max > 16 ? 10 : max > 8 ? 4 : 2;
+  let g = ''; for (let v = 0; v <= max; v += step) g += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#EEF3F0"/><text x="${L - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="#4A6B5A">${v}</text>`;
+  const bars = past.y.map((v, i) => `<rect x="${x(i) + bw * .12}" y="${y(v)}" width="${Math.max(1, bw * .76)}" height="${Math.max(0, T + ch - y(v))}" rx="${Math.min(3, bw / 4)}" fill="#9BD9B0"/>`).join('');
+  const fx = i => x(past.y.length + i) + bw / 2;
+  const area = fut.map((v, i) => `${fx(i)},${y(v + band[i])}`).concat(fut.map((v, i) => `${fx(i)},${y(Math.max(0, v - band[i]))}`).reverse()).join(' ');
+  const line = fut.map((v, i) => `${fx(i)},${y(v)}`).join(' ');
+  const x0 = x(past.y.length);
+  const months = past.weeks.map((w, i) => [w, i]).filter(([w], k) => w.slice(8, 10) <= '07').filter((_, k) => k % (narrow ? 3 : 2) === 0);
+  const lots = R.lots.filter(r => r.code === P.code && r.days != null && r.days >= 0 && r.days <= fut.length * 7);
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Vendite settimanali e previsione">${g}${bars}
+   <polygon points="${area}" fill="#ECE6FF" opacity=".9"/><polyline points="${line}" fill="none" stroke="#5B3FD0" stroke-width="2.5" stroke-linejoin="round"/>
+   <line x1="${x0}" x2="${x0}" y1="${T - 4}" y2="${T + ch}" stroke="#0B3B26" stroke-dasharray="3 3"/><text x="${Math.min(x0 + 6, W - 70)}" y="${T + 6}" font-size="11.5" fill="#5B3FD0" font-weight="700">previsione</text>
+   ${months.map(([w, i]) => `<text x="${x(i)}" y="${H - 6}" font-size="11" fill="#4A6B5A">${new Date(w).toLocaleDateString('it-IT', { month: 'short' })}</text>`).join('')}
+   ${lots.map((r, k) => { const xe = x0 + r.days / 7 * bw; const right = xe > W - 90; return `<line x1="${xe}" x2="${xe}" y1="${T - 4}" y2="${T + ch}" stroke="#B4222C" stroke-width="1.5"/><text x="${right ? xe - 5 : xe + 5}" y="${T + 22 + k * 15}" font-size="11" text-anchor="${right ? 'end' : 'start'}" fill="#B4222C" font-weight="700">scade ${esc(r.lot.lot)}</text>`; }).join('')}</svg>`;
+}
+function figSeason(cats, W, H) {
+  const M = ['G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O', 'N', 'D'];
+  const data = cats.map(k => [k, R.summary.catSeason[k]]).filter(d => d[1]);
+  const max = Math.max(1.6, ...data.flatMap(d => d[1])) * 1.08;
+  const L = 8, T = 8, B = 22, ch = H - T - B, x = i => L + 6 + i * (W - L - 12) / 11, y = v => T + ch - v / max * ch;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Stagionalità per categoria"><line x1="${L}" x2="${W}" y1="${y(1)}" y2="${y(1)}" stroke="#CCD7D3" stroke-dasharray="3 4"/><text x="${W - 2}" y="${y(1) - 5}" font-size="10.5" text-anchor="end" fill="#4A6B5A">media</text>
+   ${data.map(([k, v]) => `<polyline fill="none" stroke="${LINECOL[k] || '#4A6B5A'}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${v.map((q, i) => x(i) + ',' + y(q)).join(' ')}"/>`).join('')}
+   ${M.map((m, i) => `<text x="${x(i)}" y="${H - 5}" font-size="11" text-anchor="middle" fill="#4A6B5A">${m}</text>`).join('')}</svg>`;
+}
+let rz; window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(drawFigs); });
 function reorderCard() {
-  if (ST.settings.plan !== 'pro') return `<div class="lock"><b>Riordino suggerito</b> è nel piano <b>Pro</b>: quanto ordinare per non restare senza, senza creare nuove scadenze. <button class="btn b-vi b-sm" data-a="plan" data-v="pro" style="margin-left:6px">Prova Pro</button></div>`;
+  if (ST.settings.plan !== 'pro') return `<div class="lock"><span class="grow"><b>Riordino suggerito</b> è nel piano <b>Pro</b>: quanto ordinare per non restare senza, senza creare nuove scadenze.</span><button class="btn b-vi b-sm" data-a="plan" data-v="pro">Prova Pro</button></div>`;
   const list = R.reorder.slice(0, 12);
-  return `<div class="card"><div class="row between"><div class="h3">Riordino suggerito</div><button class="btn b-ghost b-sm" data-a="exportOrder">${ic('down', 14)} Ordine CSV</button></div>
+  return `<div class="card"><div class="row between wrap"><div class="h3">Riordino suggerito</div><button class="btn b-ghost b-sm" data-a="exportOrder">${ic('down', 14)} Ordine CSV</button></div>
    <p class="tiny mut" style="margin:2px 0 8px">Consegna in ${ST.settings.leadTimeDays} gg, ordine ogni ${ST.settings.reviewDays} gg, livello di servizio 90%. Mai più di 6 mesi di vendite.</p>
-   ${list.length ? `<table class="tbl"><tbody>${list.map(r => `<tr><td><b>${esc(r.product.name)}</b><div class="tiny mut">${isFinite(r.coverDays) ? Math.round(r.coverDays) + ' gg di copertura' : ''}</div></td><td class="num"><b>${r.qty} pz</b><div class="tiny mut">${eur(r.value)}</div></td><td>${ST.order[r.code] ? '<span class="pill p-ok">in ordine</span>' : `<button class="btn b-ghost b-sm" data-a="addOrder" data-c="${esc(r.code)}" data-q="${r.qty}">Aggiungi</button>`}</td></tr>`).join('')}</tbody></table>` : '<p class="small mut">Nessun prodotto da riordinare ora.</p>'}</div>`;
+   ${list.length ? `<table class="tbl"><tbody>${list.map(r => `<tr><td style="padding-left:0"><b>${esc(r.product.name)}</b><div class="tiny mut">${isFinite(r.coverDays) ? Math.round(r.coverDays) + ' gg di copertura' : ''}</div></td><td class="num"><b>${r.qty} pz</b><div class="tiny mut">${eur(r.value)}</div></td><td style="padding-right:0;text-align:right">${ST.order[r.code] ? '<span class="pill p-ok">in ordine</span>' : `<button class="btn b-ghost b-sm" data-a="addOrder" data-c="${esc(r.code)}" data-q="${r.qty}">Aggiungi</button>`}</td></tr>`).join('')}</tbody></table>` : '<p class="small mut">Nessun prodotto da riordinare ora.</p>'}</div>`;
 }
 
 /* ---------- Marketplace ---------- */
@@ -488,21 +688,21 @@ VIEWS.marketplace = () => {
   const mk = readMK(); const orders = mk ? mk.bizOrders || [] : [];
   const f = U.mkF; const fl = orders.filter(o => f === 'aperti' ? OPEN.includes(o.state) : !OPEN.includes(o.state));
   const offs = Object.keys(ST.offers).filter(id => !ST.offers[id].removed && lotById(id));
-  return `<div class="top"><div><h1 class="u">Marketplace Clessi</h1><p class="mut" style="margin-top:4px">Le offerte partono dal magazzino; gli ordini ritirati al banco scalano da soli la giacenza del lotto. Commissione ${Math.round(commission() * 100)}% con il piano ${ST.settings.plan === 'base' ? 'Base' : ST.settings.plan === 'plus' ? 'Plus' : 'Pro'}.</p></div>
-   <div class="row wrap"><button class="btn b-ghost" data-a="refreshMk">${ic('refresh', 16)} Aggiorna</button><a class="btn b-gr" href="${DEMO ? MK_APP : 'marketplace/'}" target="_blank" rel="noopener">${ic('ext', 16)} ${DEMO ? 'Vedi l’app dei clienti' : 'Apri il Marketplace'}</a></div></div>
-  <div class="row" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Sezione">${[['ordini', 'Ordini · ' + orders.filter(o => OPEN.includes(o.state)).length], ['offerte', 'In vetrina · ' + offs.length], ['incassi', 'Incassi']].map(([k, t]) => `<button data-a="mkTab" data-v="${k}" aria-pressed="${U.mkTab === k}">${t}</button>`).join('')}</div></div>
+  return `<div class="top"><div><h1 class="u">Marketplace Clessi</h1><p class="sub">Le offerte partono dal magazzino; gli ordini ritirati al banco scalano da soli la giacenza del lotto. Commissione Clessi ${Math.round(commission() * 100)}%.</p></div>
+   <div class="acts"><button class="btn b-ghost" data-a="refreshMk">${ic('refresh', 16)} Aggiorna</button><a class="btn b-gr" href="${DEMO ? MK_APP : 'marketplace/'}" target="_blank" rel="noopener">${ic('ext', 16)} ${DEMO ? 'Vedi l’app dei clienti' : 'Apri il Marketplace'}</a></div></div>
+  <div class="row" style="margin-bottom:14px"><div class="seg" role="group" aria-label="Sezione">${[['ordini', 'Ordini · ' + orders.filter(o => OPEN.includes(o.state)).length], ['offerte', 'In vetrina · ' + offs.length], ['incassi', 'Incassi']].map(([k, t]) => `<button data-a="mkTab" data-v="${k}" aria-pressed="${U.mkTab === k}">${t}</button>`).join('')}</div></div>
   ${U.mkTab === 'ordini' ? `${!mk ? `<div class="note" style="margin-bottom:12px">Il Marketplace non è ancora stato aperto su questo dispositivo: gli ordini dei clienti compariranno qui. Puoi provare il flusso con un ordine simulato.</div>` : ''}
-   <div class="card" style="padding:0"><div class="row between" style="padding:12px 16px"><div class="seg">${[['aperti', 'Da preparare e ritirare'], ['chiusi', 'Ritirati e annullati']].map(([k, t]) => `<button data-a="mkF" data-v="${k}" aria-pressed="${f === k}">${t}</button>`).join('')}</div>
-    <div class="row">${offs.length ? `<button class="btn b-ghost b-sm" data-a="simOrder">Simula una prenotazione</button>` : ''}<button class="btn b-dark b-sm" data-a="pickup">${ic('scan', 14)} Ritiro con codice</button></div></div>
-   <table class="tbl"><thead><tr><th>Ordine</th><th>Cliente</th><th>Prodotto</th><th>Lotto</th><th class="num">Totale</th><th>Stato</th><th>Ritiro</th><th></th></tr></thead><tbody>
-   ${fl.map(o => { const it = (o.items || [])[0] || {}; const info = orderInfo(o); return `<tr><td class="mono">${esc(o.id)}<div class="tiny mut">${esc(o.code || '')}</div></td><td>${esc(o.cust || '')}</td><td>${esc(info.name)} × ${it.q || 1}</td><td class="mono">${esc(info.lot)}</td><td class="num">${eur(o.total)}</td>
+   <div class="card flat"><div class="row between wrap" style="padding:14px 16px;gap:10px;border-bottom:1px solid var(--line2)"><div class="seg">${[['aperti', 'Da preparare e ritirare'], ['chiusi', 'Ritirati e annullati']].map(([k, t]) => `<button data-a="mkF" data-v="${k}" aria-pressed="${f === k}">${t}</button>`).join('')}</div>
+    <div class="row wrap" style="gap:8px">${offs.length ? `<button class="btn b-ghost b-sm" data-a="simOrder">Simula una prenotazione</button>` : ''}<button class="btn b-dark b-sm" data-a="pickup">${ic('scan', 14)} Ritiro con codice</button></div></div>
+   <div class="tscroll"><table class="tbl rsp"><thead><tr><th>Ordine</th><th>Cliente</th><th>Prodotto</th><th>Lotto</th><th class="num">Totale</th><th>Stato</th><th>Ritiro</th><th></th></tr></thead><tbody>
+   ${fl.map(o => { const it = (o.items || [])[0] || {}; const info = orderInfo(o); return `<tr><td class="mono nowrap">${esc(o.id)}<div class="tiny mut">${esc(o.code || '')}</div></td><td class="nowrap">${esc(o.cust || '')}</td><td class="full"><b>${esc(info.name)}</b> × ${it.q || 1}</td><td class="mono">${esc(info.lot)}</td><td class="num">${eur(o.total)}</td>
     <td><span class="pill ${o.state === 'pronto' ? 'p-dark' : o.state === 'prenotato' ? 'p-lav' : o.state === 'annullato' ? 'p-crit' : 'p-ok'}">${{ prenotato: 'Da preparare', pronto: 'Pronto', ritirato: 'Ritirato', annullato: 'Annullato' }[o.state] || esc(o.state)}</span></td>
-    <td class="tiny">${o.state === 'ritirato' ? 'ritirato' : 'entro ' + esc(o.until || '')}</td>
-    <td><div class="row" style="justify-content:flex-end">${o.state === 'prenotato' ? `<button class="btn b-vi b-sm" data-a="oReady" data-id="${esc(o.id)}">Pronto</button>` : ''}${OPEN.includes(o.state) ? `<button class="btn b-dark b-sm" data-a="oPick" data-id="${esc(o.id)}">Ritirato</button><button class="btn b-ghost b-sm" data-a="oCancel" data-id="${esc(o.id)}">Annulla</button>` : ''}</div></td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">Nessun ordine.</td></tr>'}</tbody></table></div>`
-  : U.mkTab === 'offerte' ? `<div class="card" style="padding:0"><table class="tbl"><thead><tr><th>Prodotto</th><th>Lotto</th><th>Data</th><th class="num">Prezzo pieno</th><th class="num">Prezzo riservato</th><th class="num">Disponibili</th><th class="num">Venduti</th><th>Stato</th><th></th></tr></thead><tbody>
-   ${offs.map(id => { const o = ST.offers[id], l = lotById(id), p = ST.products[l.code], av = offerAvail(id), d = C.diffDays(TODAY, l.exp); return `<tr><td><b>${esc(p.name)}</b><div class="tiny mut">${esc(p.cat)}</div></td><td class="mono">${esc(l.lot)}</td><td>${fmtD(l.exp)} ${daysPill(d)}</td><td class="num">${eur(p.price)}</td><td class="num"><b>${eur(o.price)}</b><div class="tiny mut">−${Math.round((1 - o.price / p.price) * 100)}%</div></td><td class="num">${av}${reserved(id) ? `<div class="tiny mut">${reserved(id)} prenotati</div>` : ''}</td><td class="num">${o.sold || 0}</td>
+    <td class="small">${o.state === 'ritirato' ? 'ritirato' : 'entro ' + esc(o.until || '')}</td>
+    <td class="full nolbl"><div class="acts">${o.state === 'prenotato' ? `<button class="btn b-vi b-sm" data-a="oReady" data-id="${esc(o.id)}">Pronto</button>` : ''}${OPEN.includes(o.state) ? `<button class="btn b-dark b-sm" data-a="oPick" data-id="${esc(o.id)}">Ritirato</button><button class="btn b-ghost b-sm" data-a="oCancel" data-id="${esc(o.id)}">Annulla</button>` : ''}</div></td></tr>`; }).join('') || '<tr><td colspan="8" class="empty full">Nessun ordine qui.</td></tr>'}</tbody></table></div></div>`
+  : U.mkTab === 'offerte' ? `<div class="card flat"><div class="tscroll"><table class="tbl rsp"><thead><tr><th>Prodotto</th><th>Lotto</th><th>Data</th><th class="num">Prezzo pieno</th><th class="num">Prezzo riservato</th><th class="num">Disponibili</th><th class="num">Venduti</th><th>Stato</th><th></th></tr></thead><tbody>
+   ${offs.map(id => { const o = ST.offers[id], l = lotById(id), p = ST.products[l.code], av = offerAvail(id), d = C.diffDays(TODAY, l.exp); return `<tr><td class="full"><b>${esc(p.name)}</b><div class="tiny mut">${esc(p.cat)}</div></td><td class="mono">${esc(l.lot)}</td><td><span class="nowrap">${fmtD(l.exp)}</span> ${daysPill(d)}</td><td class="num">${eur(p.price)}</td><td class="num"><b>${eur(o.price)}</b><div class="tiny mut">−${Math.round((1 - o.price / p.price) * 100)}%</div></td><td class="num">${av}${reserved(id) ? `<div class="tiny mut">${reserved(id)} prenotati</div>` : ''}</td><td class="num">${o.sold || 0}</td>
     <td>${o.paused ? '<span class="pill p-info">In pausa</span>' : av > 0 ? '<span class="pill p-ok">In vetrina</span>' : '<span class="pill p-info">Esaurito</span>'}</td>
-    <td><div class="row" style="justify-content:flex-end"><button class="btn b-ghost b-sm" data-a="pub" data-id="${id}">Modifica</button><button class="btn b-ghost b-sm" data-a="pause" data-id="${id}">${o.paused ? 'Riattiva' : 'Pausa'}</button><button class="btn b-ghost b-sm" data-a="unpub" data-id="${id}">Ritira</button></div></td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">Nessun lotto in vetrina. Dagli avvisi o dal magazzino scegli «Marketplace».</td></tr>'}</tbody></table></div>
+    <td class="full nolbl"><div class="acts"><button class="btn b-ghost b-sm" data-a="pub" data-id="${id}">Modifica</button><button class="btn b-ghost b-sm" data-a="pause" data-id="${id}">${o.paused ? 'Riattiva' : 'Pausa'}</button><button class="btn b-ghost b-sm" data-a="unpub" data-id="${id}">Ritira</button></div></td></tr>`; }).join('') || '<tr><td colspan="9" class="empty full">Nessun lotto in vetrina. Dagli avvisi o dal magazzino scegli «Marketplace».</td></tr>'}</tbody></table></div></div>
    <p class="tiny mut" style="margin-top:10px">Solo integratori, dermocosmesi, infanzia, igiene, dispositivi di libera vendita, erboristeria e alimenti speciali: niente farmaci.</p>`
   : incassi()}`;
 };
@@ -515,8 +715,8 @@ function orderInfo(o) {
 function incassi() {
   const L = ST.log.filter(x => x.kind === 'marketplace');
   const by = {}; L.forEach(x => { const k = x.t.slice(0, 7); by[k] = by[k] || { n: 0, q: 0, v: 0 }; by[k].n++; by[k].q += x.qty; by[k].v += x.recovered; });
-  return `<div class="card" style="padding:0"><table class="tbl"><thead><tr><th>Mese</th><th class="num">Ordini ritirati</th><th class="num">Pezzi</th><th class="num">Incassato netto</th></tr></thead><tbody>
-   ${Object.keys(by).sort().reverse().map(k => `<tr><td>${new Date(k + '-01').toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</td><td class="num">${by[k].n}</td><td class="num">${by[k].q}</td><td class="num"><b>${eur(by[k].v)}</b></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Ancora nessun ritiro dal Marketplace.</td></tr>'}</tbody></table></div>
+  return `<div class="card flat"><table class="tbl rsp"><thead><tr><th>Mese</th><th class="num">Ordini ritirati</th><th class="num">Pezzi</th><th class="num">Incassato netto</th></tr></thead><tbody>
+   ${Object.keys(by).sort().reverse().map(k => `<tr><td class="full" style="font-weight:700;text-transform:capitalize">${new Date(k + '-01').toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</td><td class="num">${by[k].n}</td><td class="num">${by[k].q}</td><td class="num"><b>${eur(by[k].v)}</b></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Ancora nessun ritiro dal Marketplace.</td></tr>'}</tbody></table></div>
    <p class="tiny mut" style="margin-top:10px">Il pagamento avviene in app e viene addebitato al ritiro (Stripe). Netto = prezzo riservato meno la commissione Clessi.</p>`;
 }
 
@@ -524,27 +724,27 @@ function incassi() {
 VIEWS.collegamenti = () => {
   const lett = (() => { try { const s = JSON.parse(localStorage.getItem('clessi-lettore-v4') || 'null'); return s && s.D && !s.D.sample ? s.D : null; } catch (e) { return null; } })();
   const a = ST.api;
-  return `<div class="top"><div><h1 class="u">Collegamento al gestionale</h1><p class="mut" style="margin-top:4px">Clessi legge giacenze, lotti, scadenze e storico vendite dal gestionale che usi già. Nessun cambio di gestionale, nessun hardware.</p></div></div>
+  return `<div class="top"><div><h1 class="u">Collegamento al gestionale</h1><p class="sub">Clessi legge giacenze, lotti, scadenze e storico vendite dal gestionale che usi già. Nessun cambio di gestionale, nessun hardware.</p></div></div>
   <div class="stack" style="gap:12px">
    ${DEMO ? `<div class="card src" style="background:var(--menta);border-color:#C3EAD1"><div class="ico" style="background:#fff">${ic('refresh', 22)}</div><div><div class="h3">Collegato a CGM Wingesfar</div><p class="small mut">Giacenze, lotti, scadenze e vendite si aggiornano ogni notte. Ultima sincronizzazione: oggi alle 02:10.</p></div><span class="pill p-ok">● Attivo</span></div>` : ''}
    ${DEMO ? '' : `<div class="card src"><div class="ico">${ic('cloud', 22)}</div><div><div class="h3">Collegamento diretto</div><p class="small mut">Sincronizzazione automatica con l’interfaccia del gestionale o con il ponte Clessi installato sul server della farmacia. Il formato da seguire è descritto nella documentazione tecnica di Clessi (docs/CONNETTORE.md).</p>
-    <div class="row wrap" style="margin-top:10px"><input class="inp grow" style="min-width:240px" placeholder="https://… indirizzo del gestionale o del ponte" value="${esc(a.url)}" data-i="apiUrl" aria-label="Indirizzo"><input class="inp" type="password" placeholder="Chiave di accesso" value="${esc(a.token)}" data-i="apiToken" aria-label="Chiave">
+    <div class="row wrap" style="margin-top:10px;gap:8px"><input class="inp grow" style="flex:1 1 240px" placeholder="https://… indirizzo del gestionale o del ponte" value="${esc(a.url)}" data-i="apiUrl" aria-label="Indirizzo"><input class="inp" type="password" placeholder="Chiave di accesso" value="${esc(a.token)}" data-i="apiToken" aria-label="Chiave">
     <select class="inp" data-i="apiEvery" aria-label="Frequenza">${[[0, 'Solo a mano'], [15, 'Ogni 15 minuti'], [60, 'Ogni ora']].map(([v, t]) => `<option value="${v}" ${+a.every === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     ${a.err ? `<p class="small" style="color:var(--rosso);margin-top:6px">${esc(a.err)}</p>` : ''}</div><button class="btn b-dark" data-a="apiSync" ${a.url ? '' : 'disabled'}>${ic('refresh', 16)} Sincronizza</button></div>`}
    <div class="card src"><div class="ico" style="background:var(--lavc);color:var(--viola)">${ic('file', 22)}</div><div><div class="h3">File esportato dal gestionale</div><p class="small mut">Carica l’esportazione Excel o CSV di <b>giacenze per lotto</b> e, se puoi, dello <b>storico vendite</b> (anche 24 mesi). Le colonne si riconoscono da sole; tracciati pronti per CGM Wingesfar e Winfarm Evolution${DEMO ? '' : ', da verificare sui file del pilot'}.</p>
     <div class="row wrap" style="margin-top:8px"><button class="btn b-ghost b-sm" data-a="tpl" data-k="magazzino">${ic('down', 14)} Tracciato giacenze</button><button class="btn b-ghost b-sm" data-a="tpl" data-k="vendite">${ic('down', 14)} Tracciato vendite</button></div></div><button class="btn b-vi" data-a="pickFile">${ic('file', 16)} Carica file</button></div>
    <div class="card src"><div class="ico" style="background:var(--pesca);color:var(--ambra)">${ic('scan', 22)}</div><div><div class="h3">Lettore Clessi</div><p class="small mut">${lett ? `Su questo dispositivo ci sono ${lett.lots.filter(l => l.q > 0).length} lotti letti con la fotocamera.` : 'I lotti letti con il Lettore (fotocamera o pistola) su questo dispositivo.'} Utile dove il gestionale non registra lotto e scadenza.</p></div>${lett ? `<button class="btn b-ghost" data-a="lettore">Importa i lotti</button>` : `<a class="btn b-ghost" href="${DEMO ? 'https://claude.ai/artifact/Q6coxWrPsR3FpT1QAce8fE' : 'lettore.html'}" ${DEMO ? 'target="_blank" rel="noopener"' : ''}>Apri il Lettore</a>`}</div>
   </div>
-  <div class="card" style="margin-top:14px"><div class="row between"><div class="h3">Ultime sincronizzazioni</div>${ST.sample ? '' : '<button class="btn b-ghost b-sm" data-a="sample">Torna ai dati di esempio</button>'}</div>
-   <table class="tbl" style="margin-top:6px"><tbody>${ST.syncs.slice(-8).reverse().map(s => `<tr><td>${fmtD(s.at)} ${esc(s.time || '')}</td><td>${esc(s.what)}</td><td class="tiny mut">${esc(s.note || '')}</td></tr>`).join('') || `<tr><td class="mut">${ST.sample ? 'Stai guardando dati di esempio: carica il primo file del gestionale per partire con i tuoi.' : 'Nessuna sincronizzazione.'}</td></tr>`}</tbody></table></div>
-  <div class="note" style="margin-top:14px">${DEMO ? 'Demo con una farmacia e dati di esempio. Nella versione vera Clessi si aggiorna ogni notte dal vostro gestionale, su server in Europa, e gli avvisi arrivano anche per email.' : 'I dati restano in questo browser. Nella versione in cloud (server in UE) il collegamento diretto gira ogni notte anche a computer spento, e gli avvisi partono per email e notifica.'}</div>`;
+  <div class="card flat mt"><div class="chead pad" style="padding-bottom:8px"><div class="h3">Ultime sincronizzazioni</div>${ST.sample ? '' : '<button class="btn b-ghost b-sm" data-a="sample">Torna ai dati di esempio</button>'}</div>
+   <table class="tbl rsp"><thead><tr><th>Quando</th><th>Cosa</th><th>Note</th></tr></thead><tbody>${ST.syncs.slice(-8).reverse().map(s => `<tr><td class="nowrap">${fmtD(s.at)} ${esc(s.time || '')}</td><td class="full nolbl">${esc(s.what)}</td><td class="tiny mut">${esc(s.note || '')}</td></tr>`).join('') || `<tr><td class="mut full">${ST.sample ? 'Stai guardando dati di esempio: carica il primo file del gestionale per partire con i tuoi.' : 'Nessuna sincronizzazione.'}</td></tr>`}</tbody></table></div>
+  <div class="note mt">${DEMO ? 'Demo con una farmacia e dati di esempio. Nella versione vera Clessi si aggiorna ogni notte dal vostro gestionale, su server in Europa, e gli avvisi arrivano anche per email.' : 'I dati restano in questo browser. Nella versione in cloud (server in UE) il collegamento diretto gira ogni notte anche a computer spento, e gli avvisi partono per email e notifica.'}</div>`;
 };
 
 /* ---------- Impostazioni ---------- */
 VIEWS.impostazioni = () => {
   const s = ST.settings;
   const sups = Array.from(new Set(Object.values(ST.products).map(p => p.supplier).filter(Boolean))).sort();
-  return `<div class="top"><div><h1 class="u">Impostazioni</h1></div></div>
+  return `<div class="top"><div><h1 class="u">Impostazioni</h1><p class="sub">Negozio, piano e regole con cui Clessi calcola gli avvisi.</p></div></div>
   <div class="grid g2e" style="align-items:start">
    <div class="card stack" style="gap:12px"><div class="h3">Negozio</div>
     <div class="field"><label for="s-name">Nome</label><input id="s-name" class="inp" value="${esc(ST.shop.name)}" data-i="shopName"></div>
@@ -555,9 +755,9 @@ VIEWS.impostazioni = () => {
     <p class="tiny mut">Base: valore a rischio e avvisi. Plus: azione consigliata per ogni lotto, Marketplace in un clic. Pro: riordino suggerito, donazioni, integrazioni avanzate.</p></div>
    <div class="card stack" style="gap:12px"><div class="h3">Regole</div>
     ${[['horizonDays', 'Avvisa per i lotti che scadono entro (giorni)'], ['returnMinDays', 'Reso al fornitore accettato fino a (giorni prima della scadenza)'], ['leadTimeDays', 'Tempo di consegna del grossista (giorni)'], ['reviewDays', 'Ogni quanti giorni fai l’ordine']].map(([k, t]) => `<div class="field"><label for="s-${k}">${t}</label><input id="s-${k}" class="inp" type="number" min="0" value="${s[k]}" data-i="set" data-k="${k}"></div>`).join('')}
-    ${sups.length ? `<div class="h3" style="margin-top:6px">Resi per fornitore</div>${sups.map(n => { const r = s.suppliers[n] || {}; return `<div class="row"><span class="grow small">${esc(n)}</span><label class="tiny row" style="gap:4px"><input type="checkbox" data-i="supRet" data-n="${esc(n)}" ${r.returns === false ? '' : 'checked'}> accetta resi</label><input class="inp" style="width:80px" type="number" min="0" placeholder="${s.returnMinDays}" value="${r.returnMinDays ?? ''}" data-i="supDays" data-n="${esc(n)}" aria-label="Giorni minimi per ${esc(n)}"><span class="tiny mut">gg</span></div>`; }).join('')}` : ''}
+    ${sups.length ? `<div class="h3" style="margin-top:6px">Resi per fornitore</div>${sups.map(n => { const r = s.suppliers[n] || {}; return `<div class="row wrap" style="gap:8px 12px;padding:8px 0;border-top:1px solid var(--line2)"><span class="grow small" style="flex:1 1 140px"><b>${esc(n)}</b></span><label class="small row" style="gap:6px"><input type="checkbox" data-i="supRet" data-n="${esc(n)}" ${r.returns === false ? '' : 'checked'}> accetta resi</label><input class="inp" style="width:80px" type="number" min="0" placeholder="${s.returnMinDays}" value="${r.returnMinDays ?? ''}" data-i="supDays" data-n="${esc(n)}" aria-label="Giorni minimi per ${esc(n)}"><span class="tiny mut">gg</span></div>`; }).join('')}` : ''}
    </div></div>
-  <div class="card" style="margin-top:14px"><div class="h3">Dati</div><p class="small mut" style="margin:4px 0 10px">Esporta tutto in un file per conservarlo o spostarlo su un altro computer.</p>
+  <div class="card mt"><div class="h3">Dati</div><p class="small mut" style="margin:4px 0 10px">Esporta tutto in un file per conservarlo o spostarlo su un altro computer.</p>
    <div class="row wrap"><button class="btn b-ghost" data-a="backup">${ic('down', 16)} Esporta i dati</button><button class="btn b-ghost" data-a="sample">Ricarica i dati di esempio</button></div></div>`;
 };
 
@@ -569,13 +769,13 @@ MODALS.pub = m => {
   const sugg = Math.max(0.5, Math.floor(p.price * (1 - C.discountFor(d)) * 10) / 10 - 0.01);
   const q = o && !o.removed ? o.qty - (o.sold || 0) : Math.max(1, Math.min(l.qty, r && r.unsoldUnits ? r.unsoldUnits : l.qty));
   const price = o && !o.removed ? o.price : C.round2(sugg);
-  return `<h2 class="u" style="font-size:19px">Metti sul Marketplace</h2><p class="small mut" style="margin:4px 0 14px">${esc(p.name)} · lotto ${esc(l.lot)} · scade il ${fmtD(l.exp)} (${d} gg) · ${l.qty} pz in magazzino</p>
+  return `<h2 class="u">Metti sul Marketplace</h2><p class="small mut" style="margin:4px 0 14px">${esc(p.name)} · lotto ${esc(l.lot)} · scade il ${fmtD(l.exp)} (${d} gg) · ${l.qty} pz in magazzino</p>
    ${ST.settings.plan === 'base' ? `<div class="lock" style="margin-bottom:12px">Con il piano Base pubblichi dal Marketplace. La pubblicazione in un clic dal magazzino è nel piano <b>Plus</b>. <button class="btn b-vi b-sm" data-a="plan" data-v="plus">Passa a Plus</button></div>` : ''}
    <div class="grid g2e"><div class="field"><label for="p-q">Pezzi in vetrina</label><input id="p-q" class="inp" type="number" min="1" max="${l.qty}" value="${q}"></div>
    <div class="field"><label for="p-p">Prezzo riservato (€)</label><input id="p-p" class="inp" type="number" step="0.01" min="0.5" value="${price.toFixed(2)}"></div></div>
    <p class="small" style="margin-top:10px">Prezzo pieno ${eur(p.price)} · suggerito ${eur(sugg)} (−${Math.round(C.discountFor(d) * 100)}%) · commissione Clessi ${Math.round(commission() * 100)}%. ${r ? `Previsione: al banco ne vendi circa ${n1(r.expectedSold)} prima della data.` : ''}</p>
    <p class="tiny mut" style="margin-top:6px">Sul Marketplace il cliente vede data, motivo dell’offerta e prezzo; prenota, paga in app e ritira al banco con un codice QR.</p>
-   <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-gr" data-a="doPub" data-id="${m.id}" ${ST.settings.plan === 'base' ? 'disabled' : ''}>Pubblica</button></div>`;
+   <div class="mfoot"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-gr" data-a="doPub" data-id="${m.id}" ${ST.settings.plan === 'base' ? 'disabled' : ''}>Pubblica</button></div>`;
 };
 MODALS.done = m => {
   const a = R.alerts.find(x => x.id === m.id); if (!a) return '';
@@ -583,26 +783,30 @@ MODALS.done = m => {
   const q = ['smaltimento', 'assinde', 'richiamo'].includes(k) ? (l ? l.qty : 0) : (a.unsold || 0);
   const what = { reso: 'Quanti pezzi rendi al fornitore?', sconto_banco: 'Su quanti pezzi metti lo sconto al banco?', donazione: 'Quanti pezzi doni?', smaltimento: 'Quanti pezzi smaltisci?', assinde: 'Quanti pezzi separi per Assinde?', richiamo: 'Quanti pezzi togli dalla vendita?' }[k];
   const removes = ['reso', 'donazione', 'smaltimento', 'assinde', 'richiamo'].includes(k);
-  return `<h2 class="u" style="font-size:19px">${esc(ACT[k])}</h2><p class="small mut" style="margin:4px 0 12px">${esc(a.product.name)}${a.lot ? ' · lotto ' + esc(a.lot) : ''}</p><p class="small">${esc(a.text)}</p>
+  return `<h2 class="u">${esc(ACT[k])}</h2><p class="small mut" style="margin:4px 0 12px">${esc(a.product.name)}${a.lot ? ' · lotto ' + esc(a.lot) : ''}</p><p class="small">${esc(a.text)}</p>
    ${what ? `<div class="field" style="margin-top:12px"><label for="d-q">${what}</label><input id="d-q" class="inp" type="number" min="0" max="${l ? l.qty : 0}" value="${q}"></div>` : ''}
    ${k === 'sconto_banco' ? `<div class="field" style="margin-top:10px"><label for="d-s">Sconto</label><select id="d-s" class="inp">${[10, 20, 30, 40, 50].map(v => `<option value="${v}" ${a.best && Math.round(a.best.discount * 100) === v ? 'selected' : ''}>−${v}%</option>`).join('')}</select></div>` : ''}
    ${k === 'reso' && a.best ? `<p class="tiny mut" style="margin-top:8px">Ultimo giorno utile: ${fmtD(a.best.until)}. Nota di credito stimata ${eur(a.best.recover)}.</p>` : ''}
    ${k === 'donazione' ? `<p class="tiny mut" style="margin-top:8px">Serve il documento di trasporto e la dichiarazione trimestrale; l’ente deve essere senza scopo di lucro (Legge 166/2016).</p>` : ''}
    ${removes ? `<p class="tiny mut" style="margin-top:8px">I pezzi escono dalla giacenza in Clessi. Registra il movimento anche nel gestionale: alla prossima lettura i numeri coincideranno.</p>` : ''}
-   <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-dark" data-a="doDone" data-id="${esc(a.id)}">Fatto</button></div>`;
+   <div class="mfoot"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-dark" data-a="doDone" data-id="${esc(a.id)}">Fatto</button></div>`;
 };
 MODALS.digest = () => {
   const txt = C.digest(R, ST.shop.name, 20); const to = ST.settings.email;
-  return `<h2 class="u" style="font-size:19px">Riepilogo degli avvisi</h2><p class="small mut" style="margin:4px 0 10px">Il testo che arriva alla farmacia ogni mattina. Da qui puoi mandarlo subito per email o copiarlo.</p>
+  return `<h2 class="u">Riepilogo degli avvisi</h2><p class="small mut" style="margin:4px 0 10px">Il testo che arriva alla farmacia ogni mattina. Da qui puoi mandarlo subito per email o copiarlo.</p>
    <textarea class="inp" style="width:100%;height:280px;font:12.5px/1.5 var(--mono)" readonly>${esc(txt)}</textarea>
-   <div class="row" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button class="btn b-ghost" data-a="close">Chiudi</button><button class="btn b-ghost" data-a="copy">Copia</button><a class="btn b-dark" href="mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('Clessi · prodotti da gestire oggi')}&body=${encodeURIComponent(txt)}">${ic('mail', 16)} Apri l’email</a></div>`;
+   <div class="mfoot"><button class="btn b-ghost" data-a="close">Chiudi</button><button class="btn b-ghost" data-a="copy">Copia</button><a class="btn b-dark" href="mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('Clessi · prodotti da gestire oggi')}&body=${encodeURIComponent(txt)}">${ic('mail', 16)} Apri l’email</a></div>`;
 };
-MODALS.pickup = () => `<h2 class="u" style="font-size:19px">Ritiro al banco</h2><p class="small mut" style="margin:4px 0 12px">Leggi il QR sul telefono del cliente con il lettore a pistola, oppure scrivi il codice.</p>
+MODALS.pickup = () => `<h2 class="u">Ritiro al banco</h2><p class="small mut" style="margin:4px 0 12px">Leggi il QR sul telefono del cliente con il lettore a pistola, oppure scrivi il codice.</p>
   <input id="pk" class="inp" style="width:100%;font:600 18px var(--mono);text-transform:uppercase" placeholder="XXXX-XXXX" autofocus>
   ${U.modal.err ? `<p class="small" style="color:var(--rosso);margin-top:8px">${esc(U.modal.err)}</p>` : ''}
-  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-dark" data-a="doPickup">Conferma ritiro</button></div>`;
-MODALS.confirm = m => `<h2 class="u" style="font-size:19px">Confermi?</h2><p class="small" style="margin:8px 0 16px">${esc(m.text)}</p><div class="row" style="justify-content:flex-end"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-dark" data-a="${m.go}">Conferma</button></div>`;
-MODALS.export = m => `<h2 class="u" style="font-size:19px">${esc(m.name)}</h2><p class="small mut" style="margin:4px 0 10px">In questa anteprima il download è bloccato: copia il contenuto e incollalo in un file o in Excel.</p><textarea class="inp" style="width:100%;height:300px;font:12px/1.5 var(--mono)" readonly>${esc(m.content)}</textarea><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn b-ghost" data-a="close">Chiudi</button><button class="btn b-dark" data-a="copy">Copia</button></div>`;
+  <div class="mfoot"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-dark" data-a="doPickup">Conferma ritiro</button></div>`;
+MODALS.more = () => `<div class="row between" style="margin-bottom:12px"><h2 class="u">Altro</h2><button class="btn b-ghost b-sm" data-a="close" aria-label="Chiudi">${ic('x', 14)}</button></div>
+  <div class="stack" style="gap:8px">${[['collegamenti', 'plug', 'Gestionale', 'Collegamento, file e sincronizzazioni'], ['impostazioni', 'gear', 'Impostazioni', 'Negozio, piano e regole']].map(([v, i, t, d]) => `<button class="card row" style="text-align:left;padding:14px;box-shadow:none" data-a="nav" data-v="${v}"><span class="ico" style="width:40px;height:40px">${ic(i, 20)}</span><span class="grow"><b>${t}</b><span class="tiny mut" style="display:block">${d}</span></span>${ic('arrow', 18)}</button>`).join('')}
+  ${DEMO ? '' : `<div class="row" style="gap:8px"><a class="btn b-ghost grow" href="lettore.html">${ic('scan', 16)} Lettore</a><a class="btn b-ghost grow" href="marketplace/">${ic('shop', 16)} Marketplace</a></div>`}
+  ${DEMO ? `<button class="btn b-ghost" data-a="restart">${ic('refresh', 16)} Ricomincia la demo</button>` : ''}</div>`;
+MODALS.confirm = m => `<h2 class="u">Confermi?</h2><p class="small" style="margin:8px 0 16px">${esc(m.text)}</p><div class="row" style="justify-content:flex-end"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-dark" data-a="${m.go}">Conferma</button></div>`;
+MODALS.export = m => `<h2 class="u">${esc(m.name)}</h2><p class="small mut" style="margin:4px 0 10px">In questa anteprima il download è bloccato: copia il contenuto e incollalo in un file o in Excel.</p><textarea class="inp" style="width:100%;height:300px;font:12px/1.5 var(--mono)" readonly>${esc(m.content)}</textarea><div class="mfoot"><button class="btn b-ghost" data-a="close">Chiudi</button><button class="btn b-dark" data-a="copy">Copia</button></div>`;
 MODALS.prod = m => `<div class="row between"><span></span><button class="btn b-ghost b-sm" data-a="close" aria-label="Chiudi">${ic('x', 14)}</button></div>${prodDetail(R.products[m.c])}`;
 MODALS.imp = () => {
   const I = U.imp; const F = ['ean', 'minsan', 'name', 'lot', 'exp', 'qty', 'price', 'cost', 'cat', 'fascia', 'supplier', 'date'];
@@ -610,7 +814,7 @@ MODALS.imp = () => {
   const head = I.rows[I.h] || []; const body = I.rows.slice(I.h + 1);
   const need = I.kind === 'vendite' ? ['date', 'qty'] : ['qty', 'exp'];
   const miss = need.filter(f => I.map[f] == null).concat(I.map.ean == null && I.map.minsan == null ? ['ean'] : []);
-  return `<div class="row between"><h2 class="u" style="font-size:19px">${esc(I.name)}</h2><button class="btn b-ghost b-sm" data-a="close" aria-label="Chiudi">${ic('x', 14)}</button></div>
+  return `<div class="row between"><h2 class="u">${esc(I.name)}</h2><button class="btn b-ghost b-sm" data-a="close" aria-label="Chiudi">${ic('x', 14)}</button></div>
    <p class="small mut" style="margin:4px 0 12px">${body.length} righe · intestazione alla riga ${I.h + 1}. Controlla le colonne: le ho riconosciute da sole.</p>
    <div class="row wrap" style="margin-bottom:12px"><div class="field"><label>Che file è</label><div class="seg">${[['magazzino', 'Giacenze per lotto'], ['vendite', 'Storico vendite']].map(([k, t]) => `<button data-a="impKind" data-v="${k}" aria-pressed="${I.kind === k}">${t}</button>`).join('')}</div></div>
    <div class="field"><label for="i-pre">Gestionale</label><select id="i-pre" class="inp" data-i="preset">${Object.entries(C.PRESETS).map(([k, v]) => `<option value="${k}" ${I.preset === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></div></div>
@@ -618,18 +822,19 @@ MODALS.imp = () => {
    <div class="tscroll" style="max-height:220px;margin-top:12px;border:1px solid var(--line);border-radius:12px"><table class="tbl"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.slice(0, 6).map(r => `<tr>${head.map((_, i) => `<td class="tiny">${esc(r[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
    ${miss.length ? `<p class="small" style="color:var(--rosso);margin-top:10px">Mancano: ${miss.map(f => FL[f]).join(', ')}.</p>` : ''}
    <p class="tiny mut" style="margin-top:10px">${I.kind === 'magazzino' ? 'Le giacenze del file sostituiscono quelle in Clessi (il gestionale è la fonte). Lo storico vendite resta.' : 'Le settimane presenti nel file sostituiscono quelle già caricate, così non si contano due volte.'}${ST.sample ? ' I dati di esempio vengono tolti.' : ''}</p>
-   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-vi" data-a="doImp" ${miss.length ? 'disabled' : ''}>Importa</button></div>`;
+   <div class="mfoot"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-vi" data-a="doImp" ${miss.length ? 'disabled' : ''}>Importa</button></div>`;
 };
 
 /* ---------- azioni ---------- */
 const A = {};
-A.nav = el => { U.view = el.dataset.v; location.hash = U.view; window.scrollTo(0, 0); render(); };
+A.nav = el => { U.view = el.dataset.v; U.modal = null; location.hash = U.view; window.scrollTo({ top: 0, behavior: 'instant' }); render(); };
 A.lev = el => { U.lev = el.dataset.v; render(); };
 A.mkTab = el => { U.mkTab = el.dataset.v; render(); };
 A.mkF = el => { U.mkF = el.dataset.v; render(); };
 A.close = () => { U.modal = null; render(); };
+A.more = () => { U.modal = { k: 'more' }; render(); };
 A.scrim = (el, ev) => { if (ev.target === el) A.close(); };
-A.prod = el => { if (U.view === 'previsioni') { U.sel = el.dataset.c; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else { U.modal = { k: 'prod', c: el.dataset.c, wide: 1 }; render(); } };
+A.prod = el => { if (U.view === 'previsioni') { U.sel = el.dataset.c; render(); const d = document.getElementById('pdet'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else { U.modal = { k: 'prod', c: el.dataset.c, wide: 1 }; render(); } };
 A.digest = () => { U.modal = { k: 'digest', wide: 1 }; render(); };
 A.copy = () => { const t = document.querySelector('.modal textarea'); const old = () => { t.select(); try { document.execCommand('copy'); toast('Copiato'); } catch (e) { toast('Seleziona il testo e copialo a mano'); } }; try { navigator.clipboard.writeText(t.value).then(() => toast('Copiato'), old); } catch (e) { old(); } };
 A.plan = el => { ST.settings.plan = el.dataset.v; save(); recompute(); if (U.modal && U.modal.k !== 'pub') U.modal = null; toast('Piano ' + PLAN[ST.settings.plan]); };
