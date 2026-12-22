@@ -1,6 +1,6 @@
 /* Prova il Software in un browser vero, come lo userebbe una farmacia.
    Uso: node test/browser/software.e2e.js   (serve il pacchetto playwright con chromium) */
-const { chromium } = require('playwright');
+const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('playwright-core'); } })();
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('node:assert/strict');
 const XLSX = require('../../vendor/xlsx.full.min.js'), C = require('../../clessi-core.js');
 const ROOT = path.join(__dirname, '../..'), T = C.todayISO(), END = C.weekStart(T), IT = d => C.fmtIT(C.addDays(T, d));
@@ -11,7 +11,7 @@ const serial = d => Math.round((C.toD(C.addDays(T, d)) - Date.UTC(1899, 11, 30))
 
 (async () => {
   await new Promise(ok => server.listen(0, ok)); const base = 'http://localhost:' + server.address().port + '/';
-  const browser = await chromium.launch(); let failed = 0;
+  const browser = await chromium.launch(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}); let failed = 0;
   const session = async (opts = {}) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 850 }, timezoneId: 'Europe/Rome', locale: 'it-IT', serviceWorkers: 'block', acceptDownloads: true, ...opts });
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => m.type() === 'error' && p.errs.push(m.text()));
