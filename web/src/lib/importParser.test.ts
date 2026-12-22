@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRows, findHeaderRow, guessColumns, parseCategory, parseCode, parseCsv, parseExpiry, parseMoney, summarize } from "./importParser";
+import { buildRows, findHeaderRow, guessColumns, parseCategory, parseCode, parseCsv, parseExpiry, parseMoney, parseQuantity, summarize } from "./importParser";
 
 describe("date di scadenza", () => {
   it.each([
@@ -93,4 +93,10 @@ describe("file del gestionale", () => {
     ], new Date(2026, 11, 3));
     expect(s).toEqual({ scaduti: 1, entro30: 1, da1a6mesi: 1, oltre6mesi: 1 });
   });
+});
+
+describe("casi reali", () => {
+  it.each([["Cosmetico", "cosmesi"], ["Prodotto dietetico", "alimenti"], ["Etico", "medicinale"], ["SOP", "medicinale"], ["Farmaco etico", "medicinale"], ["Parafarmaco", undefined]])(
+    "categoria %s", (v, c) => expect(parseCategory(v)).toBe(c));
+  it.each([["4.00", 4], ["1.234", 1234], ["4,00", 4], ["12", 12], ["1.234,00", 1234]])("quantità %s", (v, n) => expect(parseQuantity(v)).toBe(n));
 });
