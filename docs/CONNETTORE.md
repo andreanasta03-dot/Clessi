@@ -53,12 +53,12 @@ Il ponte deve permettere CORS dall'origine dell'app.
 { "items": [ { "ean": "8033001000011", "data": "2026-12-02", "quantita": 1 } ] }
 ```
 
-`ean` può essere sostituito da `minsan`. Le giacenze ricevute sostituiscono quelle in Clessi (il gestionale resta la fonte);
+`ean` può essere sostituito da `minsan`; se le giacenze hanno tutti e due i codici, le vendite si abbinano anche con il solo minsan. Una risposta senza giacenze non cancella i dati già presenti. Le giacenze ricevute sostituiscono quelle in Clessi (il gestionale resta la fonte);
 le settimane di vendita ricevute sostituiscono quelle già presenti.
 
 ## Cosa resta da fare per la versione in cloud
 
-La versione attuale gira nel browser e salva i dati in `localStorage`. Per l'uso reale servono:
+La versione attuale gira nel browser e salva i dati lì (IndexedDB). Per l'uso reale servono:
 
 - backend in UE (database, utenti per farmacia, catene con più punti vendita);
 - sincronizzazione notturna lato server e invio degli avvisi via email/SMS/push anche a computer spento;

@@ -31,7 +31,7 @@ Web app installabile (PWA) per farmacie, parafarmacie e negozi di integratori. S
 2. Indici stagionali mensili per categoria e per prodotto (questi ultimi solo con almeno un anno di vendite, mescolati con quelli di categoria).
 3. Livello e trend smorzato (Holt) sulla serie destagionalizzata; Croston-SBA per i prodotti che vendono a singhiozzo.
 4. La domanda prevista consuma prima i lotti che scadono prima (FEFO): per ogni lotto si stimano i pezzi venduti entro la data, quelli che restano e la probabilità che restino.
-5. Per i pezzi a rischio si confrontano le azioni possibili per valore recuperato e si sceglie la migliore. Niente farmaci sul Marketplace.
+5. Per i pezzi a rischio si confrontano le azioni possibili per valore recuperato e si sceglie la migliore. Sul Marketplace niente farmaci (codice AIC, fascia o reparto), niente lotti richiamati, scadenza tra 30 giorni e 6 mesi, come nei termini e sul server. I prodotti con categoria non riconosciuta restano «Da classificare» e fuori dal Marketplace finché la farmacia non la sceglie.
 
 L'accuratezza mostrata nell'app è misurata su dati già noti: si nascondono 8 settimane alla volta (4 finestre) e si confronta la previsione con il venduto vero, per singolo prodotto, per categoria e sul totale della farmacia. Accanto c'è il **massimo possibile**: l'accuratezza che si avrebbe conoscendo la domanda vera, perché i singoli acquisti hanno una parte di caso che nessun modello può prevedere.
 
@@ -49,7 +49,9 @@ Il 90% per singolo prodotto si supera solo con prodotti che vendono parecchi pez
 ## Sviluppo
 
 - Test del motore: `node --test test/*.test.js`
-- I dati restano nel browser (`localStorage`: `clessi-software-v1`, `clessi-sw-offers`, `clessi-mk`, `clessi-lettore-v4`). Alla prima apertura il Software parte con dati di esempio, tolti al primo file caricato.
+- Prova nel browser, come la userebbe una farmacia (file Excel, vendite, vetrina, ritiro, ripristino, 6.000 prodotti): `node test/browser/software.e2e.js` (serve `playwright`)
+- `vendor/`: lettore Excel (SheetJS 0.18.5) e codici QR (qrcodejs), nel sito così funzionano anche senza internet.
+- I dati restano nel browser: quelli del Software in IndexedDB (`clessi-software`; un magazzino vero supera i 5 MB di `localStorage`), il resto in `localStorage` (`clessi-sw-offers`, `clessi-mk`, `clessi-lettore-v4`). Da Impostazioni si esportano e si ripristinano da file. Alla prima apertura il Software parte con dati di esempio, tolti al primo file caricato.
 - Pubblicata con GitHub Pages dalla radice del branch `main`.
 - A ogni nuova versione aggiornare `VERSION` in `sw.js`, così i telefoni scaricano l'aggiornamento.
 - La chiave API per la lettura di lotto e scadenza si inserisce nell'app (Impostazioni) e resta sul dispositivo: non va mai messa in questo repository.

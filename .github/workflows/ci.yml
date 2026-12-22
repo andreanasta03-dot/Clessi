@@ -27,6 +27,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node --test test/*.test.js
+      # la demo per le farmacie deve essere rigenerata a ogni modifica del Software
+      - run: node scripts/build-software-demo.js && git diff --exit-code software-demo.html
+      - run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - run: node test/browser/software.e2e.js
 
   gestione:
     runs-on: ubuntu-latest

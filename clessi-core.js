@@ -12,15 +12,19 @@
   const DAY = 864e5;
   const pad = n => String(n).padStart(2, '0');
   const iso = d => d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
-  const toD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
-  const addDays = (s, n) => iso(new Date(toD(s).getTime() + n * DAY));
-  const diffDays = (a, b) => Math.round((toD(b) - toD(a)) / DAY); // b - a
+  /* memoria delle date già calcolate: con migliaia di prodotti le stesse settimane tornano milioni di volte */
+  const memo = fn => { let m = new Map(); return s => { let v = m.get(s); if (v === undefined) { if (m.size > 20000) m = new Map(); m.set(s, v = fn(s)); } return v; }; };
+  const msOf = memo(s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); });
+  const isoOf = memo(ms => iso(new Date(ms)));
+  const toD = s => new Date(msOf(s));
+  const addDays = (s, n) => isoOf(msOf(s) + n * DAY);
+  const diffDays = (a, b) => Math.round((msOf(b) - msOf(a)) / DAY); // b - a
   const lastDay = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
   const todayISO = () => { const t = new Date(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); };
   /* lunedì della settimana */
-  const weekStart = s => { const d = toD(s); const wd = (d.getUTCDay() + 6) % 7; return addDays(s, -wd); };
+  const weekStart = memo(s => { const d = toD(s); const wd = (d.getUTCDay() + 6) % 7; return addDays(s, -wd); });
   /* mese "di riferimento" di una settimana: quello del suo giovedì */
-  const weekMonth = ws => toD(addDays(ws, 3)).getUTCMonth();
+  const weekMonth = memo(ws => toD(addDays(ws, 3)).getUTCMonth());
   const fmtIT = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
 
   /* ================= numeri e date dai file italiani ================= */
@@ -144,15 +148,20 @@
   }
 
   /* ================= categorie ================= */
-  const CATEGORIES = ['Integratori', 'Dermocosmesi', 'Infanzia', 'Igiene', 'Dispositivi medici', 'Erboristeria', 'Alimenti speciali', 'Sport', 'Veterinaria', 'Farmaci da banco', 'Farmaci con ricetta'];
+  const CATEGORIES = ['Integratori', 'Dermocosmesi', 'Infanzia', 'Igiene', 'Dispositivi medici', 'Erboristeria', 'Alimenti speciali', 'Sport', 'Veterinaria', 'Farmaci da banco', 'Farmaci con ricetta', 'Da classificare'];
   /* categorie che possono andare sul Marketplace: niente farmaci */
   const MARKET_OK = new Set(['Integratori', 'Dermocosmesi', 'Infanzia', 'Igiene', 'Dispositivi medici', 'Erboristeria', 'Alimenti speciali', 'Sport']);
   const DONATION_OK = new Set(['Integratori', 'Infanzia', 'Igiene', 'Alimenti speciali', 'Dispositivi medici', 'Farmaci da banco']);
+  /* AIC dei medicinali: 9 cifre che iniziano per 0 (uso umano) o per 1 (veterinari) */
+  const isAIC = code => /^0\d{8}$/.test(String(code || ''));
+  const drugFascia = f => /^(a|c|h)\b|^c(bis|nn|op)\b|\b(fascia|classe) (a|c|h)\b|\b(sop|otc)\b/.test(norm(f));
   function normCategory(raw, fascia, code) {
     const s = norm(raw);
     const f = norm(fascia);
-    if (/^a$|fascia a|^h$/.test(f) || /etico|ricetta|fascia a|^rx/.test(s)) return 'Farmaci con ricetta';
-    if (/^c$|sop|otc|automedic|banco|fascia c/.test(f + ' ' + s)) return 'Farmaci da banco';
+    // prima i farmaci: codice e fascia contano più del reparto ("Dermatologia" può essere una crema o un medicinale)
+    if (/^(a|h)\b|\b(fascia|classe) (a|h)\b/.test(f) || /\betic[oi]\b|\bricetta\b|\bfascia (a|h)\b|^rx/.test(s)) return 'Farmaci con ricetta';
+    if (drugFascia(f) || isAIC(code) || /\b(sop|otc)\b|automedic|\bbanco\b|\bfascia c\b/.test(s)) return 'Farmaci da banco';
+    if (/^1\d{8}$/.test(String(code || ''))) return 'Veterinaria';
     if (/integrat|vitamin|probiot|fermenti|sali minerali|nutraceut/.test(s)) return 'Integratori';
     if (/cosm|derm|solar|viso|corpo|capell|trucc|bellezz/.test(s)) return 'Dermocosmesi';
     if (/infanz|bimb|bambin|neonat|latt|baby|pediatr|prima infanzia/.test(s)) return 'Infanzia';
@@ -162,33 +171,43 @@
     if (/aliment|dietet|celiac|senza glutine|nutriz/.test(s)) return 'Alimenti speciali';
     if (/sport|protein|energ/.test(s)) return 'Sport';
     if (/veter|animal/.test(s)) return 'Veterinaria';
-    if (/farmac|medicin/.test(s)) return 'Farmaci da banco';
-    // codice ministeriale a 9 cifre che inizia per 0: specialità medicinale
-    if (code && /^0\d{8}$/.test(String(code))) return 'Farmaci da banco';
-    const exact = CATEGORIES.find(c => norm(c) === s);
-    return exact || 'Integratori';
+    if (/farmac|medicin/.test(s) && !/parafarm/.test(s)) return 'Farmaci da banco';
+    // non riconosciuta: la farmacia la sceglie dalla scheda del prodotto, intanto resta fuori dal Marketplace
+    return CATEGORIES.find(c => norm(c) === s) || 'Da classificare';
   }
   const isDrug = cat => cat === 'Farmaci da banco' || cat === 'Farmaci con ricetta';
+  /* Regole del Marketplace, uguali a termini e server: niente farmaci, scadenza tra 30 giorni e 6 mesi, lotto non richiamato */
+  const MARKET_MIN_DAYS = 30, MARKET_MAX_DAYS = 182;
+  function marketable(p, l, today) {
+    if (!p || !l || !l.exp || l.recalled || !MARKET_OK.has(p.cat) || isAIC(p.minsan) || isAIC(p.code) || drugFascia(p.fascia)) return false;
+    const d = diffDays(today, l.exp);
+    return d >= MARKET_MIN_DAYS && d <= MARKET_MAX_DAYS;
+  }
 
   /* ================= importazione ================= */
   const cell = (r, i) => (i == null ? '' : r[i]);
-  const keyOf = (r, map) => { const e = String(cell(r, map.ean) || '').replace(/\s/g, ''); const m = String(cell(r, map.minsan) || '').replace(/\s/g, ''); return e || m; };
+  const ean8ok = c => { const d = c.split('').map(Number); return (10 - d.slice(0, 7).reduce((a, x, i) => a + x * (i % 2 ? 1 : 3), 0) % 10) % 10 === d[7]; };
+  /* codici vuoti o rovinati: "0", "-", "8,03E+12" (Excel ha perso le ultime cifre) */
+  const cleanEan = v => { const s = String(v == null ? '' : v).replace(/\s/g, ''); return /^[0-]*$/.test(s) || /^\d+([.,]\d+)?e\+?\d+$/i.test(s) ? '' : s; };
+  /* minsan a 9 cifre: toglie la A davanti e rimette lo zero iniziale perso da Excel */
+  const cleanMinsan = v => { const s = cleanEan(v).replace(/^A(?=\d{9}$)/i, ''); return /^\d{8}$/.test(s) && !ean8ok(s) ? '0' + s : s; };
+  const keyOf = (r, map) => cleanEan(cell(r, map.ean)) || cleanMinsan(cell(r, map.minsan));
 
   /* righe del magazzino -> prodotti e lotti */
   function importInventory(rows, map, opts) {
     opts = opts || {};
     const products = {}, lots = [], warnings = [];
-    const today = opts.today || todayISO();
+    const byLot = new Map();
     rows.forEach((r, idx) => {
       const code = keyOf(r, map);
-      if (!code) { if (r.some(x => String(x).trim())) warnings.push('Riga ' + (idx + 1) + ': manca il codice del prodotto'); return; }
+      if (!code) { if (r.some(x => String(x).trim())) warnings.push('Riga ' + (idx + 1) + ': codice del prodotto mancante o non leggibile'); return; }
       const qty = parseNumber(cell(r, map.qty));
       if (qty == null) { warnings.push('Riga ' + (idx + 1) + ': quantità non leggibile'); return; }
       if (qty <= 0) return;
       const exp = parseDate(cell(r, map.exp));
-      const minsan = String(cell(r, map.minsan) || '').replace(/\s/g, '');
+      const minsan = cleanMinsan(cell(r, map.minsan));
       const p = products[code] || (products[code] = {
-        code, ean: String(cell(r, map.ean) || '').replace(/\s/g, ''), minsan,
+        code, ean: cleanEan(cell(r, map.ean)), minsan,
         name: String(cell(r, map.name) || '').trim() || 'Prodotto ' + code,
         cat: normCategory(cell(r, map.cat), cell(r, map.fascia), minsan || code),
         fascia: String(cell(r, map.fascia) || '').trim().toUpperCase() || null,
@@ -200,9 +219,10 @@
       if (!exp) warnings.push('Riga ' + (idx + 1) + ' (' + p.name + '): scadenza mancante o non leggibile');
       const lot = String(cell(r, map.lot) || '').trim() || 'SENZA LOTTO';
       const rc = norm(cell(r, map.recall));
-      const ex = lots.find(l => l.code === code && l.lot === lot && l.exp === exp);
-      if (ex) ex.qty += qty;
-      else lots.push({ id: 'L' + hash(code + '|' + lot + '|' + (exp || '')), code, lot, exp, qty, recalled: /^(si|s|x|1|true|richiamato)$/.test(rc) });
+      const recalled = /^(si|s|x|1|true|richiamato)$/.test(rc);
+      const k = code + '|' + lot + '|' + (exp || ''), ex = byLot.get(k);
+      if (ex) { ex.qty += qty; ex.recalled = ex.recalled || recalled; }
+      else { const l = { id: 'L' + hash(k), code, lot, exp, qty, recalled }; byLot.set(k, l); lots.push(l); }
     });
     // prezzi e costi mancanti: stima dal margine medio di farmacia (circa 33% sul prezzo)
     Object.values(products).forEach(p => {
@@ -211,7 +231,6 @@
       if (p.price == null) { p.price = 0; p.cost = 0; p.estPrice = p.estCost = true; warnings.push(p.name + ': prezzo e costo mancanti'); }
     });
     if (!lots.length) warnings.push('Nessuna giacenza letta: controlla le colonne');
-    void today;
     return { products, lots, warnings };
   }
 
@@ -223,10 +242,41 @@
       if (!code || !d || q == null) { if (r.some(x => String(x).trim())) warnings.push('Riga ' + (idx + 1) + ': data, codice o quantità non leggibili'); return; }
       const w = weekStart(d);
       (sales[code] = sales[code] || {})[w] = ((sales[code] || {})[w] || 0) + q;
-      if (!products[code] && map.name != null) products[code] = { name: String(cell(r, map.name) || '').trim(), cat: map.cat != null ? normCategory(cell(r, map.cat), cell(r, map.fascia), code) : null };
+      if (!products[code]) products[code] = { code, ean: cleanEan(cell(r, map.ean)), minsan: cleanMinsan(cell(r, map.minsan)), name: String(cell(r, map.name) || '').trim(), cat: map.cat != null ? normCategory(cell(r, map.cat), cell(r, map.fascia), cleanMinsan(cell(r, map.minsan)) || code) : null };
       n++; if (!from || d < from) from = d; if (!to || d > to) to = d;
     });
     return { sales, products, warnings, rows: n, from, to };
+  }
+
+  /* Lo stesso prodotto può arrivare con l'EAN in un file e con il minsan nell'altro: tabella "codice qualsiasi" → codice usato */
+  function aliases(products) {
+    const m = new Map();
+    Object.values(products).forEach(p => { if (p.ean && p.minsan && p.code === p.ean && !m.has(p.minsan)) m.set(p.minsan, p.code); });
+    return m;
+  }
+  /* unisce prodotti, lotti e vendite registrati con codici diversi. Si può richiamare quante volte si vuole. */
+  function unifyCodes(state) {
+    const products = state.products || {}, sales = state.sales || (state.sales = {});
+    aliases(products).forEach((code, old) => {
+      if (old === code) return;
+      if (sales[old]) { const t = sales[code] = sales[code] || {}; Object.keys(sales[old]).forEach(w => { t[w] = Math.max(t[w] == null ? -Infinity : t[w], sales[old][w]); }); delete sales[old]; }
+      (state.lots || []).forEach(l => { if (l.code === old) l.code = code; });
+      if (products[old]) { if (products[old].catUser && !products[code].catUser) products[code].catUser = products[old].catUser; delete products[old]; }
+    });
+    // la categoria scelta a mano vale più di quella del file
+    Object.values(products).forEach(p => { if (p.catUser) p.cat = p.catUser; });
+    return state;
+  }
+  /* aggiunge vendite nuove: le settimane del file sostituiscono le vecchie. La prima e l'ultima, se il file
+     non le copre per intero, non possono far scendere un totale già noto. */
+  function mergeSales(sales, r, products) {
+    const al = products ? aliases(products) : new Map(), neu = {};
+    Object.keys(r.sales).forEach(c0 => { const c = al.get(c0) || c0, t = neu[c] = neu[c] || {}; Object.keys(r.sales[c0]).forEach(w => { t[w] = (t[w] || 0) + r.sales[c0][w]; }); });
+    const part = new Set();
+    if (r.from && weekStart(r.from) !== r.from) part.add(weekStart(r.from));
+    if (r.to && addDays(weekStart(r.to), 6) !== r.to) part.add(weekStart(r.to));
+    Object.keys(neu).forEach(c => { const t = sales[c] = sales[c] || {}; Object.keys(neu[c]).forEach(w => { t[w] = part.has(w) && t[w] != null ? Math.max(t[w], neu[c][w]) : neu[c][w]; }); });
+    return sales;
   }
 
   /* Lettore Clessi sullo stesso dispositivo (formato v4) */
@@ -256,7 +306,7 @@
     const v = await get('/v1/vendite?dal=' + since);
     const inv = importInventory((g.items || g).map(x => [x.ean, x.minsan, x.descrizione, x.lotto, x.scadenza, x.giacenza, x.prezzo, x.costo, x.categoria, x.fascia, x.fornitore, x.richiamato ? 'si' : '']),
       { ean: 0, minsan: 1, name: 2, lot: 3, exp: 4, qty: 5, price: 6, cost: 7, cat: 8, fascia: 9, supplier: 10, recall: 11 });
-    const sal = importSales((v.items || v).map(x => [x.ean || x.minsan, x.data, x.quantita]), { ean: 0, date: 1, qty: 2 });
+    const sal = importSales((v.items || v).map(x => [x.ean, x.data, x.quantita, x.minsan]), { ean: 0, date: 1, qty: 2, minsan: 3 });
     return { inventory: inv, sales: sal };
   }
 
@@ -264,7 +314,7 @@
   /* serie settimanale (vecchia -> recente) che termina con la settimana prima di 'endWeek' */
   function weeklySeries(salesOf, endWeek, n) {
     const out = [], weeks = [];
-    for (let i = n; i >= 1; i--) { const w = addDays(endWeek, -7 * i); weeks.push(w); out.push((salesOf && salesOf[w]) || 0); }
+    for (let i = n; i >= 1; i--) { const w = addDays(endWeek, -7 * i); weeks.push(w); out.push(Math.max(0, (salesOf && salesOf[w]) || 0)); } // i resi dei clienti non diventano domanda negativa
     return { y: out, weeks };
   }
   /* quante settimane di storico reale ci sono (dalla prima vendita) */
@@ -358,7 +408,9 @@
     // il trend smorzato non porta la domanda sotto zero
     const sigma = Math.sqrt(Math.max(mse || 0, 0));
     const lastWeek = weeks[n - 1];
-    function weekly(h) { // h = 1 per la prossima settimana
+    const seen = [];
+    const weekly = h => (seen[h] !== undefined ? seen[h] : (seen[h] = weekAt(h)));
+    function weekAt(h) { // h = 1 per la prossima settimana
       const ws = addDays(lastWeek, 7 * h);
       let damp = 0; for (let j = 1; j <= h; j++) damp += Math.pow(phi, j);
       // il trend può spostare il livello al massimo del 50%: evita previsioni a zero (o esplosive) per un calo passeggero
@@ -429,6 +481,17 @@
     suppliers: {}                // { nome: { returnMinDays, returns:false } }
   };
 
+  /* previsione e prova di ogni prodotto si rifanno solo se cambiano le sue vendite, la settimana o la stagionalità */
+  const fitCache = new WeakMap();
+  function fitCached(sales, y, weeks, cat, catKey, test) {
+    const key = sales && weeks[weeks.length - 1] + '|' + test + '|' + catKey + '|' + y.join();
+    const hit = sales && fitCache.get(sales);
+    if (hit && hit.key === key) return hit;
+    const v = { key, fit: fitProduct(y, weeks, cat), bt: test ? backtest(y, weeks, cat, 8, 4) : null };
+    if (sales) fitCache.set(sales, v);
+    return v;
+  }
+
   function analyze(state, opts) {
     const cfg = Object.assign({}, DEFAULTS, state.settings || {}, opts || {});
     const today = cfg.today || todayISO();
@@ -437,6 +500,7 @@
     const products = state.products || {};
     const lots = (state.lots || []).filter(l => l.qty > 0);
     const sales = state.sales || {};
+    const lotsOf = {}; lots.forEach(l => { (lotsOf[l.code] = lotsOf[l.code] || []).push(l); });
     const codes = Array.from(new Set(Object.keys(products).concat(lots.map(l => l.code))));
     const series = {};
     codes.forEach(c => { series[c] = weeklySeries(sales[c], endWeek, N); });
@@ -446,28 +510,32 @@
     const catIdx = {};
     Object.keys(byCat).forEach(k => { catIdx[k] = byCat[k].length >= 1 ? seasonalIndices(byCat[k]) : null; });
 
+    const catKey = {}; Object.keys(catIdx).forEach(k => { catKey[k] = catIdx[k] ? catIdx[k].join() : ''; });
+
     const prodOut = {};
     codes.forEach(c => {
-      const p = products[c] || { code: c, name: 'Prodotto ' + c, cat: 'Integratori', price: 0, cost: 0 };
+      const p = products[c] || { code: c, name: 'Prodotto ' + c, cat: 'Da classificare', price: 0, cost: 0 };
       const hw = historyWeeks(sales[c], endWeek);
       const n = Math.min(N, Math.max(hw, 8));
       const y = series[c].y.slice(-n), weeks = series[c].weeks.slice(-n);
-      const fit = fitProduct(y, weeks, catIdx[p.cat] || null);
-      const stock = lots.filter(l => l.code === c).reduce((s, l) => s + l.qty, 0);
+      const { fit, bt } = fitCached(sales[c], y, weeks, catIdx[p.cat] || null, catKey[p.cat] || '', hw >= 30);
+      const ls = lotsOf[c] || [];
+      const stock = ls.reduce((s, l) => s + l.qty, 0);
+      // vendibili: né scaduti né richiamati. Solo questi coprono la domanda
+      const sellable = ls.filter(l => !l.recalled && (!l.exp || l.exp >= today)).reduce((s, l) => s + l.qty, 0);
       const last52 = series[c].y.slice(-52).reduce((a, b) => a + b, 0);
       const annual = hw >= 52 ? last52 : (hw > 0 ? last52 * 52 / Math.min(52, hw) : 0);
       const daily = fit.expected(today, addDays(today, 28)) / 28;
       const lastSale = (() => { const ks = Object.keys(sales[c] || {}).filter(k => sales[c][k] > 0 && k < endWeek).sort(); return ks.length ? ks[ks.length - 1] : null; })();
-      const coverDays = daily > 0 ? stock / daily : (stock > 0 ? Infinity : 0);
+      const coverDays = daily > 0 ? sellable / daily : (sellable > 0 ? Infinity : 0);
       const rotation = stock > 0 ? annual / stock : null;
       let speed;
       if (stock > 0 && (!lastSale || diffDays(lastSale, today) > cfg.staleDays)) speed = 'ferma';
       else if (coverDays <= 30) speed = 'veloce';
       else if (coverDays <= 90) speed = 'media';
       else speed = 'lenta';
-      const bt = hw >= 30 ? backtest(y, weeks, catIdx[p.cat] || null, 8, 4) : null;
       const wape = bt ? bt.wape : null, cumErr = bt ? bt.cumErr : null; const backt = bt;
-      prodOut[c] = { code: c, product: p, fit, stock, annual, daily, coverDays, rotation, speed, lastSale, historyWeeks: hw, wape, cumErr, bt: backt,
+      prodOut[c] = { code: c, product: p, fit, stock, sellable, annual, daily, coverDays, rotation, speed, lastSale, historyWeeks: hw, wape, cumErr, bt: backt,
         next12: Array.from({ length: 12 }, (_, i) => fit.weekly(Math.round(diffDays(weeks[weeks.length - 1], addDays(endWeek, 7 * i)) / 7))),
         past: { y: series[c].y.slice(-52), weeks: series[c].weeks.slice(-52) } };
     });
@@ -475,17 +543,18 @@
     /* rischio per lotto: la domanda prevista consuma prima i lotti che scadono prima (FEFO) */
     const lotOut = [];
     codes.forEach(c => {
-      const P = prodOut[c]; const ls = lots.filter(l => l.code === c).sort((a, b) => (a.exp || '9999').localeCompare(b.exp || '9999'));
+      const P = prodOut[c]; const ls = (lotsOf[c] || []).slice().sort((a, b) => (a.exp || '9999').localeCompare(b.exp || '9999'));
       let used = 0, cum = 0;
       ls.forEach(l => {
         const days = l.exp ? diffDays(today, l.exp) : null;
         const D = l.exp ? (days > 0 ? P.fit.expected(today, l.exp) : 0) : Infinity;
-        const sellable = Math.max(0, Math.min(l.qty, D - used));
-        used += sellable; cum += l.qty;
+        const out = l.recalled || (days != null && days < 0); // richiamato o scaduto: non si vende e non toglie domanda agli altri lotti
+        const sellable = out ? 0 : Math.max(0, Math.min(l.qty, D - used));
+        if (!out) { used += sellable; cum += l.qty; }
         const unsold = days == null ? 0 : Math.max(0, l.qty - sellable);
         let prob = 0;
         if (days != null) {
-          if (days <= 0) prob = 1;
+          if (days <= 0 || out) prob = 1;
           else { const sd = Math.sqrt(Math.max(1e-9, D + P.fit.variance(today, l.exp))); prob = 1 - normalCdf((D - cum + 0.5) / sd); }
         }
         lotOut.push({ lot: l, code: c, product: P.product, days, expectedSold: Math.min(l.qty, sellable), unsold: Math.round(unsold * 10) / 10,
@@ -496,8 +565,8 @@
     const alerts = [];
     lotOut.forEach(r => { const a = lotAlert(r, prodOut[r.code], cfg, today); if (a) alerts.push(a); });
     Object.values(prodOut).forEach(P => {
-      if (P.stock > 0 && P.speed === 'ferma') alerts.push({ id: 'F-' + P.code, kind: 'ferma', level: 'medio', code: P.code, product: P.product,
-        title: P.product.name + ' è fermo', text: 'Nessuna vendita ' + (P.lastSale ? 'dal ' + fmtIT(P.lastSale) : 'registrata') + ': ' + P.stock + ' pz a magazzino. Non riordinare e valuta un’esposizione migliore o il Marketplace.', value: P.stock * (P.product.cost || 0), action: 'non_riordinare' });
+      if (P.sellable > 0 && P.speed === 'ferma') alerts.push({ id: 'F-' + P.code, kind: 'ferma', level: 'medio', code: P.code, product: P.product,
+        title: P.product.name + ' è fermo', text: 'Nessuna vendita ' + (P.lastSale ? 'dal ' + fmtIT(P.lastSale) : 'registrata') + ': ' + P.sellable + ' pz a magazzino. Non riordinare e valuta un’esposizione migliore' + (lotsOf[P.code].some(l => marketable(P.product, l, today)) ? ' o il Marketplace' : '') + '.', value: P.sellable * (P.product.cost || 0), action: 'non_riordinare' });
     });
     const reorder = cfg.plan === 'pro' ? reorderSuggestions(prodOut, lotOut, cfg, today) : [];
     reorder.filter(r => r.urgent).forEach(r => alerts.push({ id: 'R-' + r.code, kind: 'riordino', level: 'medio', code: r.code, product: r.product,
@@ -555,7 +624,7 @@
     if (u <= 0) return out;
     if (canReturn) out.push({ action: 'reso', label: 'Reso al fornitore', recover: u * cost * cfg.returnCredit, qty: u,
       until: addDays(r.lot.exp, -retMin), why: 'Il reso è ancora possibile fino al ' + fmtIT(addDays(r.lot.exp, -retMin)) + '.' });
-    if (MARKET_OK.has(p.cat) && days >= 7 && days <= 365 && price > 0) {
+    if (marketable(p, r.lot, today) && price > 0) {
       const d = discountFor(days); const pr = Math.max(0.5, round2(Math.floor(price * (1 - d) * 10) / 10 - 0.01));
       const pSell = Math.min(0.9, 0.3 + d * 0.8 + Math.min(days, 180) / 180 * 0.2);
       out.push({ action: 'marketplace', label: 'Metti sul Marketplace', recover: u * pSell * pr * (1 - comm), qty: u, price: pr, discount: d, pSell,
@@ -618,7 +687,7 @@
       const mu = P.fit.expected(today, to);
       const sd = Math.sqrt(mu + P.fit.variance(today, to));
       // pezzi che saranno ancora vendibili (non scaduti) alla fine del periodo
-      const usable = lotOut.filter(r => r.code === P.code && r.days != null && r.days > hor).reduce((s, r) => s + r.lot.qty, 0);
+      const usable = lotOut.filter(r => r.code === P.code && !r.lot.recalled && (r.days == null || r.days > hor)).reduce((s, r) => s + r.lot.qty, 0);
       const target = mu + cfg.serviceZ * sd;
       let qty = Math.ceil(target - usable);
       if (qty <= 0) return;
@@ -658,7 +727,7 @@
         state.sales = state.sales || {};
         (state.sales[l.code] = state.sales[l.code] || {})[w] = (state.sales[l.code][w] || 0) + q;
         const off = (state.offers || {})[lotId]; if (off) off.sold = (off.sold || 0) + q;
-        changes.push({ order: o.id, lotId, qty: q });
+        changes.push({ order: o.id, lotId, qty: q, total: o.items.length === 1 && o.total != null ? o.total : null });
       });
       state.mkDone[o.id] = today || todayISO();
     });
@@ -821,7 +890,7 @@
     iso, toD, addDays, diffDays, weekStart, weekMonth, todayISO, fmtIT, lastDay,
     // lettura
     parseNumber, parseDate, parseCSV, detectMapping, detectKind, findHeaderRow, FIELDS, PRESETS,
-    importInventory, importSales, importFromLettore, fetchFromApi, normCategory, CATEGORIES, MARKET_OK, isDrug,
+    importInventory, importSales, unifyCodes, mergeSales, cleanEan, cleanMinsan, marketable, MARKET_MIN_DAYS, MARKET_MAX_DAYS, importFromLettore, fetchFromApi, normCategory, CATEGORIES, MARKET_OK, isDrug,
     // previsione e analisi
     weeklySeries, seasonalIndices, holtDamped, crostonSBA, fitProduct, backtest, analyze, options, reorderSuggestions, DEFAULTS, discountFor,
     // marketplace

@@ -169,7 +169,7 @@ export function parseMoney(v: Cell): number | undefined {
 
 export function parseQuantity(v: Cell): number | null {
   if (v === null || v === undefined || v === "") return null;
-  const n = typeof v === "number" ? v : Number(String(v).trim().replace(/\./g, "").replace(",", "."));
+  const n = typeof v === "number" ? v : Number(String(v).trim().replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); // 1.234 = migliaia, 4.00 = quattro
   return isFinite(n) ? Math.max(0, Math.floor(n)) : null;
 }
 
@@ -193,9 +193,10 @@ export function parseCode(v: Cell): string | null {
 
 export function parseCategory(v: Cell): Category | undefined {
   const s = norm(String(v ?? ""));
-  if (!s) return undefined;
+  if (!s || /^parafarmac[oi]$/.test(s)) return undefined;
   const rules: [RegExp, Category][] = [
-    [/medicinal|farmac|etico|sop|otc|ricetta|fascia[ac]/, "medicinale"],
+    // "etico" solo da solo o con farmaco/prodotto: "cosmETICO" e "dietETICO" non sono medicinali
+    [/medicinal|farmac|^etic[oi]|(prodott[oi]|reparto)etic[oi]|^sop$|sopotc|otc|ricetta|fascia[ac]/, "medicinale"],
     [/integrat|vitamin|sportiv|nutraceut/, "integratori"],
     [/cosm|derm|bellezza|viso|corpo|solar|trucco|makeup/, "cosmesi"],
     [/dispositiv|medicaz|elettromed|ortoped|sanitari|medical/, "dispositivi"],
