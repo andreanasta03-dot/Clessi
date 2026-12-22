@@ -56,7 +56,7 @@ a.btn{text-decoration:none}
 .nav .cnt{margin-left:auto;background:var(--lav);color:var(--bosco);font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;min-width:22px;text-align:center}
 .shopbox{margin-top:auto;background:var(--bosco2);border-radius:14px;padding:13px 14px;font-size:12.5px;color:#CFE9DA;line-height:1.45}
 .shopbox b{color:#fff;font-size:13.5px;display:block;margin-bottom:2px}
-.restart{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--verde);font-weight:700;font-size:12.5px}
+.restart{display:flex;align-items:center;gap:6px;margin-top:10px;color:var(--verde);font-weight:700;font-size:12.5px}
 .applinks{display:flex;gap:6px;margin-top:10px}
 .applinks a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;color:#DDF5E6;border:1px solid rgba(221,245,230,.22);border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:700;text-decoration:none;transition:background .18s}
 .applinks a:hover{background:rgba(255,255,255,.07)}
@@ -411,7 +411,7 @@ function render() {
   const cnt = k => B[k] ? `<span class="cnt">${B[k]}</span>` : '';
   $('side').innerHTML = `<div class="brand">${LOGOFULL(26, true)}</div>
     ${NAV.map(([k, i, t]) => `<button class="nav" data-a="nav" data-v="${k}" ${U.view === k ? 'aria-current="page"' : ''}>${ic(i, 19)}<span>${t}</span>${cnt(k)}</button>`).join('')}
-    <div class="shopbox"><b>${esc(ST.shop.name)}</b>${src.label ? (src.kind === 'esempio' ? 'Dati di esempio' : 'Collegato a ' + esc(src.label)) : 'Nessun gestionale collegato'}<br>${src.at ? 'Aggiornato il ' + fmtD(src.at) : ''}<br>Piano ${esc(PLAN[ST.settings.plan])}${DEMO ? `<br><button class="restart" data-a="restart">${ic('refresh', 14)} Ricomincia la demo</button>` : ''}</div>
+    <div class="shopbox"><b>${esc(ST.shop.name)}</b>${src.label ? (src.kind === 'esempio' ? 'Dati di esempio' : 'Collegato a ' + esc(src.label)) : 'Nessun gestionale collegato'}<br>${src.at ? 'Aggiornato il ' + fmtD(src.at) : ''}<br>Piano ${esc(PLAN[ST.settings.plan])}${DEMO ? `<br><button class="restart" data-a="restart">${ic('refresh', 14)} Ricomincia la demo</button>` : ''}${installBtn('restart')}</div>
     ${DEMO ? '' : `<div class="applinks"><a href="lettore.html">${ic('scan', 15)} Lettore</a><a href="marketplace/">${ic('shop', 15)} Marketplace</a></div>`}`;
   $('mbar').innerHTML = `${LOGOFULL(22, true)}<div class="shop"><b>${esc(ST.shop.name)}</b>${DEMO ? 'Demo · ' : ''}${esc(PLAN[ST.settings.plan])}</div>`;
   const inMore = !TABS.includes(U.view);
@@ -805,7 +805,7 @@ MODALS.pickup = () => `<h2 class="u">Ritiro al banco</h2><p class="small mut" st
 MODALS.more = () => `<div class="row between" style="margin-bottom:12px"><h2 class="u">Altro</h2><button class="btn b-ghost b-sm" data-a="close" aria-label="Chiudi">${ic('x', 14)}</button></div>
   <div class="stack" style="gap:8px">${[['collegamenti', 'plug', 'Gestionale', 'Collegamento, file e sincronizzazioni'], ['impostazioni', 'gear', 'Impostazioni', 'Negozio, piano e regole']].map(([v, i, t, d]) => `<button class="card row" style="text-align:left;padding:14px;box-shadow:none" data-a="nav" data-v="${v}"><span class="ico" style="width:40px;height:40px">${ic(i, 20)}</span><span class="grow"><b>${t}</b><span class="tiny mut" style="display:block">${d}</span></span>${ic('arrow', 18)}</button>`).join('')}
   ${DEMO ? '' : `<div class="row" style="gap:8px"><a class="btn b-ghost grow" href="lettore.html">${ic('scan', 16)} Lettore</a><a class="btn b-ghost grow" href="marketplace/">${ic('shop', 16)} Marketplace</a></div>`}
-  ${DEMO ? `<button class="btn b-ghost" data-a="restart">${ic('refresh', 16)} Ricomincia la demo</button>` : ''}</div>`;
+  ${DEMO ? `<button class="btn b-ghost" data-a="restart">${ic('refresh', 16)} Ricomincia la demo</button>` : ''}${installBtn('btn b-dark')}</div>`;
 MODALS.confirm = m => `<h2 class="u">Confermi?</h2><p class="small" style="margin:8px 0 16px">${esc(m.text)}</p><div class="row" style="justify-content:flex-end"><button class="btn b-ghost" data-a="close">Annulla</button><button class="btn b-dark" data-a="${m.go}">Conferma</button></div>`;
 MODALS.export = m => `<h2 class="u">${esc(m.name)}</h2><p class="small mut" style="margin:4px 0 10px">In questa anteprima il download è bloccato: copia il contenuto e incollalo in un file o in Excel.</p><textarea class="inp" style="width:100%;height:300px;font:12px/1.5 var(--mono)" readonly>${esc(m.content)}</textarea><div class="mfoot"><button class="btn b-ghost" data-a="close">Chiudi</button><button class="btn b-dark" data-a="copy">Copia</button></div>`;
 MODALS.prod = m => `<div class="row between"><span></span><button class="btn b-ghost b-sm" data-a="close" aria-label="Chiudi">${ic('x', 14)}</button></div>${prodDetail(R.products[m.c])}`;
@@ -964,8 +964,38 @@ A.exportOrder = () => { const L = R.reorder.filter(r => ST.order[r.code] || true
 const num = v => String(Math.round(v * 100) / 100).replace('.', ',');
 function csv(rows, name) { dl('﻿' + rows.map(r => r.map(x => { const s = String(x ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\n'), name + '-' + TODAY + '.csv', 'text/csv'); }
 /* nelle anteprime incorporate (iframe) i download sono bloccati: il contenuto si copia */
+/* ---------- app per il computer (dall'app desktop di Claude) e salvataggio dei file ----------
+   Dentro claude.ai: «Installa sul computer» crea un'app con finestra e icona proprie.
+   Fuori (GitHub Pages, browser) window.claude non c'è e tutto resta com'è. */
+const CL = { desk: null, dl: null, inst: 'unavailable' };
+(() => {
+  if (!(window.claude && typeof window.claude.use === 'function')) return;
+  window.claude.use('downloads').then(d => { CL.dl = d || null; }, () => {});
+  window.claude.use('desktop').then(async d => {
+    CL.desk = d || null; if (!d) return;
+    if (d.app && d.app.dock) { CL.inst = 'app'; appIcon().then(png => d.app.dock.setIcon(png)).catch(() => {}); }
+    else if (d.install) { try { CL.inst = await d.install.state(); } catch (e) { CL.inst = 'unavailable'; } }
+    render();
+  }, () => {});
+})();
+/* icona dell'app: la clessidra Clessi su fondo verde bosco */
+function appIcon() {
+  return new Promise((ok, ko) => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    g.fillStyle = '#0B3B26'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, 256, 256, 56) : g.rect(0, 0, 256, 256); g.fill();
+    const svg = HG(170, true).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+    const im = new Image(); im.onload = () => { g.drawImage(im, (256 - 170 * 200 / 280) / 2, 43, 170 * 200 / 280, 170); ok(c.toDataURL('image/png')); }; im.onerror = ko;
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+const installBtn = cls => CL.inst === 'available' ? `<button class="${cls}" data-a="install">${ic('down', 15)} Installa sul computer</button>`
+  : CL.inst === 'installed' && CL.desk && CL.desk.install && CL.desk.install.open ? `<button class="${cls}" data-a="openApp">${ic('ext', 15)} Apri l’app</button>` : '';
+A.install = () => { CL.desk.install.request().then(st => { if (st === 'installed') { CL.inst = 'installed'; toast('App installata: la trovi tra le app del computer'); } else if (st === 'failed') toast('Installazione non riuscita'); }, () => toast('Installazione non disponibile qui')); };
+A.openApp = () => { CL.desk.install.open().catch(() => {}); };
 const FRAMED = (() => { try { return window.top !== window; } catch (e) { return true; } })();
-function dl(content, name, type) { if (FRAMED) { U.modal = { k: 'export', name, content: content.replace(/^\uFEFF/, ''), wide: 1 }; return render(); } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function dl(content, name, type) {
+  if (CL.dl) { CL.dl.save({ filename: name, data: content }).then(() => toast('File salvato: ' + name), e => { if (e && e.code === 'declined') toast('Salvataggio annullato'); else { U.modal = { k: 'export', name, content: content.replace(/^\uFEFF/, ''), wide: 1 }; render(); } }); return; }
+  if (FRAMED) { U.modal = { k: 'export', name, content: content.replace(/^\uFEFF/, ''), wide: 1 }; return render(); } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 
 /* ---------- lettura dei file ---------- */
 function loadXLSX() { return window.XLSX ? Promise.resolve() : new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => ko(new Error('Non riesco a caricare il lettore Excel: salva il file come CSV.')); document.head.appendChild(s); }); }
